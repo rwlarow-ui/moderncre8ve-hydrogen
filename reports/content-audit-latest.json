@@ -1,26 +1,26 @@
 {
-  "generatedAt": "2026-11-23T12:34:34.333Z",
+  "generatedAt": "2026-12-01T13:12:16.356Z",
   "canonicalOrigin": "https://moderncre8ve.com",
   "notes": [
     "Canonical production crawl target is https://moderncre8ve.com.",
     "The Oxygen preview URL in AGENTS.md returned a Shopify Oxygen 404 during this audit and was not used."
   ],
   "summary": {
-    "totalUrls": 92,
-    "flaggedUrls": 9,
-    "okUrls": 83,
-    "sourceOnlyFindings": 6,
+    "totalUrls": 91,
+    "flaggedUrls": 6,
+    "okUrls": 85,
+    "sourceOnlyFindings": 5,
     "findingsBySeverity": {
       "critical": 0,
-      "high": 2,
-      "medium": 11,
-      "low": 3
+      "high": 0,
+      "medium": 9,
+      "low": 2
     },
     "flaggedByType": {
       "product": 1,
-      "page": 8
+      "page": 5
     },
-    "mappedFallbackPages": 15
+    "mappedFallbackPages": 17
   },
   "inventory": [
     {
@@ -233,74 +233,17 @@
       "findings": []
     },
     {
-      "url": "https://moderncre8ve.com/pages/my-personal-data",
-      "page_type": "page",
-      "handle": "my-personal-data",
-      "blog_handle": null,
-      "title": "My Personal Data | ModernCre8ve",
-      "status": "flagged",
-      "visible_text_length": 142,
-      "heading_text": "My Personal Data",
-      "section_count": 3,
-      "image_count": 0,
-      "findings": [
-        {
-          "url": "https://moderncre8ve.com/pages/my-personal-data",
-          "page_type": "page",
-          "issue_type": "no_repo_fallback",
-          "severity": "medium",
-          "visible_live": false,
-          "evidence": [
-            "Page handle `my-personal-data` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts."
-          ],
-          "content_source": "Shopify page record without a page definition of its own; renders the default page template.",
-          "recommended_fix": "Either add a page definition for this handle or confirm the default page template is intended.",
-          "owner": "Content / Page builder"
-        },
-        {
-          "url": "https://moderncre8ve.com/pages/my-personal-data",
-          "page_type": "page",
-          "issue_type": "empty_or_thin_live_content",
-          "severity": "high",
-          "visible_live": true,
-          "evidence": [
-            "Rendered <main> text length: 142",
-            "Section markers: 3",
-            "Image count inside <main>: 0",
-            "Page body is unusually thin for a CMS page."
-          ],
-          "content_source": "No mapped local fallback JSON; published page route",
-          "recommended_fix": "Populate the page definition so the route renders meaningful body content server-side.",
-          "owner": "Content / Page builder"
-        }
-      ]
-    },
-    {
       "url": "https://moderncre8ve.com/pages/request-personal-data",
       "page_type": "page",
       "handle": "request-personal-data",
       "blog_handle": null,
       "title": "Request Personal Data for Enhanced Privacy Control | ModernCre8ve",
-      "status": "flagged",
-      "visible_text_length": 361,
-      "heading_text": "Request Personal Data",
-      "section_count": 3,
-      "image_count": 0,
-      "findings": [
-        {
-          "url": "https://moderncre8ve.com/pages/request-personal-data",
-          "page_type": "page",
-          "issue_type": "no_repo_fallback",
-          "severity": "medium",
-          "visible_live": false,
-          "evidence": [
-            "Page handle `request-personal-data` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts."
-          ],
-          "content_source": "Shopify page record without a page definition of its own; renders the default page template.",
-          "recommended_fix": "Either add a page definition for this handle or confirm the default page template is intended.",
-          "owner": "Content / Page builder"
-        }
-      ]
+      "status": "ok",
+      "visible_text_length": 1023,
+      "heading_text": "Your Personal Data What we hold View or update it yourself Request a copy, a correction or deletion",
+      "section_count": 15,
+      "image_count": 1,
+      "findings": []
     },
     {
       "url": "https://moderncre8ve.com/pages/our-materials",
@@ -321,27 +264,12 @@
       "handle": "legal",
       "blog_handle": null,
       "title": "ModernCre8ve Legal Information and Policies Details | ModernCre8ve",
-      "status": "flagged",
+      "status": "ok",
       "visible_text_length": 1175,
       "heading_text": "Legal & Policies Privacy Policy Terms of Service Refund Policy Order Policies & Guidelines Shipping Policy & Customer Responsibilities Your Personal Data",
       "section_count": 22,
       "image_count": 1,
-      "findings": [
-        {
-          "url": "https://moderncre8ve.com/pages/legal",
-          "page_type": "page",
-          "issue_type": "demo_or_placeholder_copy",
-          "severity": "high",
-          "visible_live": true,
-          "evidence": [
-            "Visible marker hits: \\bcopy of\\b",
-            "Main text sample: The policies that cover your visit and your order Legal & Policies Every ModernCre8ve piece is handcrafted to order, so we want the terms behind your purchase to be as clear as the craftsmanship. Each policy below opens..."
-          ],
-          "content_source": "Mapped page definition: app/page-builder/pages/legal; published page route",
-          "recommended_fix": "Replace demo or placeholder copy with production content and remove any temporary merchandising language from the published page.",
-          "owner": "Content / Page builder"
-        }
-      ]
+      "findings": []
     },
     {
       "url": "https://moderncre8ve.com/pages/reviews",
@@ -574,7 +502,7 @@
       "blog_handle": null,
       "title": "All Furniture | Handcrafted Modern Furniture | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 5685,
+      "visible_text_length": 5669,
       "heading_text": "All Products All Products About This Collection Custom Made Modern Furniture for Your Home",
       "section_count": 5,
       "image_count": 23,
@@ -587,7 +515,7 @@
       "blog_handle": null,
       "title": "Scandinavian Modern Furniture Collection | All Products | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 2921,
+      "visible_text_length": 2909,
       "heading_text": "All products: Scandinavian Modern Furniture Collection All products: Scandinavian Modern Furniture Collection About This Collection Frequently Asked Questions",
       "section_count": 7,
       "image_count": 21,
@@ -600,7 +528,7 @@
       "blog_handle": null,
       "title": "Scandinavian Design Furniture | Handcrafted in Ohio | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 2585,
+      "visible_text_length": 2573,
       "heading_text": "Scandinavian Design Furniture Scandinavian Design Furniture About This Collection Frequently Asked Questions",
       "section_count": 7,
       "image_count": 15,
@@ -613,7 +541,7 @@
       "blog_handle": null,
       "title": "Japandi, Scandi & Mid-Century Furniture | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 3238,
+      "visible_text_length": 3222,
       "heading_text": "All: Japandi, Scandi & Mid-Century Modern Furniture All: Japandi, Scandi & Mid-Century Modern Furniture About This Collection Japandi, Scandi & Mid-Century Modern Furniture Collection Experience the Fusion of Styles Handcrafted in Cleveland, Ohio Minimalism Meets Functionality Timeless Mid-Century Modern Appeal Shop the Collection",
       "section_count": 5,
       "image_count": 27,
@@ -665,7 +593,7 @@
       "blog_handle": null,
       "title": "Bedroom Furniture | Bed Frames, Nightstands & Dressers | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 1680,
+      "visible_text_length": 1676,
       "heading_text": "Bedroom Bedroom About This Collection",
       "section_count": 5,
       "image_count": 7,
@@ -691,7 +619,7 @@
       "blog_handle": null,
       "title": "Mid-Century Modern Dining Tables | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 3322,
+      "visible_text_length": 3310,
       "heading_text": "Mid Century Modern Dining Tables Mid Century Modern Dining Tables About This Collection Frequently Asked Questions",
       "section_count": 7,
       "image_count": 11,
@@ -704,7 +632,7 @@
       "blog_handle": null,
       "title": "Luxury Modern Scandinavian Furniture | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 2529,
+      "visible_text_length": 2525,
       "heading_text": "Featured Featured About This Collection",
       "section_count": 5,
       "image_count": 9,
@@ -717,7 +645,7 @@
       "blog_handle": null,
       "title": "Best Sellers: Mid Century Modern Furniture | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 2180,
+      "visible_text_length": 2164,
       "heading_text": "Best Sellers Best Sellers About This Collection",
       "section_count": 5,
       "image_count": 13,
@@ -756,7 +684,7 @@
       "blog_handle": null,
       "title": "New Arrivals: Handcrafted Modern Furniture | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 2621,
+      "visible_text_length": 2617,
       "heading_text": "New Products New Products About This Collection Elevate Your Dining Experience with Mid-Century Modern Dining Sets",
       "section_count": 5,
       "image_count": 7,
@@ -795,7 +723,7 @@
       "blog_handle": null,
       "title": "Japandi Furniture Collection | Walnut & Oak | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 2304,
+      "visible_text_length": 2296,
       "heading_text": "Japandi Collection - Moderncre8ve Japandi Collection - Moderncre8ve About This Collection Frequently Asked Questions",
       "section_count": 7,
       "image_count": 9,
@@ -808,7 +736,7 @@
       "blog_handle": null,
       "title": "Custom Extendable Dining Tables | Solid Walnut & Oak | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 2260,
+      "visible_text_length": 2252,
       "heading_text": "Custom Made Expandable Dining Tables Custom Made Expandable Dining Tables About This Collection Frequently Asked Questions",
       "section_count": 7,
       "image_count": 7,
@@ -821,7 +749,7 @@
       "blog_handle": null,
       "title": "Mid Century Modern Dining Tables | Handmade Solid Wood | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 1957,
+      "visible_text_length": 1945,
       "heading_text": "Mid Century Modern Dining Tables & Chairs Mid Century Modern Dining Tables & Chairs About This Collection",
       "section_count": 5,
       "image_count": 17,
@@ -834,7 +762,7 @@
       "blog_handle": null,
       "title": "Amish Made Modern Furniture Collection | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 3652,
+      "visible_text_length": 3640,
       "heading_text": "Mid Century Modern Collection Mid Century Modern Collection About This Collection Frequently Asked Questions",
       "section_count": 7,
       "image_count": 17,
@@ -847,7 +775,7 @@
       "blog_handle": null,
       "title": "Oval Dining Tables | Handcrafted Walnut & Oak | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 2719,
+      "visible_text_length": 2715,
       "heading_text": "Oval Dining Tables Oval Dining Tables About This Collection Frequently Asked Questions",
       "section_count": 7,
       "image_count": 5,
@@ -860,7 +788,7 @@
       "blog_handle": null,
       "title": "Modern Bed Frames | ModernCre8ve",
       "status": "ok",
-      "visible_text_length": 2130,
+      "visible_text_length": 2126,
       "heading_text": "Modern Bed Frames Modern Bed Frames About This Collection",
       "section_count": 5,
       "image_count": 7,
@@ -1363,36 +1291,6 @@
   ],
   "findings": [
     {
-      "url": "https://moderncre8ve.com/pages/legal",
-      "page_type": "page",
-      "issue_type": "demo_or_placeholder_copy",
-      "severity": "high",
-      "visible_live": true,
-      "evidence": [
-        "Visible marker hits: \\bcopy of\\b",
-        "Main text sample: The policies that cover your visit and your order Legal & Policies Every ModernCre8ve piece is handcrafted to order, so we want the terms behind your purchase to be as clear as the craftsmanship. Each policy below opens..."
-      ],
-      "content_source": "Mapped page definition: app/page-builder/pages/legal; published page route",
-      "recommended_fix": "Replace demo or placeholder copy with production content and remove any temporary merchandising language from the published page.",
-      "owner": "Content / Page builder"
-    },
-    {
-      "url": "https://moderncre8ve.com/pages/my-personal-data",
-      "page_type": "page",
-      "issue_type": "empty_or_thin_live_content",
-      "severity": "high",
-      "visible_live": true,
-      "evidence": [
-        "Rendered <main> text length: 142",
-        "Section markers: 3",
-        "Image count inside <main>: 0",
-        "Page body is unusually thin for a CMS page."
-      ],
-      "content_source": "No mapped local fallback JSON; published page route",
-      "recommended_fix": "Populate the page definition so the route renders meaningful body content server-side.",
-      "owner": "Content / Page builder"
-    },
-    {
       "url": "https://moderncre8ve.com/pages/cleveland-workshop-showroom",
       "page_type": "page",
       "issue_type": "no_repo_fallback",
@@ -1419,19 +1317,6 @@
       "owner": "Content / Page builder"
     },
     {
-      "url": "https://moderncre8ve.com/pages/my-personal-data",
-      "page_type": "page",
-      "issue_type": "no_repo_fallback",
-      "severity": "medium",
-      "visible_live": false,
-      "evidence": [
-        "Page handle `my-personal-data` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts."
-      ],
-      "content_source": "Shopify page record without a page definition of its own; renders the default page template.",
-      "recommended_fix": "Either add a page definition for this handle or confirm the default page template is intended.",
-      "owner": "Content / Page builder"
-    },
-    {
       "url": "https://moderncre8ve.com/pages/privacy-policy",
       "page_type": "page",
       "issue_type": "no_repo_fallback",
@@ -1439,19 +1324,6 @@
       "visible_live": false,
       "evidence": [
         "Page handle `privacy-policy` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts."
-      ],
-      "content_source": "Shopify page record without a page definition of its own; renders the default page template.",
-      "recommended_fix": "Either add a page definition for this handle or confirm the default page template is intended.",
-      "owner": "Content / Page builder"
-    },
-    {
-      "url": "https://moderncre8ve.com/pages/request-personal-data",
-      "page_type": "page",
-      "issue_type": "no_repo_fallback",
-      "severity": "medium",
-      "visible_live": false,
-      "evidence": [
-        "Page handle `request-personal-data` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts."
       ],
       "content_source": "Shopify page record without a page definition of its own; renders the default page template.",
       "recommended_fix": "Either add a page definition for this handle or confirm the default page template is intended.",
@@ -1566,19 +1438,6 @@
         "app/page-builder/pages/default-product.ts contains marker hits: \\bplaceholder\\b."
       ],
       "content_source": "Page definition (app/page-builder/pages/default-product.ts)",
-      "recommended_fix": "Confirm these marker strings are not production-facing copy, then remove or replace them if they are placeholders.",
-      "owner": "Content / Page builder"
-    },
-    {
-      "url": "source://app/page-builder/pages/legal.ts",
-      "page_type": "source-risk",
-      "issue_type": "page_definition_demo_markers",
-      "severity": "low",
-      "visible_live": false,
-      "evidence": [
-        "app/page-builder/pages/legal.ts contains marker hits: \\bcopy of\\b."
-      ],
-      "content_source": "Page definition (app/page-builder/pages/legal.ts)",
       "recommended_fix": "Confirm these marker strings are not production-facing copy, then remove or replace them if they are placeholders.",
       "owner": "Content / Page builder"
     }
