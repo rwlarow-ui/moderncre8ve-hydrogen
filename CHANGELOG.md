@@ -12,6 +12,7 @@
 - `scripts/get-admin-token.mjs --ops` now sends `expiring=1` and seeds the stored row (`--ops --static` keeps the old non-expiring path for rollback). The full-scope path is unchanged.
 - `/ops/status` → Request this piece form has an **Ops token source** row (stored and refreshing with its next expiry, or static env), and Rob's to-dos have "Move the ops Shopify token to expiring tokens". The hourly care-tick also refreshes the token when due.
 - `getPoAdminConfig()` is now async.
+- `get-admin-token.mjs --ops` asks for the Ops database settings on stdin (hidden input) and never writes them to disk. The hourly care-tick (`OPS_JOB_SECRET`) is a prerequisite for switching on. `/ops/status` shows the last refresh and turns red after 24 hours without one or when the refresh token has under 14 days left.
 - Switch-on order: `docs/ops-hub-setup.md` → Expiring ops Admin token. Tests: `tests/ops-hub-admin-token.test.mjs` (in `npm run test:ops-hub`).
 
 ### Request-only pieces can no longer be bought by a direct cart request

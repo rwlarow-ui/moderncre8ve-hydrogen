@@ -412,6 +412,11 @@ function poArea(f) {
   };
 }
 
+/** No refresh for this long means the hourly worker isn't running. */
+export const OPS_TOKEN_STALE_MS = DAY;
+/** Warn when the refresh token has less than this left. */
+export const OPS_TOKEN_REFRESH_WARN_MS = 14 * DAY;
+
 const utc = (iso) => `${iso.slice(0, 16).replace("T", " ")} UTC`;
 
 /**
@@ -452,15 +457,45 @@ export function opsTokenCheck(t, now) {
         "Stored, but the last refresh failed. It retries on the next request.",
       );
     }
+    const nowMs = Date.parse(now);
     const expiry = !t.expiresAt
       ? "Expiry unknown"
-      : Date.parse(t.expiresAt) > Date.parse(now)
+      : Date.parse(t.expiresAt) > nowMs
         ? `Access token expires ${utc(t.expiresAt)}`
         : `Access token expired ${utc(t.expiresAt)}; the next request refreshes it`;
-    const refresh = t.refreshExpiresAt
-      ? `; refresh token valid until ${t.refreshExpiresAt.slice(0, 10)}`
+    const last = t.lastRefreshAt
+      ? `Last refresh ${utc(t.lastRefreshAt)}`
+      : t.seededAt
+        ? `Not refreshed yet (seeded ${utc(t.seededAt)})`
+        : "Never refreshed";
+    const refreshUntil = t.refreshExpiresAt
+      ? `Refresh token valid until ${t.refreshExpiresAt.slice(0, 10)}`
       : "";
-    return check(label, true, `Stored and refreshing. ${expiry}${refresh}.`);
+    const facts = [expiry, last, refreshUntil].filter(Boolean).join(". ");
+    // The care-tick refreshes hourly, so a day without one means the worker
+    // (OPS_JOB_SECRET) isn't running and only page traffic keeps it alive.
+    const latest = Math.max(
+      t.lastRefreshAt ? Date.parse(t.lastRefreshAt) : 0,
+      t.seededAt ? Date.parse(t.seededAt) : 0,
+    );
+    if (
+      t.refreshExpiresAt &&
+      Date.parse(t.refreshExpiresAt) - nowMs < OPS_TOKEN_REFRESH_WARN_MS
+    ) {
+      return check(
+        label,
+        false,
+        `Stored, but its refresh token runs out soon. ${facts}. Check the hourly worker, or re-mint and seed.`,
+      );
+    }
+    if (latest && nowMs - latest > OPS_TOKEN_STALE_MS) {
+      return check(
+        label,
+        false,
+        `Stored, but not refreshed for over 24 hours. ${facts}. Check the hourly worker (OPS_JOB_SECRET in GitHub Actions and on Oxygen).`,
+      );
+    }
+    return check(label, true, `Stored and refreshing. ${facts}.`);
   }
   if (t.envToken) {
     return check(
@@ -493,7 +528,18 @@ function requestArea(f) {
         formToken,
         formToken ? "Set on Oxygen" : "OPS_ADMIN_API_TOKEN not set",
       ),
-      ...(f.opsToken ? [opsTokenCheck(f.opsToken, f.now)] : []),
+      ...(f.opsToken
+        ? [
+            opsTokenCheck(f.opsToken, f.now),
+            check(
+              "Hourly token refresh",
+              Boolean(f.jobSecret),
+              f.jobSecret
+                ? "OPS_JOB_SECRET set: the hourly worker refreshes the token"
+                : "OPS_JOB_SECRET not set: only page traffic refreshes the token. Set it before turning on expiring tokens",
+            ),
+          ]
+        : []),
       check(
         "Owner email for requests (optional)",
         f.requestEmail,
@@ -699,8 +745,13 @@ function splitWork(f, areas) {
       ? [
           {
             title: "Move the ops Shopify token to expiring tokens",
-            done: opsTokenCheck(f.opsToken, f.now).ok,
-            text: "Run scripts/sql/ops-admin-token.sql, set OPS_SHOPIFY_CLIENT_ID and OPS_SHOPIFY_CLIENT_SECRET on Oxygen, re-mint and seed with scripts/get-admin-token.mjs --ops, and check the Ops token source row says Stored and refreshing. Only then turn on Admin API token expiry in the ops app's Dev Dashboard settings (docs/ops-hub-setup.md).",
+            done:
+              opsTokenCheck(f.opsToken, f.now).ok === true &&
+              Boolean(f.jobSecret),
+            waitingOn: f.jobSecret
+              ? null
+              : "the email worker secret (OPS_JOB_SECRET), which also refreshes the token hourly",
+            text: "Run scripts/sql/ops-admin-token.sql, set OPS_SHOPIFY_CLIENT_ID and OPS_SHOPIFY_CLIENT_SECRET on Oxygen, make sure OPS_JOB_SECRET is set and the hourly worker has run, re-mint and seed with scripts/get-admin-token.mjs --ops, and check the Ops token source row says Stored and refreshing with a recent last refresh. Only then turn on Admin API token expiry in the ops app's Dev Dashboard settings (docs/ops-hub-setup.md).",
           },
         ]
       : []),

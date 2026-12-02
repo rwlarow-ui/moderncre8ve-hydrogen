@@ -18,9 +18,12 @@
  * Dashboard app, so the broad token never ships to Oxygen. It asks Shopify for
  * an EXPIRING offline token (expiring=1: 1-hour access token + rotating 90-day
  * refresh token) and seeds it, sealed, into the Ops Supabase row the hub
- * refreshes (ADR-0011). It needs OPS_SUPABASE_URL, OPS_SUPABASE_SECRET_KEY and
- * OPS_CONNECTION_ENCRYPTION_KEY in .env, and run scripts/sql/ops-admin-token.sql
- * first. .env is not touched: the existing OPS_ADMIN_API_TOKEN stays as the
+ * refreshes (ADR-0011). Run scripts/sql/ops-admin-token.sql first. It needs
+ * OPS_SUPABASE_URL, OPS_SUPABASE_SECRET_KEY and OPS_CONNECTION_ENCRYPTION_KEY
+ * (the Oxygen values). Any not already in the environment are asked for on
+ * stdin (secrets with hidden input), held in memory for this run only and
+ * never written to disk, so they don't need to live in .env.
+ * .env is not touched: the existing OPS_ADMIN_API_TOKEN stays as the
  * fallback until "Admin API token expiry" is turned on for the ops app.
  *
  * --ops --static is the old behaviour (non-expiring token appended to .env as
@@ -41,6 +44,7 @@ import {
 } from "node:fs";
 import { createServer } from "node:https";
 import { dirname, resolve } from "node:path";
+import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import {
   opsTokenStoreConfigured,
@@ -75,15 +79,61 @@ if (!clientId || !clientSecret) {
   process.exit(1);
 }
 
-// The seed path reads the Ops database settings from .env (never printed).
+// The seed path needs the Ops database settings. Use them from the
+// environment (or an existing .env) if present; otherwise ask on stdin and
+// keep the answers in memory only. Nothing here is printed or written.
 const localEnv = { ...readDotEnv(), ...process.env };
-if (EXPIRING && !opsTokenStoreConfigured(localEnv)) {
-  console.error(
-    "\n--ops stores an expiring token in the Ops database, so .env needs " +
-      "OPS_SUPABASE_URL, OPS_SUPABASE_SECRET_KEY and OPS_CONNECTION_ENCRYPTION_KEY " +
-      "(the same values as on Oxygen). Run scripts/sql/ops-admin-token.sql first.\n",
-  );
-  process.exit(1);
+/** @type {any} */
+let prompter = null;
+if (EXPIRING) {
+  const prompts = [
+    ["OPS_SUPABASE_URL", "Ops Supabase project URL: ", false],
+    ["OPS_SUPABASE_SECRET_KEY", "Ops Supabase secret key (hidden): ", true],
+    [
+      "OPS_CONNECTION_ENCRYPTION_KEY",
+      "OPS_CONNECTION_ENCRYPTION_KEY, 64 hex (hidden): ",
+      true,
+    ],
+  ];
+  for (const [key, question, hidden] of prompts) {
+    if (!localEnv[key]) {
+      localEnv[key] = await ask(question, { hidden });
+    }
+  }
+  prompter?.close();
+  if (!opsTokenStoreConfigured(localEnv)) {
+    console.error(
+      "\nThose Ops database settings aren't usable: the URL must be https and " +
+        "the encryption key 64 hex characters (the same values as on Oxygen). " +
+        "Run scripts/sql/ops-admin-token.sql first.\n",
+    );
+    process.exit(1);
+  }
+}
+
+/** One line from stdin; `hidden` stops a terminal from echoing it. */
+async function ask(question, { hidden = false } = {}) {
+  // One interface and its line iterator for every question: the iterator
+  // buffers lines, so piped answers aren't lost between questions.
+  if (!prompter) {
+    prompter = createInterface({
+      input: process.stdin,
+      output: process.stdout,
+      terminal: Boolean(process.stdin.isTTY),
+    });
+    prompter.lines = prompter[Symbol.asyncIterator]();
+  }
+  process.stdout.write(question);
+  // While a hidden answer is typed, echo nothing.
+  prompter._writeToOutput = hidden
+    ? () => {}
+    : (text) => process.stdout.write(text);
+  const { value } = await prompter.lines.next();
+  prompter._writeToOutput = (text) => process.stdout.write(text);
+  if (hidden || !process.stdin.isTTY) {
+    process.stdout.write("\n");
+  }
+  return String(value ?? "").trim();
 }
 
 function readDotEnv() {

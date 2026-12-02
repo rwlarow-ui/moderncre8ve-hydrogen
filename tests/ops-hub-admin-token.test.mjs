@@ -285,30 +285,47 @@ test("concurrent requests rotate the refresh token exactly once", async () => {
   const { state, handler } = world(db, { refreshDelay: 50 });
   await withFetch(handler, async () => {
     const t0 = Date.now();
-    await seed(baseEnv, t0, 60); // due for refresh
+    await seed(baseEnv, t0, 60);
     // A second module instance stands in for a second Oxygen isolate: it
-    // has its own cache and in-flight state, so only the database lease
-    // keeps it from refreshing too.
+    // has its own cache and back-off, and requests never share a promise,
+    // so only the database lease keeps them from refreshing twice.
     const other = await import(
       "../app/utils/ops-admin-token.server.js?isolate=b"
     );
-    const fast = {
-      now: () => t0,
+    const options = (now) => ({
+      now: () => now,
       sleep: () => new Promise((r) => setTimeout(r, 30)),
       waitSteps: [1, 1, 1, 1, 1, 1],
-    };
+    });
+
+    // Expired: whoever loses the lease waits for the rotated row.
+    const expired = options(t0 + 2 * 60_000);
     const results = await Promise.all([
-      getOpsAdminToken(baseEnv, fast),
-      getOpsAdminToken(baseEnv, fast),
-      getOpsAdminToken(baseEnv, fast),
-      other.getOpsAdminToken(baseEnv, fast),
-      other.getOpsAdminToken(baseEnv, fast),
+      getOpsAdminToken(baseEnv, expired),
+      getOpsAdminToken(baseEnv, expired),
+      getOpsAdminToken(baseEnv, expired),
+      other.getOpsAdminToken(baseEnv, expired),
+      other.getOpsAdminToken(baseEnv, expired),
     ]);
     assert.equal(state.refreshCalls.length, 1);
     for (const r of results) {
       assert.equal(r.token, "shpat_refreshed_1");
       assert.equal(r.source, "stored");
     }
+
+    // Due but still valid: losers don't wait, they use the current token.
+    resetOpsAdminTokenCache();
+    other.resetOpsAdminTokenCache();
+    const due = options(t0 + 58 * 60_000);
+    const [a, b] = await Promise.all([
+      getOpsAdminToken(baseEnv, due),
+      other.getOpsAdminToken(baseEnv, due),
+    ]);
+    assert.equal(state.refreshCalls.length, 2);
+    assert.deepEqual([a.token, b.token].sort(), [
+      "shpat_refreshed_1",
+      "shpat_refreshed_2",
+    ]);
     other.resetOpsAdminTokenCache();
   });
 });

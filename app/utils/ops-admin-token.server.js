@@ -10,8 +10,9 @@
  *    (scripts/sql/ops-admin-token.sql). It is refreshed a few minutes before
  *    it expires, and once more when the Admin API answers 401.
  *  - Refreshes are serialised across isolates by a database lease keyed on
- *    the refresh token's hash, and within an isolate by sharing one promise,
- *    so two requests can never both rotate the same refresh token.
+ *    the refresh token's hash, so two requests can never both rotate the
+ *    same refresh token. Requests never share a promise: on Oxygen a promise
+ *    started by one request can be cancelled with it, stranding the other.
  *  - With no stored row (or no database), it returns the static
  *    OPS_ADMIN_API_TOKEN, so deploying this alone changes nothing.
  *
@@ -32,16 +33,13 @@ const WAIT_STEPS_MS = [250, 500, 1000, 1500];
 
 /** @type {{ key: string, at: number, stored: any } | null} */
 let cache = null;
-/** @type {{ hash: string, promise: Promise<any> } | null} */
-let inflight = null;
 /** @type {{ hash: string, until: number } | null} */
 let backoff = null;
 const BACKOFF_MS = 30_000;
 
-/** Tests only: forget the isolate's cached row and in-flight refresh. */
+/** Tests only: forget the isolate's cached row and refresh back-off. */
 export function resetOpsAdminTokenCache() {
   cache = null;
-  inflight = null;
   backoff = null;
 }
 
@@ -207,8 +205,15 @@ async function release(env, refreshHash, lockId, error) {
   }
 }
 
-/** Another worker holds the lease: wait for its rotated row to appear. */
+/**
+ * Another worker holds the lease. While the current access token is still
+ * valid (the usual case: refreshes start 5 minutes early) use it at once;
+ * otherwise wait briefly for the rotated row to appear.
+ */
 async function waitForRotation(env, stored, options) {
+  if (!options.force && stored.expiresAt > (options.now ?? Date.now)()) {
+    return null;
+  }
   for (const ms of options.waitSteps ?? WAIT_STEPS_MS) {
     await (options.sleep ?? sleep)(ms);
     let current = null;
@@ -323,10 +328,7 @@ async function refreshStored(env, stored, options) {
   return next;
 }
 
-function refreshOnce(env, stored, options) {
-  if (inflight && inflight.hash === stored.refreshHash) {
-    return inflight.promise;
-  }
+async function refreshOnce(env, stored, options) {
   const now = (options.now ?? Date.now)();
   // After a failed attempt, give Shopify (or the other worker) a moment
   // instead of retrying on every Admin API call in this isolate.
@@ -335,22 +337,11 @@ function refreshOnce(env, stored, options) {
     backoff?.hash === stored.refreshHash &&
     now < backoff.until
   ) {
-    return Promise.resolve(null);
+    return null;
   }
-  const promise = refreshStored(env, stored, options)
-    .then((next) => {
-      backoff = next
-        ? null
-        : { hash: stored.refreshHash, until: now + BACKOFF_MS };
-      return next;
-    })
-    .finally(() => {
-      if (inflight?.promise === promise) {
-        inflight = null;
-      }
-    });
-  inflight = { hash: stored.refreshHash, promise };
-  return promise;
+  const next = await refreshStored(env, stored, options);
+  backoff = next ? null : { hash: stored.refreshHash, until: now + BACKOFF_MS };
+  return next;
 }
 
 /**
@@ -449,6 +440,7 @@ export async function loadOpsAdminTokenStatus(env) {
     expiresAt: null,
     refreshExpiresAt: null,
     lastRefreshAt: null,
+    seededAt: null,
     refreshFailing: false,
     refreshRejected: false,
   };
@@ -471,6 +463,7 @@ export async function loadOpsAdminTokenStatus(env) {
     expiresAt: dateOrNull(row.expires_at),
     refreshExpiresAt: dateOrNull(row.refresh_expires_at),
     lastRefreshAt: dateOrNull(row.last_refresh_at),
+    seededAt: dateOrNull(row.seeded_at),
     refreshFailing: Boolean(row.last_error),
     refreshRejected: row.last_error === "rejected",
   };
