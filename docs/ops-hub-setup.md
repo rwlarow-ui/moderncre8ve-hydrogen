@@ -167,6 +167,10 @@ The ops Dev Dashboard app's Admin API token can be an **expiring** offline token
 
 Every ops reader goes through `app/utils/ops-admin-token.server.js`: the public forms (still never the full-scope token), the ops dashboard and everything built on it (care automation, pipeline, live panels, status), the PO fallback, the ops-dashboard MCP server and `scripts/verify-ops-token.mjs`.
 
+### Starting with no ops token on Oxygen
+
+If the hourly worker's log shows `"opsToken":"none"`, Oxygen has neither token and the public forms answer 500. Don't mint a static token first: steps 1 to 3 below are the fix. The stored token alone makes the forms save. Then send one test "Request this piece" from the Warwick page with an email address that isn't a customer yet (the status row reads the newest `piece-request` customer by creation date, so an existing customer doesn't tick it). In this case there is no static token to fall back to, so do step 5 only after step 4 is green.
+
 ### Switch-on order
 
 Do these in order. Don't turn on the Dev Dashboard setting until step 4 is green.
@@ -179,7 +183,7 @@ Do these in order. Don't turn on the Dev Dashboard setting until step 4 is green
    node scripts/get-admin-token.mjs --ops <ops_client_id> <ops_client_secret>
    ```
    The script asks for the Ops Supabase project URL, its secret key and `OPS_CONNECTION_ENCRYPTION_KEY`, using the same values as on Oxygen. The two secrets are typed with hidden input, held in memory for that run only and never written to disk, so **don't put them in `.env`**. (If they are already in the environment, it uses those instead. If you ever do add them to `.env`, remove them afterwards.) Then approve in the browser. The script requests an expiring token (`expiring=1`), stores it encrypted in the Ops database and prints only the expiry dates. It doesn't change `.env`, and the existing static token keeps working.
-4. **Verify on `/ops/status`.** **Ops token source** should say "Stored and refreshing", with the next expiry, and **Hourly token refresh** should be green. Wait an hour, reload, and check that **Last refresh** is recent and the expiry moved forward: that proves a refresh happened on Oxygen. Rob's to-do "Move the ops Shopify token to expiring tokens" ticks off only when both rows are green.
+4. **Verify on `/ops/status`.** **Ops token source** should say "Stored and refreshing", with the next expiry, and **Hourly token refresh** should be green. Right after seeding the row says "Stored, waiting for its first refresh on Oxygen"; it turns green only once Oxygen has refreshed the token since the seed, about an hour later. Also open the newest "Logistics email worker" run in GitHub Actions: its log line must show `"opsToken":"stored"` and `"opsTokenOk":true`. A red run with `"opsTokenProblem":"no_usable_stored_token"` means Oxygen can't read what was seeded (wrong `OPS_CONNECTION_ENCRYPTION_KEY` when seeding); `"opsToken":"env"` or `"none"` on a green run means the seed went to a different database. Rob's to-do "Move the ops Shopify token to expiring tokens" ticks off only when both rows are green.
 5. **Only then turn on expiring tokens for the ops app.** Dev Dashboard → the ops app → Settings → **Admin API token expiry** → Turn on (the "Expiring access tokens" security measure). First, in the card's linked logs, filter Token type to "Offline, non-expiring" and confirm nothing recent still uses it. Shopify takes up to 30 minutes to enforce it. Leave "Enforced IP restrictions" **off**, because Oxygen has no fixed outgoing IPs.
 6. **Re-check the forms and `/ops`** after 30 minutes. Send one test "Request this piece" and one contact message, open `/ops` (orders), a customer, Communications and `/ops/status`, and check the Dev Dashboard logs for rejected requests. Then remove the now-useless static `OPS_ADMIN_API_TOKEN` from Oxygen, `.env` and the cloud environment.
 
