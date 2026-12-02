@@ -17,6 +17,7 @@ import {
   frac16,
   nestSheets,
   parseDxf,
+  parseLength,
   readGlbJson,
   toAssemblyJson,
   toCutListCsv,
@@ -60,6 +61,24 @@ const REF = applyConceptPatch(APRON_SEED, {
 const near = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol;
 const row = (rows, letter) => rows.find((r) => r.letter === letter);
 const size = (r) => `${r.lengthFrac} × ${r.widthFrac}`;
+
+test("parseLength reads shop lengths as mm", () => {
+  for (const [text, mm] of [
+    ["60", 1524],
+    ["2.1875", 55.5625],
+    ["2 3/16", 55.5625],
+    ["2-3/16", 55.5625],
+    ["2 3/16 in", 55.5625],
+    ['60"', 1524],
+    ["3/4", 19.05],
+    [".5", 12.7],
+    ["1524 mm", 1524],
+    ["55mm", 55],
+  ])
+    assert.equal(parseLength(text), mm, text);
+  for (const text of ["", "abc", "2 5/4", "1/0", "-3", "2 3/16 ft"])
+    assert.equal(parseLength(text), null, text);
+});
 
 test("frac16 rounds to the nearest 1/16 and reduces", () => {
   assert.equal(frac16(15.428), "15 7/16");
