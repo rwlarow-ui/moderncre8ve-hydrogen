@@ -13,14 +13,15 @@
  * movement, runner machining, loads and tolerances are unresolved.
  */
 
-/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"|"mattressWidth"|"mattressLength"|"mattressThickness"|"reveal"|"deckHeight"|"railHeight"|"deck"|"legInset"|"legFoot"|"legSplay"|"headboardWidth"|"headboardHeight"|"headboardBottom"|"panel"|"standWidth"|"standDepth"|"standHeight"|"standTop"|"standGap"|"case"} ParamKey */
+/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"|"mattressWidth"|"mattressLength"|"mattressThickness"|"reveal"|"deckHeight"|"railHeight"|"deck"|"legInset"|"legFoot"|"legSplay"|"headboardWidth"|"headboardHeight"|"headboardBottom"|"panel"|"standWidth"|"standDepth"|"standHeight"|"standTop"|"standGap"|"case"|"blank"|"relief"|"doors"|"facets"|"shelves"|"standFoot"|"stretcher"} ParamKey */
 /** @typedef {Record<ParamKey, number>} Parameters */
-/** @typedef {"cabinet"|"apron"|"bed"} Form */
+/** @typedef {"cabinet"|"apron"|"bed"|"faceted"} Form */
 /** @typedef {{oak:number; drawer:number; cane:number; leather:number; slide:number; other:number; finish:number; hours:number; rate:number; packaging:number; contingency:number}} Costs */
 /** @typedef {{form?:Form; name:string; brief:string; wood:string; finish:string; cane:string; leather:string; parameters:Parameters; checks:Record<string, boolean>; costs:Costs}} Concept */
 /** Horizontal end of a tapered solid: centre x, centre y, size x, size y (mm). @typedef {[number, number, number, number]} RectEnd */
 /** A solid that isn't a box (a splayed, tapered leg): rectangular horizontal ends, `foot` at z and `top` at z + h; x…h is its bounding box. @typedef {{foot: RectEnd; top: RectEnd}} Frustum */
-/** @typedef {{id:string; label:string; material:"oak"|"drawer"|"cane"|"leather"; x:number; y:number; z:number; w:number; d:number; h:number; note:string; frustum?: Frustum}} Part */
+/** A closed solid as planar polygon faces (outward, counter-clockwise seen from outside) over `vertices`: a carved, faceted door. @typedef {{vertices: [number, number, number][]; faces: number[][]}} Mesh */
+/** @typedef {{id:string; label:string; material:"oak"|"drawer"|"cane"|"leather"; x:number; y:number; z:number; w:number; d:number; h:number; note:string; frustum?: Frustum; mesh?: Mesh}} Part */
 
 /** The ChatGPT Page Codex wrote from the "Furniture Design Ideas" chat. */
 export const DESIGN_PAGE_URL =
@@ -108,6 +109,33 @@ export const BED_FIELDS = [
   ["slideAllowance", "Total runner width allowance", 20, 60],
 ];
 
+/**
+ * Tall cabinet with a faceted front (sketch 16, 64 in overall). A plain case
+ * on a low stand of two tapered slab ends joined by rails; full-overlay,
+ * handle-free doors whose faces are carved into long triangular facets. Each
+ * door is a thick blank: `facets` columns across it, the facet corners
+ * alternating between the blank's face and `relief` deep, so every facet is a
+ * flat triangle at its own angle. Doors right of centre are mirrored, so the
+ * facets meet in a V. y = 0 is the door faces.
+ * @type {ReadonlyArray<readonly [ParamKey, string, number, number]>}
+ */
+export const FACETED_FIELDS = [
+  ["width", "Overall width", 600, 1400],
+  ["depth", "Overall depth (doors included)", 350, 650],
+  ["height", "Overall height", 1200, 2000],
+  ["base", "Stand height (floor to case)", 150, 500],
+  ["case", "Case thickness", 15, 25],
+  ["blank", "Door blank thickness", 25, 50],
+  ["relief", "Facet relief (deepest cut)", 3, 20],
+  ["doors", "Door count", 1, 3],
+  ["facets", "Facet columns per door", 2, 8],
+  ["shelves", "Shelf count", 0, 6],
+  ["leg", "Stand end thickness", 25, 80],
+  ["standFoot", "Stand end depth at the floor (taper)", 150, 650],
+  ["stretcher", "Stand rail height", 50, 200],
+  ["gap", "Door gap", 2, 5],
+];
+
 /** Template forms. A concept without `form` is a cabinet (older saves). */
 export const FORMS = /** @type {const} */ ({
   cabinet: {
@@ -131,13 +159,22 @@ export const FORMS = /** @type {const} */ ({
     fields: BED_FIELDS,
     integerFields: /** @type {ParamKey[]} */ ([]),
   },
+  faceted: {
+    label: "Faceted-front tall cabinet",
+    description:
+      "Tall case on a stand of two tapered slab ends, handle-free doors carved into triangular facets, adjustable shelves.",
+    fields: FACETED_FIELDS,
+    integerFields: /** @type {ParamKey[]} */ (["doors", "facets", "shelves"]),
+  },
 });
 
 export const FORM_KEYS = /** @type {Form[]} */ (Object.keys(FORMS));
 
 /** @param {{form?: unknown}} d @returns {Form} */
 export function formOf(d) {
-  return d?.form === "apron" || d?.form === "bed" ? d.form : "cabinet";
+  return d?.form === "apron" || d?.form === "bed" || d?.form === "faceted"
+    ? d.form
+    : "cabinet";
 }
 
 /** Parameter fields for a concept's form. @param {{form?: unknown}} d */
@@ -195,7 +232,7 @@ export const COST_FIELDS = [
   ["drawer", "Drawer box stock"],
   ["cane", "Rattan allowance"],
   ["leather", "Leather pull each"],
-  ["slide", "Runner set each"],
+  ["slide", "Runner / hinge set each"],
   ["other", "Other hardware"],
   ["finish", "Finish & consumables"],
   ["hours", "Build hours"],
@@ -355,7 +392,54 @@ export const BED_SEED = {
   },
 };
 
-const SEEDS = { cabinet: SEED_CONCEPT, apron: APRON_SEED, bed: BED_SEED };
+/** @type {Concept} */
+export const FACETED_SEED = {
+  form: "faceted",
+  name: "Faceted-front oak cabinet",
+  brief:
+    "Tall MODERNCRE8VE cabinet, 64 in overall. A plain oak case on a low stand of two tapered slab ends, and a pair of handle-free, push-to-open doors whose faces are CNC-carved into long triangular facets that meet in a V at the centre and catch the light at different angles. Adjustable shelves inside.",
+  wood: "Light natural white oak",
+  finish: "Matte clear finish — sample pending",
+  cane: "None",
+  leather: "None — push-to-open doors",
+  parameters: {
+    width: 914.4,
+    depth: 457.2,
+    height: 1625.6,
+    base: 330.2,
+    case: 19.05,
+    blank: 38.1,
+    relief: 12.7,
+    doors: 2,
+    facets: 4,
+    shelves: 3,
+    leg: 44.45,
+    standFoot: 304.8,
+    stretcher: 101.6,
+    gap: 3,
+  },
+  checks: {},
+  costs: {
+    oak: 650,
+    drawer: 0,
+    cane: 0,
+    leather: 0,
+    slide: 35,
+    other: 40,
+    finish: 110,
+    hours: 30,
+    rate: 65,
+    packaging: 200,
+    contingency: 15,
+  },
+};
+
+const SEEDS = {
+  cabinet: SEED_CONCEPT,
+  apron: APRON_SEED,
+  bed: BED_SEED,
+  faceted: FACETED_SEED,
+};
 
 /** @param {Form} form */
 export const seedFor = (form) =>
@@ -483,6 +567,7 @@ export function validConcept(value) {
 export function designIssues(d) {
   if (formOf(d) === "apron") return apronIssues(d);
   if (formOf(d) === "bed") return bedIssues(d);
+  if (formOf(d) === "faceted") return facetedIssues(d);
   const p = d.parameters;
   const warnings = [];
   if (p.width <= p.leftWidth + p.rightWidth)
@@ -713,10 +798,51 @@ export const PART_FACES = Object.freeze([
 ]);
 
 /**
- * Net volume (mm³): a box, or a frustum by the prismatoid rule.
- * @param {{w:number; d:number; h:number; frustum?: Frustum}} a
+ * Any part as a mesh: its own (a carved door), or a box's or frustum's
+ * corners with `PART_FACES`.
+ * @param {{x:number; y:number; z:number; w:number; d:number; h:number; frustum?: Frustum; mesh?: Mesh}} a
+ * @returns {Mesh}
+ */
+export function partMesh(a) {
+  if (a.mesh) return a.mesh;
+  return { vertices: partVertices(a), faces: PART_FACES.map((f) => [...f]) };
+}
+
+/**
+ * Outward normal of a mesh face (Newell's method, not normalised).
+ * @param {[number, number, number][]} vertices @param {number[]} face
+ */
+export function faceNormal(vertices, face) {
+  const n = [0, 0, 0];
+  face.forEach((i, k) => {
+    const a = vertices[i];
+    const b = vertices[face[(k + 1) % face.length]];
+    n[0] += (a[1] - b[1]) * (a[2] + b[2]);
+    n[1] += (a[2] - b[2]) * (a[0] + b[0]);
+    n[2] += (a[0] - b[0]) * (a[1] + b[1]);
+  });
+  return n;
+}
+
+/**
+ * Net volume (mm³): a box, a frustum by the prismatoid rule, or a mesh by the
+ * divergence theorem.
+ * @param {{w:number; d:number; h:number; frustum?: Frustum; mesh?: Mesh}} a
  */
 export function partVolume(a) {
+  if (a.mesh) {
+    const v = a.mesh.vertices;
+    let sum = 0;
+    for (const f of a.mesh.faces)
+      for (let k = 1; k < f.length - 1; k++) {
+        const [p, q, r] = [v[f[0]], v[f[k]], v[f[k + 1]]];
+        sum +=
+          p[0] * (q[1] * r[2] - q[2] * r[1]) -
+          p[1] * (q[0] * r[2] - q[2] * r[0]) +
+          p[2] * (q[0] * r[1] - q[1] * r[0]);
+      }
+    return sum / 6;
+  }
   if (!a.frustum) return a.w * a.d * a.h;
   const [, , ax, ay] = a.frustum.foot;
   const [, , bx, by] = a.frustum.top;
@@ -772,12 +898,157 @@ function bedIssues(d) {
   return warnings;
 }
 
+/** Widest door a pair of concealed hinges carries comfortably (24 in). */
+const FACETED_DOOR_MAX = 610;
+/** Thinnest door blank left under the deepest facet cut. */
+const FACETED_MIN_WEB = 12;
+/** Narrowest facet column worth carving. */
+const FACETED_MIN_FACET = 60;
+/** Height-to-depth ratio past which the cabinet should ship with a wall anchor. */
+const FACETED_TIP_RATIO = 3;
+/** 1/4 in back panel. */
+export const FACETED_BACK = 6.35;
+
+/**
+ * Derived faceted-cabinet geometry shared by the checks, parts and summaries.
+ * @param {Parameters} p
+ */
+export function facetedLayout(p) {
+  const caseH = p.height - p.base;
+  const caseD = p.depth - p.blank;
+  const innerH = caseH - 2 * p.case;
+  const doorW = (p.width - (p.doors + 1) * p.gap) / p.doors;
+  return {
+    caseH,
+    /** The case starts behind the doors. */
+    caseY: p.blank,
+    caseD,
+    innerW: p.width - 2 * p.case,
+    innerH,
+    doorW,
+    doorH: caseH - 2 * p.gap,
+    doorZ: p.base + p.gap,
+    doorsX: Array.from(
+      { length: p.doors },
+      (_, k) => p.gap + k * (doorW + p.gap),
+    ),
+    facetW: doorW / p.facets,
+    shelfPitch: innerH / (p.shelves + 1),
+    shelfD: caseD - FACETED_BACK - 20,
+  };
+}
+
+/**
+ * A faceted door as a closed mesh: flat back at y = blank, carved front.
+ * Facet corners sit on the door's top and bottom edges at each column line
+ * and alternate between the face (y = 0) and `relief` deep, the top and
+ * bottom rows out of step; each column is split by a diagonal that
+ * alternates direction, so every facet is a flat triangle at its own angle.
+ * The two side edges stay at full thickness for the hinges. `mirror` flips
+ * the pattern left to right.
+ * @param {Parameters} p @param {number} x0 @param {number} z0
+ * @param {number} w @param {number} h @param {boolean} mirror
+ * @returns {Mesh}
+ */
+export function facetedDoorMesh(p, x0, z0, w, h, mirror) {
+  const n = p.facets;
+  /** @param {number} i @param {boolean} top */
+  const depth = (i, top) =>
+    i === 0 || i === n ? 0 : (i % 2 === 1) === top ? p.relief : 0;
+  /** @param {number} u */
+  const X = (u) => x0 + (mirror ? w - u : u);
+  /** @type {[number, number, number][]} */
+  const vertices = [];
+  for (let i = 0; i <= n; i++)
+    vertices.push([X((i * w) / n), depth(i, true), z0 + h]);
+  for (let i = 0; i <= n; i++)
+    vertices.push([X((i * w) / n), depth(i, false), z0]);
+  /** @param {number} i */
+  const T = (i) => i;
+  /** @param {number} i */
+  const B = (i) => n + 1 + i;
+  const back = vertices.length;
+  vertices.push(
+    [X(0), p.blank, z0 + h],
+    [X(w), p.blank, z0 + h],
+    [X(0), p.blank, z0],
+    [X(w), p.blank, z0],
+  );
+  const [BTL, BTR, BBL, BBR] = [back, back + 1, back + 2, back + 3];
+  const rows = Array.from({ length: n + 1 }, (_, i) => i);
+  /** @type {number[][]} */
+  const faces = [];
+  for (let i = 0; i < n; i++)
+    faces.push(
+      ...(i % 2 === 0
+        ? [
+            [B(i), B(i + 1), T(i)],
+            [B(i + 1), T(i + 1), T(i)],
+          ]
+        : [
+            [B(i), B(i + 1), T(i + 1)],
+            [B(i), T(i + 1), T(i)],
+          ]),
+    );
+  faces.push(
+    [BBR, BBL, BTL, BTR],
+    [...rows.map(T), BTR, BTL],
+    [B(0), BBL, BBR, ...rows.map((i) => B(n - i))],
+    [BBL, B(0), T(0), BTL],
+    [B(n), BBR, BTR, T(n)],
+  );
+  // Mirroring reverses the winding: flip each face back to outward.
+  return {
+    vertices,
+    faces: mirror ? faces.map((f) => [...f].reverse()) : faces,
+  };
+}
+
+/** @param {Concept} d */
+function facetedIssues(d) {
+  const p = d.parameters;
+  const l = facetedLayout(p);
+  const warnings = [];
+  if (p.relief > p.blank - FACETED_MIN_WEB)
+    warnings.push(
+      `Facet relief leaves less than ${FACETED_MIN_WEB} mm of door blank. Reduce the relief or use a thicker blank.`,
+    );
+  if (l.facetW < FACETED_MIN_FACET)
+    warnings.push(
+      `Facets are ${Math.round(l.facetW)} mm wide, too narrow to carve (${FACETED_MIN_FACET} mm or more). Use fewer facet columns or fewer doors.`,
+    );
+  if (p.standFoot > l.caseD)
+    warnings.push(
+      "Stand ends are deeper at the floor than under the case. Set the floor depth to the case depth or less.",
+    );
+  if (p.base - p.stretcher < 50)
+    warnings.push(
+      "Stand rails come within 50 mm of the floor. Lower the rail height or raise the stand.",
+    );
+  if (p.shelves > 0 && l.shelfPitch < 150)
+    warnings.push(
+      "Shelves are closer than 150 mm apart. Use fewer shelves or a taller case.",
+    );
+  if (l.doorW > FACETED_DOOR_MAX)
+    warnings.push(
+      `Each door is ${Math.round(l.doorW)} mm wide (study target ${FACETED_DOOR_MAX} mm or less for two concealed hinges). Add a door or narrow the cabinet.`,
+    );
+  const ratio = p.height / p.depth;
+  if (ratio > FACETED_TIP_RATIO)
+    warnings.push(
+      `Tall for its depth (height ${ratio.toFixed(1)} × depth): ship it with an anti-tip wall anchor.`,
+    );
+  return warnings;
+}
+
 /** Warnings that advise but don't block saving or exports. */
 const ADVISORY_PREFIXES = [
   "Knee",
   "Nightstand top",
   "Headboard rises",
   "Leg feet",
+  "Each door",
+  "Tall for its depth",
 ];
 
 /** @param {string} warning */
@@ -847,6 +1118,10 @@ export function conceptParts(d) {
   }
   if (formOf(d) === "bed") {
     bedParts(p, add);
+    return out;
+  }
+  if (formOf(d) === "faceted") {
+    facetedParts(p, add);
     return out;
   }
   add(
@@ -1384,6 +1659,118 @@ function bedParts(p, add) {
  * even when it isn't a parameter (the bed's comes from mattress + reveal).
  * @param {Concept} d
  */
+/**
+ * Faceted-cabinet components: case, back, shelves, stand, carved doors.
+ * @param {Parameters} p @param {ReturnType<typeof partAdder>} add
+ */
+function facetedParts(p, add) {
+  const l = facetedLayout(p);
+  for (const [side, x] of /** @type {const} */ ([
+    ["Left", 0],
+    ["Right", p.width - p.case],
+  ]))
+    add(
+      `${side} case side`,
+      "oak",
+      x,
+      l.caseY,
+      p.base,
+      p.case,
+      l.caseD,
+      l.caseH,
+    );
+  for (const [name, z] of /** @type {const} */ ([
+    ["Case bottom", p.base],
+    ["Case top", p.height - p.case],
+  ]))
+    add(
+      name,
+      "oak",
+      p.case,
+      l.caseY,
+      z,
+      l.innerW,
+      l.caseD - FACETED_BACK,
+      p.case,
+    );
+  add(
+    "Back panel",
+    "oak",
+    p.case,
+    p.depth - FACETED_BACK,
+    p.base + p.case,
+    l.innerW,
+    FACETED_BACK,
+    l.innerH,
+    "1/4 in back panel; rabbet and fixing pending",
+  );
+  for (let k = 1; k <= p.shelves; k++)
+    add(
+      `Shelf ${k}`,
+      "oak",
+      p.case + 1,
+      l.caseY + 20,
+      p.base + p.case + k * l.shelfPitch - p.case / 2,
+      l.innerW - 2,
+      l.shelfD,
+      p.case,
+      "Adjustable shelf on pins; pin spacing pending",
+    );
+  const cy = l.caseY + l.caseD / 2;
+  for (const [side, x] of /** @type {const} */ ([
+    ["Left", 0],
+    ["Right", p.width - p.leg],
+  ])) {
+    const end = add(
+      `${side} stand end`,
+      "oak",
+      x,
+      l.caseY,
+      0,
+      p.leg,
+      l.caseD,
+      p.base,
+      "Slab end tapering front and back toward the floor; joints pending",
+    );
+    if (end)
+      end.frustum = {
+        foot: [x + p.leg / 2, cy, p.leg, p.standFoot],
+        top: [x + p.leg / 2, cy, p.leg, l.caseD],
+      };
+  }
+  for (const [name, y] of /** @type {const} */ ([
+    ["Stand front rail", l.caseY],
+    ["Stand rear rail", p.depth - p.case],
+  ]))
+    add(
+      name,
+      "oak",
+      p.leg,
+      y,
+      p.base - p.stretcher,
+      p.width - 2 * p.leg,
+      p.case,
+      p.stretcher,
+    );
+  l.doorsX.forEach((x, k) => {
+    const door = add(
+      `Door ${k + 1}`,
+      "oak",
+      x,
+      0,
+      l.doorZ,
+      l.doorW,
+      p.blank,
+      l.doorH,
+      "Carved door blank; facet toolpath, grain and hinge boring pending",
+    );
+    // Doors right of centre mirror the pattern, so the facets meet in a V.
+    const mirror = x + l.doorW / 2 > p.width / 2 + 1;
+    if (door)
+      door.mesh = facetedDoorMesh(p, x, l.doorZ, l.doorW, l.doorH, mirror);
+  });
+}
+
 export function overallSize(d) {
   const parts = conceptParts(d);
   const span = (lo, size) => {
@@ -1439,18 +1826,23 @@ export function costEstimate(d) {
       ? d.parameters.drawers
       : form === "bed"
         ? 2
-        : d.parameters.leftDrawers + d.parameters.rightDrawers;
+        : form === "faceted"
+          ? 0
+          : d.parameters.leftDrawers + d.parameters.rightDrawers;
+  // Faceted doors: `slide` is the hinge pair + push latch for each door.
+  const doors = form === "faceted" ? d.parameters.doors : 0;
   const materials =
     c.oak +
     c.drawer +
     c.cane +
-    drawers * (c.leather + c.slide) +
+    (drawers + doors) * (c.leather + c.slide) +
     c.other +
     c.finish;
   const labor = c.hours * c.rate;
   const subtotal = materials + labor + c.packaging;
   return {
     drawers,
+    doors,
     materials,
     labor,
     subtotal,
@@ -1485,6 +1877,17 @@ export function inchText(mm) {
  */
 export function renderPrompt(d) {
   const p = d.parameters;
+  if (formOf(d) === "faceted") {
+    const l = facetedLayout(p);
+    const doors =
+      p.doors === 1
+        ? "a single handle-free door"
+        : `exactly ${p.doors} handle-free doors side by side`;
+    return `Photorealistic studio product visualization of a premium MODERNCRE8VE tall cabinet with a faceted front. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Cabinet ${inchText(p.width)} wide, ${inchText(p.depth)} deep and ${inchText(p.height)} tall overall: a plain square case on a low stand ${inchText(p.base)} high, two slab ends tapering toward the floor joined by a recessed rail. The front is ${doors}, push to open with no hardware, covering the whole case; their faces are carved into a relief of long, thin triangular facets, ${p.facets} columns across each door with diagonal folds${p.doors > 1 ? " mirrored about the centre so the facets meet in a V" : ""}, up to ${inchText(p.relief)} deep, each facet a flat plane at its own angle catching the light differently. Facet columns about ${inchText(l.facetW)} wide. Warm neutral seamless background, soft raking daylight from one side to show the facets, three-quarter front view, full piece in frame. No text, labels, props covering the piece or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
+      0,
+      1500,
+    );
+  }
   if (formOf(d) === "bed") {
     const l = bedLayout(p);
     return `Photorealistic interior product visualization of a premium MODERNCRE8VE platform bed with floating nightstands. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Low rail-box platform ${inchText(l.width)} wide and ${inchText(l.length)} long, deck ${inchText(p.deckHeight)} above the floor, on six slim legs${p.legFoot < p.leg ? " tapering toward the floor" : ""}${p.legSplay ? `, the four corner legs splayed ${p.legSplay}° outward to the sides and the two centre legs straight` : ""}; the mattress sits on the platform with a ${inchText(p.reveal)} wood reveal at the sides and foot, plain white bedding. Behind it a single wide wood headboard panel ${inchText(p.headboardWidth)} wide hangs on the wall from ${inchText(p.headboardBottom)} to ${inchText(p.headboardHeight)} above the floor. Exactly 2 floating nightstands, one each side, mounted on the headboard panel with no legs, each ${inchText(p.standWidth)} wide with exactly 1 handle-free drawer. Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed and both nightstands in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
@@ -1566,7 +1969,11 @@ def rect(end, z):
     cx, cy, sx, sy = end
     return cq.Wire.makePolygon([cq.Vector(cx + u * sx / 2, cy + v * sy / 2, z) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], close=True)
 for p in parts:
-    if "frustum" in p:  # splayed / tapered leg: ruled loft between its ends
+    if "mesh" in p:  # carved, faceted door: a shell of its planar faces
+        m = p["mesh"]
+        faces = [cq.Face.makeFromWires(cq.Wire.makePolygon([cq.Vector(*m["vertices"][i]) for i in f], close=True)) for f in m["faces"]]
+        solid = cq.Workplane("XY").add(cq.Solid.makeSolid(cq.Shell.makeShell(faces)))
+    elif "frustum" in p:  # splayed / tapered leg: ruled loft between its ends
         f = p["frustum"]
         solid = cq.Workplane("XY").add(cq.Solid.makeLoft([rect(f["foot"], p["z"]), rect(f["top"], p["z"] + p["h"])], True))
     else:
@@ -1594,8 +2001,8 @@ export function toScad(d) {
     .map(
       (p) =>
         `// ${p.id} ${p.label}\ncolor("${SCAD_COLORS[p.material]}") ${
-          p.frustum
-            ? `polyhedron(points=${JSON.stringify(partVertices(p).map((v) => v.map(round3)))}, faces=${JSON.stringify(PART_FACES.map((f) => [...f].reverse()))});`
+          p.frustum || p.mesh
+            ? `polyhedron(points=${JSON.stringify(partMesh(p).vertices.map((v) => v.map(round3)))}, faces=${JSON.stringify(partMesh(p).faces.map((f) => [...f].reverse()))});`
             : `translate([${p.x},${p.y},${p.z}]) cube([${p.w},${p.d},${p.h}]);`
         }`,
     )
@@ -1607,15 +2014,21 @@ export function toDxf(d) {
   let out =
     "0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n";
   for (const p of conceptParts(d)) {
-    // Front face (min y): a frustum's splay and taper show in this elevation.
-    const pts = [0, 1, 5, 4].map((i) => {
-      const [x, , z] = partVertices(p)[i];
-      return [round3(x), round3(z)];
-    });
-    for (let i = 0; i < 4; i++) {
-      const a = pts[i];
-      const b = pts[(i + 1) % 4];
-      out += `0\nLINE\n8\n${p.material.toUpperCase()}\n10\n${a[0]}\n20\n${a[1]}\n30\n0\n11\n${b[0]}\n21\n${b[1]}\n31\n0\n`;
+    // Edges of the faces looking forward (-y): a box's front rectangle, a
+    // frustum's splay and taper, a carved door's facet lines.
+    const { vertices, faces } = partMesh(p);
+    const seen = new Set();
+    for (const f of faces) {
+      if (!(faceNormal(vertices, f)[1] < -1e-9)) continue;
+      f.forEach((i, k) => {
+        const [a, b] = [vertices[i], vertices[f[(k + 1) % f.length]]].map(
+          ([x, , z]) => [round3(x), round3(z)],
+        );
+        const key = [a.join(","), b.join(",")].sort().join("|");
+        if (seen.has(key) || (a[0] === b[0] && a[1] === b[1])) return;
+        seen.add(key);
+        out += `0\nLINE\n8\n${p.material.toUpperCase()}\n10\n${a[0]}\n20\n${a[1]}\n30\n0\n11\n${b[0]}\n21\n${b[1]}\n31\n0\n`;
+      });
     }
   }
   return `${out}0\nENDSEC\n0\nEOF\n`;

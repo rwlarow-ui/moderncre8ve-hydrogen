@@ -17,10 +17,14 @@ import {
   conceptParts,
   costEstimate,
   designIssues,
+  FACETED_SEED,
+  faceNormal,
+  facetedLayout,
   inchText,
   isBlocked,
   materialSchedule,
   overallSize,
+  partMesh,
   partVertices,
   partVolume,
   renderPrompt,
@@ -465,8 +469,136 @@ test("render prompts quote inches, never mm", () => {
   assert.equal(inchText(40), "1 1/2 in");
   assert.equal(inchText(10), "1/2 in");
   assert.equal(inchText(3), "0 in");
-  for (const d of [SEED_CONCEPT, APRON_SEED, BED_SEED])
+  for (const d of [SEED_CONCEPT, APRON_SEED, BED_SEED, FACETED_SEED])
     assert.doesNotMatch(renderPrompt(d), /\d\s*mm\b/);
+});
+
+test("faceted seed: 64 in cabinet, parts don't collide, tip advice only", () => {
+  assert.deepEqual(conceptErrors(FACETED_SEED), []);
+  assert.deepEqual(designIssues(FACETED_SEED), [
+    "Tall for its depth (height 3.6 × depth): ship it with an anti-tip wall anchor.",
+  ]);
+  assert.equal(isBlocked(FACETED_SEED), false);
+  const p = FACETED_SEED.parameters;
+  const l = facetedLayout(p);
+  assert.deepEqual(overallSize(FACETED_SEED), {
+    width: 914,
+    depth: 457,
+    height: 1626,
+  });
+  assert.equal(inchText(p.height), "64 in");
+  const parts = conceptParts(FACETED_SEED);
+  // 2 sides, top, bottom, back, 3 shelves, 2 stand ends, 2 rails, 2 doors
+  assert.equal(parts.length, 14);
+  for (let i = 0; i < parts.length; i++)
+    for (let j = i + 1; j < parts.length; j++)
+      assert.ok(
+        !overlap(parts[i], parts[j]),
+        `${parts[i].label} overlaps ${parts[j].label}`,
+      );
+  // Doors cover the case front, gaps all round; the case sits on the stand.
+  const doors = parts.filter((x) => x.mesh);
+  assert.equal(doors.length, 2);
+  assert.ok(near(doors[1].x + doors[1].w, p.width - p.gap));
+  assert.ok(near(doors[0].z + doors[0].h, p.height - p.gap));
+  assert.equal(find(parts, "Left stand end").h, p.base);
+  assert.equal(find(parts, "Case bottom").z, p.base);
+  assert.equal(costEstimate(FACETED_SEED).doors, 2);
+  assert.equal(costEstimate(FACETED_SEED).drawers, 0);
+  assert.equal(costEstimate(FACETED_SEED).materials, 650 + 2 * 35 + 40 + 110);
+  assert.match(renderPrompt(FACETED_SEED), /meet in a V/);
+  assert.ok(l.facetW > 100);
+});
+
+test("faceted doors are closed meshes of flat facets, mirrored about the centre", () => {
+  const p = FACETED_SEED.parameters;
+  const [left, right] = conceptParts(FACETED_SEED).filter((x) => x.mesh);
+  for (const door of [left, right]) {
+    const { vertices, faces } = partMesh(door);
+    // Closed and consistently wound: each edge once each way.
+    const edges = new Map();
+    for (const f of faces)
+      f.forEach((a, k) => {
+        const key = `${a}>${f[(k + 1) % f.length]}`;
+        edges.set(key, (edges.get(key) || 0) + 1);
+      });
+    for (const [key, n] of edges) {
+      const [a, b] = key.split(">");
+      assert.equal(n, 1);
+      assert.equal(edges.get(`${b}>${a}`), 1, `edge ${key} unmatched`);
+    }
+    // Every face is planar.
+    for (const f of faces) {
+      const n = faceNormal(vertices, f);
+      const len = Math.hypot(...n);
+      const o = vertices[f[0]];
+      for (const i of f) {
+        const v = vertices[i];
+        const off = n.reduce((s, c, k) => s + c * (v[k] - o[k]), 0) / len;
+        assert.ok(Math.abs(off) < 1e-6, "non-planar face");
+      }
+    }
+    // Carved: less than the blank, no deeper than the relief allows.
+    const vol = partVolume(door);
+    const blank = door.w * door.d * door.h;
+    assert.ok(vol < blank && vol > blank * (1 - p.relief / p.blank));
+    // Front facets face forward, all at different tilts from square.
+    const front = faces.filter((f) => f.length === 3);
+    assert.equal(front.length, 2 * p.facets);
+    for (const f of front) assert.ok(faceNormal(vertices, f)[1] < 0);
+    // Side edges stay at full thickness for the hinges.
+    for (const v of vertices)
+      if (near(v[0], door.x) || near(v[0], door.x + door.w))
+        assert.ok(v[1] === 0 || v[1] === p.blank);
+  }
+  // Mirror image: the right door's facet corners reflect the left's.
+  const key = (v) => `${v[1]},${v[2]}`;
+  const lv = partMesh(left).vertices.map((v) => [p.width - v[0], v[1], v[2]]);
+  const rv = partMesh(right).vertices;
+  for (const v of lv)
+    assert.ok(
+      rv.some((r) => near(r[0], v[0], 1e-6) && key(r) === key(v)),
+      "right door is not the mirror of the left",
+    );
+});
+
+test("faceted checks: thin web, narrow facets and stand faults block", () => {
+  const issue = (patch) =>
+    designIssues(applyConceptPatch(FACETED_SEED, { parameters: patch }));
+  const blocked = (patch) =>
+    isBlocked(applyConceptPatch(FACETED_SEED, { parameters: patch }));
+  assert.match(issue({ blank: 25, relief: 20 })[0], /^Facet relief/);
+  assert.ok(blocked({ blank: 25, relief: 20 }));
+  assert.ok(blocked({ doors: 3, facets: 8 }));
+  assert.ok(blocked({ standFoot: 450 }));
+  assert.ok(blocked({ base: 150, stretcher: 120 }));
+  assert.ok(blocked({ shelves: 6, height: 1200 }));
+  // A wide single door and a deep cabinet: advisory / clear.
+  assert.match(issue({ doors: 1 })[0], /^Each door is/);
+  assert.equal(blocked({ doors: 1 }), false);
+  assert.deepEqual(issue({ depth: 600 }), []);
+  // Whole-number counts.
+  assert.ok(
+    conceptErrors(
+      applyConceptPatch(FACETED_SEED, { parameters: { facets: 3.5 } }),
+    ).some((e) => e.includes("whole number")),
+  );
+});
+
+test("faceted exports: facet lines in the DXF, mesh in SCAD and CadQuery", () => {
+  const dxf = toDxf(FACETED_SEED);
+  // Each door front: 2 × facets triangles' unique edges, plus the box fronts.
+  const lines = (dxf.match(/\nLINE\n/g) || []).length;
+  assert.ok(lines > 12 * 4, `only ${lines} DXF lines`);
+  const scad = toScad(FACETED_SEED);
+  assert.equal((scad.match(/polyhedron\(/g) || []).length, 4); // 2 doors + 2 stand ends
+  const py = toCadQuery(FACETED_SEED);
+  assert.match(py, /if "mesh" in p:/);
+  assert.match(py, /makeShell/);
+  assert.equal(
+    materialSchedule(FACETED_SEED).byMaterial.oak.count,
+    conceptParts(FACETED_SEED).length,
+  );
 });
 
 test("bed prompt and form switching", () => {
@@ -623,6 +755,7 @@ test("MCP server lists tools and saves, revises and exports a concept", async ()
       "cabinet",
       "apron",
       "bed",
+      "faceted",
     ]);
     assert.equal(template.structuredContent.forms.bed.parameters.length, 24);
 

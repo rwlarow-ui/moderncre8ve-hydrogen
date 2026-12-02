@@ -41,6 +41,8 @@ import {
   exportStem,
   FORM_KEYS,
   FORMS,
+  faceNormal,
+  facetedLayout,
   fieldsFor,
   formOf,
   GATES,
@@ -49,7 +51,7 @@ import {
   MATERIAL_FIELDS,
   materialSchedule,
   overallSize,
-  partVertices,
+  partMesh,
   renderPrompt,
   seedFor,
   unitOf,
@@ -153,6 +155,27 @@ function inchError(error: string) {
   return `${label} must be ${inches(Number(lo))}–${inches(Number(hi))} in (${lo}–${hi} mm).`;
 }
 
+const VIEW_TOWARD: Record<View, [number, number, number]> = {
+  front: [0, -1, 0],
+  side: [1, 0, 0],
+  plan: [0, 0, 1],
+  iso: [1, -1, 1],
+};
+
+/**
+ * Face opacity: the iso view's right sides are a little lighter, and in the
+ * front view a face tilted off square (a carved facet) shades by its angle.
+ */
+function shade(view: View, n: number[]) {
+  const len = Math.hypot(n[0], n[1], n[2]) || 1;
+  if (view === "iso")
+    return Math.abs(n[0]) > Math.abs(n[1]) && Math.abs(n[0]) > Math.abs(n[2])
+      ? 0.84
+      : 1;
+  if (view === "front") return 0.72 + 0.28 * Math.abs(n[1] / len) ** 8;
+  return 1;
+}
+
 export function Drawing({ concept, view }: { concept: Concept; view: View }) {
   const parts = conceptParts(concept);
   const size = overallSize(concept);
@@ -164,25 +187,15 @@ export function Drawing({ concept, view }: { concept: Concept; view: View }) {
         : view === "plan"
           ? [x, y]
           : [x + y * 0.55, -z - y * 0.35];
-  const corners = parts.flatMap((a) => partVertices(a)).map(project);
+  const corners = parts.flatMap((a) => partMesh(a).vertices).map(project);
   const xs = corners.map((c) => c[0]);
   const ys = corners.map((c) => c[1]);
   const minX = Math.min(...xs) - 70;
   const minY = Math.min(...ys) - 70;
   const w = Math.max(...xs) - minX + 70;
   const h = Math.max(...ys) - minY + 100;
-  const faces =
-    view === "iso"
-      ? [
-          [4, 5, 6, 7],
-          [1, 2, 6, 5],
-          [0, 1, 5, 4],
-        ]
-      : view === "front"
-        ? [[0, 1, 5, 4]]
-        : view === "side"
-          ? [[1, 2, 6, 5]]
-          : [[4, 5, 6, 7]];
+  // Faces turned toward the viewer: front (-y), right side (+x), top (+z).
+  const toward = VIEW_TOWARD[view];
   return (
     <svg
       className="h-auto w-full"
@@ -199,18 +212,25 @@ export function Drawing({ concept, view }: { concept: Concept; view: View }) {
       {[...parts]
         .sort((a, b) => b.y - a.y || a.x - b.x)
         .map((a) => {
-          const v = partVertices(a).map(project);
+          const mesh = partMesh(a);
+          const v = mesh.vertices.map(project);
+          const shown = mesh.faces
+            .map((f) => ({ f, n: faceNormal(mesh.vertices, f) }))
+            .filter(
+              ({ n }) =>
+                n[0] * toward[0] + n[1] * toward[1] + n[2] * toward[2] > 1e-9,
+            );
           return (
             <g key={a.id}>
               <title>{`${a.id}: ${a.label}, ${[a.w, a.d, a.h].map(inches).join(" × ")} in (${[a.w, a.d, a.h].map(mm).join(" × ")} mm)`}</title>
-              {faces.map((f, i) => (
+              {shown.map(({ f, n }) => (
                 <polygon
                   key={f.join("-")}
                   points={f.map((j) => v[j].join(",")).join(" ")}
                   fill={MATERIAL_FILL[a.material]}
                   stroke="#765f48"
                   strokeWidth={1.3}
-                  opacity={view === "iso" && i === 1 ? 0.84 : 1}
+                  opacity={shade(view, n)}
                 />
               ))}
             </g>
@@ -230,6 +250,15 @@ function dimensionReadout(
   form: ReturnType<typeof formOf>,
   p: Concept["parameters"],
 ): [number, string][] {
+  if (form === "faceted") {
+    const l = facetedLayout(p);
+    return [
+      [p.width, "Width"],
+      [p.depth, "Depth"],
+      [p.height, "Height"],
+      [Math.round(l.facetW), "Facet column"],
+    ];
+  }
   if (form === "bed") {
     const l = bedLayout(p);
     return [
@@ -643,9 +672,12 @@ export function FurnitureStudio() {
                 ))}
                 {budget && (
                   <p className="col-span-2 text-body-subtle text-sm">
-                    {budget.drawers} drawers / runner sets / pulls · Materials{" "}
-                    {usd(budget.materials)} · Labor {usd(budget.labor)} · Before
-                    contingency {usd(budget.subtotal)}
+                    {form === "faceted"
+                      ? `${budget.doors} doors / hinge sets`
+                      : `${budget.drawers} drawers / runner sets / pulls`}{" "}
+                    · Materials {usd(budget.materials)} · Labor{" "}
+                    {usd(budget.labor)} · Before contingency{" "}
+                    {usd(budget.subtotal)}
                   </p>
                 )}
               </div>
@@ -686,7 +718,7 @@ export function FurnitureStudio() {
                       <td className="px-5 py-2 tabular-nums">
                         {[part.w, part.d, part.h].map(inches).join(" × ")}
                       </td>
-                      <td className="text-body-subtle px-5 py-2 tabular-nums">
+                      <td className="px-5 py-2 text-body-subtle tabular-nums">
                         {[part.w, part.d, part.h].map(mm).join(" × ")}
                       </td>
                     </tr>
