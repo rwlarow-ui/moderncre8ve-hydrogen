@@ -495,6 +495,19 @@ export function opsTokenCheck(t, now) {
         `Stored, but not refreshed for over 24 hours. ${facts}. Check the hourly worker (OPS_JOB_SECRET in GitHub Actions and on Oxygen).`,
       );
     }
+    // Seeding alone proves nothing about Oxygen: the token only counts as
+    // refreshing once Oxygen has refreshed it since the last seed (within
+    // about an hour), which is what makes it safe to turn expiry on.
+    const refreshedSinceSeed =
+      t.lastRefreshAt &&
+      (!t.seededAt || Date.parse(t.lastRefreshAt) > Date.parse(t.seededAt));
+    if (!refreshedSinceSeed) {
+      return check(
+        label,
+        false,
+        `Stored, waiting for its first refresh on Oxygen (about an hour after seeding). ${facts}. Don't turn on token expiry yet.`,
+      );
+    }
     return check(label, true, `Stored and refreshing. ${facts}.`);
   }
   if (t.envToken) {
@@ -526,7 +539,9 @@ function requestArea(f) {
       check(
         "Shopify token for saving requests",
         formToken,
-        formToken ? "Set on Oxygen" : "OPS_ADMIN_API_TOKEN not set",
+        formToken
+          ? "Set on Oxygen"
+          : "No ops token on Oxygen, so every request fails. Seed the stored token or set OPS_ADMIN_API_TOKEN",
       ),
       ...(f.opsToken
         ? [
@@ -558,12 +573,12 @@ function requestArea(f) {
         {
           when: formToken,
           owner: "rob",
-          text: "Set OPS_ADMIN_API_TOKEN on Oxygen.",
+          text: "Give Oxygen an ops token: seed the stored one (scripts/get-admin-token.mjs --ops) or set OPS_ADMIN_API_TOKEN.",
         },
         {
           when: recent,
           owner: "rob",
-          text: "Send one test request from the Warwick page and check it appears here.",
+          text: "Send one test request from the Warwick page, with an email address that isn't a customer yet, and check it appears here.",
         },
         {
           when: f.requestEmail,
@@ -739,7 +754,7 @@ function splitWork(f, areas) {
       done:
         checkOf(by["request-form"], "Last saved request") &&
         by["request-form"].stage >= 4,
-      text: "Blocking sales for the Warwick bed, Haven credenza and Vermonter bench. Check OPS_ADMIN_API_TOKEN is set on Oxygen, then send one test request from the Warwick page. The email settings are optional: without them requests still save, you just aren't emailed.",
+      text: "Blocking sales for the Warwick bed, Haven credenza and Vermonter bench. Oxygen needs an ops token: seeding the stored one (the expiring-token to-do) is enough, or set OPS_ADMIN_API_TOKEN. Then send one test request from the Warwick page with an email address that isn't a customer yet. The email settings are optional: without them requests still save, you just aren't emailed.",
     },
     ...(f.opsToken
       ? [
