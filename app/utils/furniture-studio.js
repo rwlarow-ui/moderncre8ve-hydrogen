@@ -1059,9 +1059,12 @@ export function applyConceptPatch(base, patch = {}) {
   if (patch.form !== undefined && patch.form !== formOf(next)) {
     if (!FORM_KEYS.includes(patch.form))
       throw new Error(`Unknown form "${patch.form}".`);
-    // A form has its own parameter set: start from that form's seed values.
+    // A form has its own parameters and cost allowances (an apron has no cane
+    // or leather): start from that form's seed values, then apply the patch.
+    const seed = seedFor(patch.form);
     next.form = patch.form;
-    next.parameters = seedFor(patch.form).parameters;
+    next.parameters = seed.parameters;
+    next.costs = seed.costs;
     designChanged = true;
   }
   for (const key of TEXT_KEYS) {
