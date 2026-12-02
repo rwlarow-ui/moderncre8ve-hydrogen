@@ -1,6 +1,17 @@
 name: Storefront 1000097972
 on: [push]
 
+# One deploy per branch at a time. Without this, two pushes to main a few
+# seconds apart deploy in parallel and whichever finishes last goes live, even
+# the older commit (2026-12-02: #240's build replaced #239's). On main a newer
+# push waits for the running deploy instead of cancelling it mid-publish, and
+# only the newest waiting push runs, so the last deploy is always the newest
+# commit. Preview branches just cancel the stale run. A manual re-run of an
+# older run still deploys that older commit: re-run the newest run instead.
+concurrency:
+  group: oxygen-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 permissions:
   contents: read
   deployments: write
