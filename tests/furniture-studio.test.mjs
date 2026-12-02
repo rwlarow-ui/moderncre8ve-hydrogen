@@ -252,6 +252,20 @@ test("apron cost, prompt and form switching", () => {
   const back = applyConceptPatch(switched, { form: "cabinet" });
   assert.deepEqual(back.parameters, SEED_CONCEPT.parameters);
 
+  // Cost allowances follow the form too; an explicit cost patch still wins.
+  assert.deepEqual(switched.costs, APRON_SEED.costs);
+  assert.equal(switched.costs.cane, 0);
+  assert.equal(
+    costEstimate(applyConceptPatch(SEED_CONCEPT, { form: "apron" })).total,
+    costEstimate(APRON_SEED).total,
+  );
+  assert.deepEqual(back.costs, SEED_CONCEPT.costs);
+  assert.equal(
+    applyConceptPatch(SEED_CONCEPT, { form: "apron", costs: { hours: 20 } })
+      .costs.hours,
+    20,
+  );
+
   const cabinetRanges = cloneSeed();
   cabinetRanges.form = "apron";
   assert.ok(
