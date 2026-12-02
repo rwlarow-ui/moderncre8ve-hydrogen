@@ -188,6 +188,7 @@ Do these in order. Don't turn on the Dev Dashboard setting until step 4 is green
 ### Upkeep
 
 - The hourly care-tick (`.github/workflows/care-tick.yml`) refreshes the token when due, so the refresh token can't lapse in a quiet spell. Any form or `/ops` request also refreshes it.
+- **A red "Logistics email worker" run with `"opsTokenOk": false`** in its log: the care-tick ran, but the stored token couldn't be kept alive (it answers 503). `opsTokenProblem` names the cause: `refresh_rejected` means re-run step 3; `no_usable_stored_token` means the refresh failed, so check `/ops/status`; `store_unreachable` means the Ops database couldn't be read.
 - **"Not refreshed for over 24 hours"** on `/ops/status`: the hourly worker isn't running. Check `OPS_JOB_SECRET` and the Action's runs.
 - **"Refresh token runs out soon"** (under 14 days left): the token hasn't refreshed for about 76 days. Fix the worker, or re-run step 3.
 - `verify-ops-token.mjs` and the ops-dashboard MCP server use the stored token only if the Ops database settings are in their environment. Pass them for one run, for example `OPS_SUPABASE_URL=… OPS_SUPABASE_SECRET_KEY=… node scripts/verify-ops-token.mjs` (start the line with a space if your shell keeps history), rather than leaving them in `.env`.
