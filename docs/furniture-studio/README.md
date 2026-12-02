@@ -34,7 +34,7 @@ unchanged. Counts and angles keep plain number inputs.
 | Atomic credenza (angled door reveals, splayed Y legs) | 02 | No |
 | Wing-back dining chair | 17, 19, 20 | No |
 | Plywood lounge chair (CNC side profiles) | 18 | No |
-| Faceted-front cabinet, 64 in | 16 | No |
+| Faceted-front cabinet, 64 in | 16 | **Yes** — `faceted` form (no build pack yet) |
 | Bench / table base with Y ends; frame profiles | 15, 10 | No |
 | Folding bar cart X-base study | 05 | No |
 
@@ -97,3 +97,36 @@ splay toward the head and foot (compound angles) are not modelled.
 
 Not modelled yet: the tilted headboard of sketch 09, and the leg-to-rail
 fixing.
+
+## The `faceted` form (from 16)
+
+A tall plain case (sketch 16: 64 in overall, the seed) on a low stand of two
+slab ends that taper front and back toward the floor, joined by a front and a
+rear rail under the case. Full-overlay, handle-free (push-to-open) doors cover
+the front; inside are a 1/4 in back and adjustable shelves.
+
+The facets: each door is a thick blank (`blank`, seed 1 1/2 in) carved on its
+face. `facets` columns run across a door; at each column line the facet
+corners on the top and bottom edges alternate between the face and `relief`
+deep (seed 1/2 in), top and bottom out of step, and each column is split by a
+diagonal that alternates direction. Every facet is therefore a flat triangle
+at its own angle (no twisted surfaces, so a CNC can cut each with a flat
+pass), and the side edges stay full thickness for concealed hinges. Doors
+right of centre are mirrored, so a pair's facets meet in a V. The sketch's
+facets are freer than this; the pattern is the parametric study of it.
+
+The door parts carry a closed mesh of those planar faces. The drawing, the
+DXF (facet lines in the front elevation), OpenSCAD (`polyhedron`) and the
+CadQuery STEP use it; the cut list and CSV give the blank.
+
+Blocking checks: at least 12 mm of blank left under the deepest cut, facet
+columns 60 mm or wider, stand ends no deeper at the floor than under the case,
+stand rails 50 mm or more off the floor, shelves 150 mm or more apart.
+Advisory: a door wider than 610 mm (24 in) for two concealed hinges, and a
+height more than 3 × the depth, which calls for an anti-tip wall anchor (the
+seed is 3.6 ×). Cost: the `slide` allowance is the hinge pair and push latch
+per door.
+
+Not modelled yet: a shop build pack (door blank glue-up, CNC facet toolpath,
+case cut list), hinge boring and shelf-pin spacing, and grain direction on
+the carved faces.

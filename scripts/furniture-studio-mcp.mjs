@@ -65,6 +65,7 @@ import {
   exportStem,
   FORM_KEYS,
   FORMS,
+  facetedLayout,
   formOf,
   GATES,
   isBlocked,
@@ -136,7 +137,7 @@ function parameterProperties() {
 const parameterSchema = {
   type: "object",
   description:
-    "Any subset of the parameters of the concept's form, in mm (drawer counts are whole numbers; the bed's legSplay is degrees). Each form (cabinet, apron, bed) has its own parameter set; get_design_template lists them.",
+    "Any subset of the parameters of the concept's form, in mm (drawer, door, facet and shelf counts are whole numbers; the bed's legSplay is degrees). Each form (cabinet, apron, bed, faceted) has its own parameter set; get_design_template lists them.",
   properties: parameterProperties(),
   additionalProperties: false,
 };
@@ -197,7 +198,7 @@ const TOOLS = [
   {
     name: "get_design_template",
     description:
-      "Describe the parametric furniture template and its three forms: cabinet (asymmetric vanity / desk: left drawer tower, right drawer case, bridge worktop, rear shelf, sled bases), apron (slab-side desk: top on two full-height side panels, side-by-side drawers in an apron, open knee space) and bed (platform bed: rail box on splayed legs sized from the mattress, deck flush with the rails, wall-hung headboard panel carrying two one-drawer floating nightstands). Returns each form's parameters with label and mm range and its seed concept, material and cost fields, the 10 prototype review gates, the design brief link and the export limits. Call this first.",
+      "Describe the parametric furniture template and its four forms: cabinet (asymmetric vanity / desk: left drawer tower, right drawer case, bridge worktop, rear shelf, sled bases), apron (slab-side desk: top on two full-height side panels, side-by-side drawers in an apron, open knee space) and bed (platform bed: rail box on splayed legs sized from the mattress, deck flush with the rails, wall-hung headboard panel carrying two one-drawer floating nightstands) and faceted (tall cabinet on a stand of two tapered slab ends, handle-free doors carved into triangular facets — each door part carries a closed mesh of planar faces — adjustable shelves). Returns each form's parameters with label and mm range and its seed concept, material and cost fields, the 10 prototype review gates, the design brief link and the export limits. Call this first.",
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -299,7 +300,7 @@ const TOOLS = [
   },
   {
     name: "get_build_pack",
-    description: `Shop build pack for an apron- or bed-form concept (saved revision, or that form's seed when id is omitted: form "apron" by default, or "bed"): each drawer box sized from its opening with the side-mount slide fit (1/2 in clearance each side, longest standard slide 10–22 in that fits), the lettered cut list (inches exact + nearest 1/16, mm, material, grain, sheet), the guillotine nest of the 3/4 ply on 48 × 96 sheets and the 1/4 luan bottoms on 24 × 48, with crosscut order and offcuts. For a saved concept it also writes the printable cut sheet (HTML, Letter landscape) and the cut list CSV under exports/<id>/r<N>/build-pack/. The bed adds solid-wood stock (rails, spine, cleats, leg blanks, French cleat). Cabinet-form concepts have no build pack. ${BUILD_PACK_NOTE}`,
+    description: `Shop build pack for an apron- or bed-form concept (saved revision, or that form's seed when id is omitted: form "apron" by default, or "bed"): each drawer box sized from its opening with the side-mount slide fit (1/2 in clearance each side, longest standard slide 10–22 in that fits), the lettered cut list (inches exact + nearest 1/16, mm, material, grain, sheet), the guillotine nest of the 3/4 ply on 48 × 96 sheets and the 1/4 luan bottoms on 24 × 48, with crosscut order and offcuts. For a saved concept it also writes the printable cut sheet (HTML, Letter landscape) and the cut list CSV under exports/<id>/r<N>/build-pack/. The bed adds solid-wood stock (rails, spine, cleats, leg blanks, French cleat). Cabinet- and faceted-form concepts have no build pack. ${BUILD_PACK_NOTE}`,
     inputSchema: {
       type: "object",
       properties: {
@@ -466,6 +467,18 @@ function derived(document) {
         height: round(l.boxH),
         depth: round(l.boxD),
       },
+      partCount: conceptParts(document).length,
+    };
+  }
+  if (formOf(document) === "faceted") {
+    const l = facetedLayout(p);
+    return {
+      form: "faceted",
+      overallMm: overallSize(document),
+      caseMm: { height: round(l.caseH), depth: round(l.caseD) },
+      doorMm: { width: round(l.doorW), height: round(l.doorH) },
+      facetColumnWidthMm: round(l.facetW),
+      shelfPitchMm: round(l.shelfPitch),
       partCount: conceptParts(document).length,
     };
   }
@@ -731,7 +744,7 @@ async function callTool(name, args) {
     case "get_design_template":
       return {
         template:
-          "Parametric furniture with three forms: cabinet and apron vanity / desks, and a platform bed. A concept without form is a cabinet.",
+          "Parametric furniture with four forms: cabinet and apron vanity / desks, a platform bed and a faceted-front tall cabinet. A concept without form is a cabinet.",
         units: "mm (angles in degrees, see each parameter's unit), USD",
         forms: Object.fromEntries(
           FORM_KEYS.map((form) => {
