@@ -263,27 +263,25 @@ test("daysSince handles bad input", () => {
   assert.equal(daysSince("nope"), 0);
 });
 
-test("getPoAdminConfig keeps the full-scope token first and falls back to the ops token", () => {
+test("getPoAdminConfig keeps the full-scope token first and falls back to the ops token", async () => {
   const domain = { PUBLIC_STORE_DOMAIN: "shop.example" };
+  const token = async (config) => (await getPoAdminConfig(config)).adminToken;
   assert.equal(
-    getPoAdminConfig({
+    await token({
       ...domain,
       SHOPIFY_ADMIN_API_TOKEN: "full",
       OPS_ADMIN_API_TOKEN: "ops",
-    }).adminToken,
+    }),
     "full",
   );
+  assert.equal(await token({ ...domain, OPS_ADMIN_API_TOKEN: "ops" }), "ops");
   assert.equal(
-    getPoAdminConfig({ ...domain, OPS_ADMIN_API_TOKEN: "ops" }).adminToken,
-    "ops",
-  );
-  assert.equal(
-    getPoAdminConfig({
+    await token({
       ...domain,
       adminApiToken: "explicit",
       SHOPIFY_ADMIN_API_TOKEN: "full",
-    }).adminToken,
+    }),
     "explicit",
   );
-  assert.throws(() => getPoAdminConfig(domain), /OPS_ADMIN_API_TOKEN/);
+  await assert.rejects(() => getPoAdminConfig(domain), /OPS_ADMIN_API_TOKEN/);
 });

@@ -4,6 +4,8 @@
  * Only booleans, counts and timestamps leave this file; no secret, token or
  * customer detail is returned to the browser.
  */
+
+import { loadOpsAdminTokenStatus } from "./ops-admin-token.server.js";
 import { careUnavailableReason, loadCareOverview } from "./ops-care.server.js";
 import {
   commsUnavailableReason,
@@ -52,8 +54,9 @@ export async function loadOpsStatusFacts(env, user, now = new Date()) {
   const store = hasOpsStore(env);
   const fromStore = (path) =>
     store ? opsStore(env, path) : Promise.reject(new Error("No store"));
+  const opsToken = await loadOpsAdminTokenStatus(env);
   const adminToken = Boolean(
-    env.OPS_ADMIN_API_TOKEN || env.SHOPIFY_ADMIN_API_TOKEN,
+    opsToken.envToken || opsToken.stored || env.SHOPIFY_ADMIN_API_TOKEN,
   );
 
   const [sessions, connections, artifacts, care, comms, pipeline, request] =
@@ -89,6 +92,8 @@ export async function loadOpsStatusFacts(env, user, now = new Date()) {
     encryptionKey: Boolean(env.OPS_CONNECTION_ENCRYPTION_KEY),
     jobSecret: Boolean(env.OPS_JOB_SECRET),
     adminToken,
+    // Booleans and ISO dates only (see loadOpsAdminTokenStatus).
+    opsToken,
     requestEmail: Boolean(
       env.RESEND_API_KEY &&
         env.PO_FROM_EMAIL &&

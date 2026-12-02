@@ -53,7 +53,7 @@ checkout.moderncre8ve.com
 | `PUBLIC_STORE_DOMAIN`, `PUBLIC_STOREFRONT_API_TOKEN`, `PUBLIC_STOREFRONT_ID`, `PUBLIC_CHECKOUT_DOMAIN`, `SHOP_ID` | Yes | Dev server / Storefront API (public-scope token) |
 | `PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID`, `PUBLIC_CUSTOMER_ACCOUNT_API_URL` | Yes | Customer Account API (public) |
 | `CUSTOM_COLLECTION_BANNER_METAFIELD` | Yes | Config, not secret |
-| `OPS_ADMIN_API_TOKEN` | Yes | Scoped ops token (orders and customers only), used by the ops-dashboard MCP and ops/trade code |
+| `OPS_ADMIN_API_TOKEN` | Yes | Scoped static ops token (orders and customers only), used by the ops-dashboard MCP and ops/trade code. Stops working once the ops app's "Admin API token expiry" is turned on (ADR-0011): after that the cloud MCP needs the stored expiring token, which lives in the production Ops database |
 | `OPS_DASHBOARD_PASSWORD` | New value, optional | Only needed for `/ops` login on the cloud dev server. Don't reuse the production password |
 | `SHOPIFY_ADMIN_API_TOKEN` | **No** | Full admin write access. Keep it on the Mac only. Without it, production-PO sending (`production-po.server.js`) and admin-token scripts in `scripts/` fail in the cloud; the ops dashboard uses `OPS_ADMIN_API_TOKEN` |
 | `SHOPIFY_CLI_PARTNERS_TOKEN` | **No** | Deploy access. Deploys go through Oxygen CI |

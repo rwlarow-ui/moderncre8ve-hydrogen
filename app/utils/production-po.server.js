@@ -9,6 +9,10 @@
  */
 
 import {
+  fetchWithOpsAdminToken,
+  getOpsAdminToken,
+} from "./ops-admin-token.server.js";
+import {
   applySpecEdits,
   buildLineSpecs,
   buildSnapshot,
@@ -174,37 +178,36 @@ const METAFIELDS_SET_MUTATION = `
 // every PO page. Once the ops token is re-minted with metaobject scopes
 // (tech-debt step 19b), removing SHOPIFY_ADMIN_API_TOKEN from Oxygen moves POs
 // onto the ops token with no further code change (step 19c).
-export function getPoAdminConfig(config) {
+export async function getPoAdminConfig(config) {
   const storeDomain = config.storeDomain || config.PUBLIC_STORE_DOMAIN;
-  const adminToken =
-    config.adminApiToken ||
-    config.SHOPIFY_ADMIN_API_TOKEN ||
-    config.OPS_ADMIN_API_TOKEN;
   if (!storeDomain) {
     throw new Error("PUBLIC_STORE_DOMAIN is not configured.");
   }
-  if (!adminToken) {
+  const general = config.adminApiToken || config.SHOPIFY_ADMIN_API_TOKEN;
+  // The ops fallback goes through the token module, so a stored, refreshing
+  // ops token works here too once SHOPIFY_ADMIN_API_TOKEN is removed.
+  const credential = general
+    ? { token: general, source: "general" }
+    : await getOpsAdminToken(config);
+  if (!credential) {
     throw new Error(
       "SHOPIFY_ADMIN_API_TOKEN (or OPS_ADMIN_API_TOKEN) is not configured.",
     );
   }
-  return { storeDomain, adminToken };
+  return { storeDomain, adminToken: credential.token, credential };
 }
 
-const getConfig = getPoAdminConfig;
-
 async function adminGraphql(config, query, variables = {}) {
-  const { adminToken, storeDomain } = getConfig(config);
-  const response = await fetch(
+  const { credential, storeDomain } = await getPoAdminConfig(config);
+  const response = await fetchWithOpsAdminToken(
+    config,
     `https://${storeDomain}/admin/api/${ADMIN_API_VERSION}/graphql.json`,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Shopify-Access-Token": adminToken,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, variables }),
     },
+    { credential },
   );
   if (!response.ok) {
     throw new Error(`Shopify Admin API request failed (${response.status}).`);

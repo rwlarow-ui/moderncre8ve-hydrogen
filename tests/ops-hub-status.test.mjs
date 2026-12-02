@@ -205,6 +205,85 @@ test("formatAgo", () => {
   assert.equal(formatAgo("2026-11-10T10:00:00Z", NOW), "10 days ago");
 });
 
+test("ops token source row: stored and refreshing, or static env, with the next expiry", async () => {
+  const now = "2026-12-02T15:00:00.000Z";
+  const facts = (opsToken) => ({ now, sources: [], opsToken });
+  const row = (opsToken) =>
+    buildOpsStatus(facts(opsToken))
+      .areas.find((a) => a.id === "request-form")
+      .checks.find((c) => c.label === "Ops token source");
+  const base = {
+    envToken: true,
+    storeReady: true,
+    canRefresh: true,
+    stored: false,
+    expiresAt: null,
+    refreshExpiresAt: null,
+    lastRefreshAt: null,
+    refreshFailing: false,
+    refreshRejected: false,
+  };
+  assert.equal(row(base).ok, false);
+  assert.match(row(base).text, /Static OPS_ADMIN_API_TOKEN/);
+  const stored = {
+    ...base,
+    stored: true,
+    expiresAt: "2026-12-02T15:40:00.000Z",
+    refreshExpiresAt: "2027-03-02T14:40:00.000Z",
+    lastRefreshAt: "2026-12-02T14:40:00.000Z",
+    seededAt: "2026-11-30T10:00:00.000Z",
+  };
+  assert.equal(row(stored).ok, true);
+  assert.equal(
+    row(stored).text,
+    "Stored and refreshing. Access token expires 2026-12-02 15:40 UTC. Last refresh 2026-12-02 14:40 UTC. Refresh token valid until 2027-03-02.",
+  );
+  assert.match(
+    row({ ...stored, lastRefreshAt: null, seededAt: "2026-12-02T14:00:00Z" })
+      .text,
+    /Not refreshed yet \(seeded 2026-12-02 14:00 UTC\)/,
+  );
+  // No refresh for over a day: the hourly worker isn't running.
+  const stale = row({ ...stored, lastRefreshAt: "2026-12-01T14:00:00.000Z" });
+  assert.equal(stale.ok, false);
+  assert.match(stale.text, /not refreshed for over 24 hours.*OPS_JOB_SECRET/);
+  assert.equal(
+    row({ ...stored, lastRefreshAt: null, seededAt: "2026-11-30T10:00:00Z" })
+      .ok,
+    false,
+  );
+  // Refresh token within 14 days of running out.
+  const ending = row({ ...stored, refreshExpiresAt: "2026-12-12T00:00:00Z" });
+  assert.equal(ending.ok, false);
+  assert.match(ending.text, /refresh token runs out soon/);
+  assert.match(
+    row({ ...stored, expiresAt: "2026-12-02T09:00:00.000Z" }).text,
+    /expired .* next request refreshes it/,
+  );
+  assert.equal(row({ ...stored, canRefresh: false }).ok, false);
+  assert.match(
+    row({ ...stored, refreshFailing: true, refreshRejected: true }).text,
+    /Re-mint and seed/,
+  );
+  assert.equal(row({ ...base, stored: null }).ok, null);
+  const facts2 = (opsToken, jobSecret) => ({ ...facts(opsToken), jobSecret });
+  const robStep2 = (opsToken, jobSecret) =>
+    buildOpsStatus(facts2(opsToken, jobSecret)).rob.find((s) =>
+      s.title.startsWith("Move the ops Shopify token"),
+    );
+  assert.equal(robStep2(base, true).done, false);
+  assert.equal(robStep2(stored, true).done, true);
+  // The hourly worker is a prerequisite for switching on.
+  assert.equal(robStep2(stored, false).done, false);
+  assert.match(robStep2(stored, false).waitingOn, /OPS_JOB_SECRET/);
+  const workerRow = (jobSecret) =>
+    buildOpsStatus(facts2(stored, jobSecret))
+      .areas.find((a) => a.id === "request-form")
+      .checks.find((c) => c.label === "Hourly token refresh");
+  assert.equal(workerRow(true).ok, true);
+  assert.equal(workerRow(false).ok, false);
+});
+
 test("the request form is in use without the optional owner email", () => {
   const base = today();
   const working = buildOpsStatus({

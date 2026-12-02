@@ -16,6 +16,8 @@ For the logistics email automation (CARE-01 / CARE-02), also run [`scripts/sql/o
 
 For the Sales pipeline tab, also run [`scripts/sql/ops-hub-pipeline.sql`](../scripts/sql/ops-hub-pipeline.sql). See [ops-pipeline.md](ops-pipeline.md).
 
+For the expiring ops Admin API token, also run [`scripts/sql/ops-admin-token.sql`](../scripts/sql/ops-admin-token.sql). See [Expiring ops Admin token](#expiring-ops-admin-token).
+
 ## 2. Create the Google web client
 
 Use Google Cloud project `mindful-quasar-486518-r9`, or a dedicated project under the same business ownership.
@@ -159,8 +161,44 @@ The Catalog tab has a **Wave 2 single-push plan** source (`wave-2-push-plan`, st
 
 **Production status (2026-11-20):** the app change shipped first, in #208, so Ops reads failed with "Unknown source" until the SQL was run. The SQL was then run in the production Ops Supabase project, and `ops_check_source` now includes `wave-2-push-plan` (verified with `pg_get_functiondef`). Steps 1–2 are done for production; step 3 is still to do.
 
+## Expiring ops Admin token
+
+The ops Dev Dashboard app's Admin API token can be an **expiring** offline token: a 1-hour access token and a 90-day refresh token that rotates on every refresh ([ADR-0011](adr/0011-expiring-ops-admin-token.md)). The hub stores the pair encrypted in `ops_admin_tokens`, refreshes it shortly before it expires (and once on a 401), and serialises refreshes so two requests never rotate the same refresh token. With no stored token it uses the static `OPS_ADMIN_API_TOKEN`, so deploying the code alone changes nothing.
+
+Every ops reader goes through `app/utils/ops-admin-token.server.js`: the public forms (still never the full-scope token), the ops dashboard and everything built on it (care automation, pipeline, live panels, status), the PO fallback, the ops-dashboard MCP server and `scripts/verify-ops-token.mjs`.
+
+### Switch-on order
+
+Do these in order. Don't turn on the Dev Dashboard setting until step 4 is green.
+
+1. **Run the SQL.** Run [`scripts/sql/ops-admin-token.sql`](../scripts/sql/ops-admin-token.sql) in the Ops Supabase SQL editor. It's additive and safe to reapply.
+2. **Deploy.** Merge the change. Set `OPS_SHOPIFY_CLIENT_ID` and `OPS_SHOPIFY_CLIENT_SECRET` on Oxygen to the **ops** app's client credentials (Dev Dashboard → the ops app → Settings → Credentials; not Claude2). Redeploy so they take effect. `/ops/status` → Request this piece form → **Ops token source** now says "Static OPS_ADMIN_API_TOKEN".
+   **Prerequisite: the hourly worker.** `OPS_JOB_SECRET` must be set in GitHub Actions secrets and on Oxygen (see [ops-care-automation.md](ops-care-automation.md)), and the "Logistics email worker" Action must have run successfully at least once. The care-tick is what refreshes the token hourly. Without it, only page traffic does, and 90 quiet days would let the refresh token lapse. `/ops/status` → **Hourly token refresh** shows whether the secret is set.
+3. **Re-mint and seed.** On the Mac, run:
+   ```bash
+   node scripts/get-admin-token.mjs --ops <ops_client_id> <ops_client_secret>
+   ```
+   The script asks for the Ops Supabase project URL, its secret key and `OPS_CONNECTION_ENCRYPTION_KEY`, using the same values as on Oxygen. The two secrets are typed with hidden input, held in memory for that run only and never written to disk, so **don't put them in `.env`**. (If they are already in the environment, it uses those instead. If you ever do add them to `.env`, remove them afterwards.) Then approve in the browser. The script requests an expiring token (`expiring=1`), stores it encrypted in the Ops database and prints only the expiry dates. It doesn't change `.env`, and the existing static token keeps working.
+4. **Verify on `/ops/status`.** **Ops token source** should say "Stored and refreshing", with the next expiry, and **Hourly token refresh** should be green. Wait an hour, reload, and check that **Last refresh** is recent and the expiry moved forward: that proves a refresh happened on Oxygen. Rob's to-do "Move the ops Shopify token to expiring tokens" ticks off only when both rows are green.
+5. **Only then turn on expiring tokens for the ops app.** Dev Dashboard → the ops app → Settings → **Admin API token expiry** → Turn on (the "Expiring access tokens" security measure). First, in the card's linked logs, filter Token type to "Offline, non-expiring" and confirm nothing recent still uses it. Shopify takes up to 30 minutes to enforce it. Leave "Enforced IP restrictions" **off**, because Oxygen has no fixed outgoing IPs.
+6. **Re-check the forms and `/ops`** after 30 minutes. Send one test "Request this piece" and one contact message, open `/ops` (orders), a customer, Communications and `/ops/status`, and check the Dev Dashboard logs for rejected requests. Then remove the now-useless static `OPS_ADMIN_API_TOKEN` from Oxygen, `.env` and the cloud environment.
+
+**Rollback:** turn the Dev Dashboard setting off. The static token works again within 30 minutes, as long as it wasn't removed.
+
+### Upkeep
+
+- The hourly care-tick (`.github/workflows/care-tick.yml`) refreshes the token when due, so the refresh token can't lapse in a quiet spell. Any form or `/ops` request also refreshes it.
+- **"Not refreshed for over 24 hours"** on `/ops/status`: the hourly worker isn't running. Check `OPS_JOB_SECRET` and the Action's runs.
+- **"Refresh token runs out soon"** (under 14 days left): the token hasn't refreshed for about 76 days. Fix the worker, or re-run step 3.
+- `verify-ops-token.mjs` and the ops-dashboard MCP server use the stored token only if the Ops database settings are in their environment. Pass them for one run, for example `OPS_SUPABASE_URL=… OPS_SUPABASE_SECRET_KEY=… node scripts/verify-ops-token.mjs` (start the line with a space if your shell keeps history), rather than leaving them in `.env`.
+- **"Shopify rejected its refresh token"** on `/ops/status`: re-run step 3. This happens if the app was reinstalled, re-minted without seeding, or not used for 90 days.
+- **"It can't refresh"**: `OPS_SHOPIFY_CLIENT_ID` / `OPS_SHOPIFY_CLIENT_SECRET` are missing on Oxygen.
+- **"Couldn't read the stored token"**: the SQL hasn't been run in this database.
+- Rotating `OPS_CONNECTION_ENCRYPTION_KEY` makes the stored token unreadable. Re-run step 3 afterwards.
+- Adding scopes (tech-debt step 19b) is the same step 3, with the scopes added to `scripts/get-admin-token.mjs`.
+
 ## Status tab
 
 `/ops/status` is the live rollout checklist, split into **Haven's to-dos** and **Rob's to-dos**. Each step ticks itself off from the hub's own data every time the page loads: sign-ins, Google connections, the care@ sender, approved templates, PDF and signature, emails sent, the worker secret, the sign-in cutover flag, the PO and request-form email settings, the last saved "Request this piece", pipeline Reply needed tasks and document freshness. Steps the hub can't see (the old ChatGPT hub, Google scopes) show as "can't be checked". Below the lists are the email settings Haven decides and an area-by-area view.
 
-It needs no setup and no SQL: it only reads tables and settings that already exist, and only booleans, counts and dates reach the browser. Rules are in `app/utils/ops-status.js` (tested in `tests/ops-hub-status.test.mjs`), reads in `app/utils/ops-status.server.js`.
+It needs no setup of its own and only reads tables and settings that already exist. The **Ops token source** row reads `ops_admin_tokens` and says "Couldn't read" until `scripts/sql/ops-admin-token.sql` runs. Only booleans, counts and dates reach the browser. Rules are in `app/utils/ops-status.js` (tested in `tests/ops-hub-status.test.mjs`), reads in `app/utils/ops-status.server.js`.

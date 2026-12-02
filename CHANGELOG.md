@@ -6,6 +6,15 @@
 
 ## Unreleased
 
+### Expiring Admin API token for the ops app (ADR-0011)
+- **Every ops reader now gets its Shopify token from `app/utils/ops-admin-token.server.js`**: the public forms (trade, contact, Request this piece; still never the full-scope token), the ops dashboard and everything on its `adminGraphql` (care automation, pipeline, live panels, `/ops/status`), the PO fallback, the ops-dashboard MCP server and `scripts/verify-ops-token.mjs`.
+- It uses a Shopify **expiring** offline token (1-hour access + rotating 90-day refresh), stored encrypted (A256GCM, `OPS_CONNECTION_ENCRYPTION_KEY`) in a new `ops_admin_tokens` row (`scripts/sql/ops-admin-token.sql`). It refreshes 5 minutes before expiry and once on a 401. Refreshes are serialised by a database lease keyed on the refresh token's hash plus a conditional save. With no stored token it uses the static `OPS_ADMIN_API_TOKEN`, so deploying alone changes nothing. Refreshing needs `OPS_SHOPIFY_CLIENT_ID` / `OPS_SHOPIFY_CLIENT_SECRET` on Oxygen.
+- `scripts/get-admin-token.mjs --ops` now sends `expiring=1` and seeds the stored row (`--ops --static` keeps the old non-expiring path for rollback). The full-scope path is unchanged.
+- `/ops/status` → Request this piece form has an **Ops token source** row (stored and refreshing with its next expiry, or static env), and Rob's to-dos have "Move the ops Shopify token to expiring tokens". The hourly care-tick also refreshes the token when due.
+- `getPoAdminConfig()` is now async.
+- `get-admin-token.mjs --ops` asks for the Ops database settings on stdin (hidden input) and never writes them to disk. The hourly care-tick (`OPS_JOB_SECRET`) is a prerequisite for switching on. `/ops/status` shows the last refresh and turns red after 24 hours without one or when the refresh token has under 14 days left.
+- Switch-on order: `docs/ops-hub-setup.md` → Expiring ops Admin token. Tests: `tests/ops-hub-admin-token.test.mjs` (in `npm run test:ops-hub`).
+
 ### Request-only pieces can no longer be bought by a direct cart request
 - **The server now refuses to put a `request-only` product in the cart** (currently the Warwick bed, Haven credenza and Vermonter bench). Before, the product page hid Add to Cart, but a direct POST to `/cart` (CartForm `LinesAdd`), `/cart/add/<variantId>` or a `/cart/<variant>:<qty>` permalink still added them and checkout worked.
 - Every route that adds lines or changes a line's merchandise (`/cart` `LinesAdd` / `LinesUpdate`, `/cart/add/$variantId`, the `/cart/$lines` permalink) first looks up each merchandise ID's product tags in one uncached Storefront API `nodes(ids)` query (`app/utils/request-only-cart.server.ts`). If any line is request-only, **the whole request is refused** with status 422 and the cart's usual `{ cart, userErrors, errors }` shape, message "This piece is available by request only. Please use the Request this piece form." No partial add, so a mixed request never half-succeeds silently. If the lookup fails the request is refused with 503 (fail closed). Quantity-only updates and removals are not checked.

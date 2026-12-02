@@ -1,3 +1,7 @@
+import {
+  fetchWithOpsAdminToken,
+  getOpsAdminToken,
+} from "./ops-admin-token.server.js";
 import { pipelineNotificationLine } from "./ops-pipeline-inbound.server.js";
 
 // Admin API queries: deliberately not tagged `#graphql` (codegen validates that tag against the Storefront schema).
@@ -61,29 +65,26 @@ export function buildApplicationNote(values, date = new Date()) {
   return lines.filter(Boolean).join("\n");
 }
 
-function getConfig(env) {
+async function adminGraphql(env, query, variables, fetchImpl = fetch) {
   // Deliberately no fallback to SHOPIFY_ADMIN_API_TOKEN: the public forms must
-  // only ever run with the narrowly scoped ops token.
-  const adminToken = env.OPS_ADMIN_API_TOKEN;
+  // only ever run with the narrowly scoped ops token (stored and refreshing,
+  // or the static OPS_ADMIN_API_TOKEN; see ops-admin-token.server.js).
   const storeDomain = env.PUBLIC_STORE_DOMAIN;
-  if (!adminToken || !storeDomain) {
+  const credential = storeDomain
+    ? await getOpsAdminToken(env, { fetchImpl })
+    : null;
+  if (!credential) {
     throw new Error("Customer intake is not configured.");
   }
-  return { adminToken, storeDomain };
-}
-
-async function adminGraphql(env, query, variables, fetchImpl = fetch) {
-  const { adminToken, storeDomain } = getConfig(env);
-  const response = await fetchImpl(
+  const response = await fetchWithOpsAdminToken(
+    env,
     `https://${storeDomain}/admin/api/${ADMIN_API_VERSION}/graphql.json`,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Shopify-Access-Token": adminToken,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, variables }),
     },
+    { fetchImpl, credential },
   );
   if (!response.ok) {
     throw new Error(`Shopify Admin API request failed (${response.status}).`);
