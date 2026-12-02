@@ -140,7 +140,7 @@ function OpsNavLink({
   );
 }
 
-/** Page title block — Jost on the storefront heading scale. */
+/** Page title block — the storefront heading face and scale. */
 export function OpsPageHeader({
   title,
   description,

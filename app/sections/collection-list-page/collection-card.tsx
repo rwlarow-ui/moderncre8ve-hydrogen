@@ -42,7 +42,7 @@ export function CollectionCard({
       to={`/collections/${collection.handle}`}
       className={clsx(
         "group relative flex flex-col",
-        "focus-visible:outline-2 focus-visible:outline-[#323640] focus-visible:outline-offset-4",
+        "focus-visible:outline-2 focus-visible:outline-[#1A1A1A] focus-visible:outline-offset-4",
       )}
       style={
         {
@@ -54,7 +54,7 @@ export function CollectionCard({
         } as CSSProperties
       }
     >
-      <div className="relative flex aspect-(--aspect-ratio) items-end overflow-hidden bg-[#F2EBD5]">
+      <div className="relative flex aspect-(--aspect-ratio) items-end overflow-hidden bg-[#E2E0DB]">
         {collectionImage ? (
           <Image
             data={{

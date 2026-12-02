@@ -6,7 +6,7 @@ import { cn } from "~/utils/cn";
 
 export const variants = cva(
   [
-    "button relative inline-flex items-center justify-center rounded-none",
+    "button relative inline-flex items-center justify-center rounded-(--radius-control)",
     "whitespace-nowrap font-normal leading-tight",
     "disabled:cursor-not-allowed disabled:opacity-50!",
     "transition-colors",

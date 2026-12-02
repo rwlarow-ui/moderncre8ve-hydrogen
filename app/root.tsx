@@ -1,8 +1,6 @@
 import type { Route } from "./+types/root";
-import "@fontsource-variable/jost";
-import "@fontsource/spectral/400.css";
-import spectralWoff2Url from "@fontsource/spectral/files/spectral-latin-400-normal.woff2?url";
-import jostWoff2Url from "@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url";
+import "@fontsource-variable/schibsted-grotesk";
+import schibstedWoff2Url from "@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url";
 import { TooltipProvider } from "@radix-ui/react-tooltip";
 import type { SeoConfig } from "@shopify/hydrogen";
 import { Analytics, useNonce } from "@shopify/hydrogen";
@@ -61,14 +59,7 @@ export const links: LinksFunction = () => {
     // Preload self-hosted fonts emitted by Vite to minimize flash
     {
       rel: "preload",
-      href: jostWoff2Url as unknown as string,
-      as: "font",
-      type: "font/woff2",
-      crossOrigin: "anonymous",
-    },
-    {
-      rel: "preload",
-      href: spectralWoff2Url as unknown as string,
+      href: schibstedWoff2Url as unknown as string,
       as: "font",
       type: "font/woff2",
       crossOrigin: "anonymous",

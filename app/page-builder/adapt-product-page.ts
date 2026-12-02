@@ -70,8 +70,8 @@ export function adaptProductPage(
     : { ...pageData, items };
 }
 
-const ACCENT = "#2CBF96";
-const TEXT = "#323640";
+const ACCENT = "#1A1A1A";
+const TEXT = "#1A1A1A";
 
 /**
  * Page items for a wood-care product's "How to Use" steps and FAQ, from
@@ -91,7 +91,7 @@ export function woodCareItems(content: WoodCareContent): {
       data: {
         heading: content.howTo.heading,
         subheading: content.howTo.subheading,
-        backgroundColor: "#F2EBD5",
+        backgroundColor: "#E2E0DB",
         textColor: TEXT,
         accentColor: ACCENT,
       },

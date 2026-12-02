@@ -44,9 +44,10 @@ export default function Workspace() {
           ))}
         </div>
         <div className="border-line border-t p-6">
-          <h2 className="font-sans text-2xl">Jost · headings</h2>
+          <h2 className="font-sans text-2xl">Schibsted Grotesk · headings</h2>
           <p className="mt-3 font-serif">
-            Spectral · body text. Handcrafted modern furniture, made with care.
+            Schibsted Grotesk · body text. Handcrafted modern furniture, made
+            with care.
           </p>
           <div className="mt-5 flex flex-wrap gap-4">
             <button

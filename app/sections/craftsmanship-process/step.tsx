@@ -20,8 +20,8 @@ const CraftsmanshipStep = ({
     stepTitle = "Step Title",
     stepDescription = "Step description goes here.",
     iconType = "wood",
-    accentColor = "#2CBF96",
-    textColor = "#323640",
+    accentColor = "#1A1A1A",
+    textColor = "#1A1A1A",
     ...rest
   } = props;
   const description = useProductFinishCopy(stepDescription);
@@ -170,13 +170,13 @@ export const schema = createSchema({
           type: "color",
           name: "accentColor",
           label: "Accent color",
-          defaultValue: "#2CBF96",
+          defaultValue: "#1A1A1A",
         },
         {
           type: "color",
           name: "textColor",
           label: "Text color",
-          defaultValue: "#323640",
+          defaultValue: "#1A1A1A",
         },
       ],
     },
@@ -187,7 +187,7 @@ export const schema = createSchema({
     stepDescription:
       "We hand-select domestic hardwoods for grain character and structural integrity.",
     iconType: "wood",
-    accentColor: "#2CBF96",
-    textColor: "#323640",
+    accentColor: "#1A1A1A",
+    textColor: "#1A1A1A",
   },
 });

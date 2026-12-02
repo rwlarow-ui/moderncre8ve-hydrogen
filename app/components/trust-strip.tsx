@@ -8,7 +8,7 @@ import { clsx } from "clsx";
  *
  * Copy follows .claude/brand-voice-guidelines.md: name the makers, state the
  * lead time plainly and frame it as proof of craft, no urgency language.
- * Colours are the brand's Dark Charcoal (#323640) on Warm Cream (#F2EBD5),
+ * Colours are the brand's ink (#1A1A1A) on aluminium grey (#E2E0DB),
  * about 11:1 contrast.
  */
 const PROMISES = [
@@ -34,7 +34,7 @@ export function TrustStrip({ className }: { className?: string }) {
     <ul
       aria-label="Why shop ModernCre8ve"
       className={clsx(
-        "grid gap-4 bg-[#F2EBD5] px-5 py-5 text-[#323640] sm:grid-cols-3 sm:gap-6 sm:px-8",
+        "grid gap-4 bg-[#E2E0DB] px-5 py-5 text-[#1A1A1A] sm:grid-cols-3 sm:gap-6 sm:px-8",
         className,
       )}
     >

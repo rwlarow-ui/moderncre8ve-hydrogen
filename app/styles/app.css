@@ -2,12 +2,13 @@
 @import "tailwindcss" source("../../app");
 @plugin "@tailwindcss/typography";
 /* Load font-face rules at CSS level to avoid JS-timed injection (reduces FOUT) */
-@import "@fontsource-variable/jost/index.css" layer(base);
-@import "@fontsource/spectral/400.css" layer(base);
+@import "@fontsource-variable/schibsted-grotesk/index.css" layer(base);
 
 @theme {
-  --font-sans: Jost Variable, ui-sans-serif, system-ui, sans-serif;
-  --font-serif: Spectral, Georgia, serif;
+  /* One grotesque for everything (the Rams direction). --font-serif is kept as a
+     name so existing font-serif utilities keep working; it is the same face. */
+  --font-sans: Schibsted Grotesk Variable, ui-sans-serif, system-ui, sans-serif;
+  --font-serif: Schibsted Grotesk Variable, ui-sans-serif, system-ui, sans-serif;
 
   --breakpoint-sm: 32em;
   --breakpoint-md: 48em;
@@ -201,22 +202,12 @@
 @layer base {
   /* Ensure fonts render immediately with fallback, then swap to custom */
   @font-face {
-    font-family: "Jost Variable";
+    font-family: "Schibsted Grotesk Variable";
     font-style: normal;
-    font-weight: 100 900;
+    font-weight: 400 900;
     font-display: swap;
-    src: local("Jost"),
-      url("/node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2")
-        format("woff2-variations");
-  }
-  @font-face {
-    font-family: "Spectral";
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: local("Spectral"),
-      url("/node_modules/@fontsource/spectral/files/spectral-latin-400-normal.woff2")
-        format("woff2");
+    src: url("/node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2")
+      format("woff2-variations");
   }
   *,
   ::after,
@@ -402,7 +393,11 @@
   /* Tokens */
   :root {
     --shop-pay-button--width: 100%; /* Sets the width for the shop-pay-button web component */
-    --shop-pay-button-border-radius: 0;
+    /* Corner radius for buttons and the Shop Pay button. 0 = fully square,
+       3px = slightly eased. Badges and product cards follow the
+       badgeBorderRadius / pcardBorderRadius theme settings. */
+    --radius-control: 3px;
+    --shop-pay-button-border-radius: var(--radius-control);
     --screen-height: 100vh;
 
     /* Product options */
@@ -626,7 +621,7 @@
    stay clean.
 --------------------------------------------------------------------------- */
 :root {
-  --focus-ring-color: var(--color-text, #323640);
+  --focus-ring-color: var(--color-text, #1A1A1A);
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 }
@@ -641,7 +636,7 @@
    drop to 2.34:1 here, so rebind the token for the footer subtree. Custom
    properties set on the element itself beat the inherited :root value. */
 footer {
-  --color-text-subtle: var(--color-footer-text-subtle, #9da0a7);
+  --color-text-subtle: var(--color-footer-text-subtle, #85837D);
 }
 
 /* Dark surfaces: flip the ring so it stays visible against them. */

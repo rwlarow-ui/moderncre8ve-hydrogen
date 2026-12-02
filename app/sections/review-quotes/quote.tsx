@@ -20,8 +20,8 @@ const ReviewQuote = ({
     author = "Verified buyer",
     product = "",
     rating = 5,
-    accentColor = "#2CBF96",
-    textColor = "#323640",
+    accentColor = "#1A1A1A",
+    textColor = "#1A1A1A",
     ...rest
   } = props;
 
@@ -134,13 +134,13 @@ export const schema = createSchema({
           type: "color",
           name: "accentColor",
           label: "Star color",
-          defaultValue: "#2CBF96",
+          defaultValue: "#1A1A1A",
         },
         {
           type: "color",
           name: "textColor",
           label: "Text color",
-          defaultValue: "#323640",
+          defaultValue: "#1A1A1A",
         },
       ],
     },
@@ -150,7 +150,7 @@ export const schema = createSchema({
     author: "Verified Etsy buyer",
     product: "",
     rating: 5,
-    accentColor: "#2CBF96",
-    textColor: "#323640",
+    accentColor: "#1A1A1A",
+    textColor: "#1A1A1A",
   },
 });
