@@ -6,18 +6,22 @@
  * Design-aware tools over the parametric model in
  * app/utils/furniture-studio.js: template + ranges, saved revisions, design
  * checks, cut list / materials / cost, CAD study exports (CSV, DXF, OpenSCAD,
- * CadQuery → STEP) and photoreal render prompts.
+ * CadQuery → STEP), photoreal render prompts, and for the apron form a shop
+ * build pack (lettered cut list, nested ply / luan sheets, printable cut
+ * sheet, CNC DXF, GLB, and STEP / STL through CadQuery when it's installed).
  *
  * Storage is local files, no Shopify or network access:
  *   $FURNITURE_STUDIO_DIR (default ~/.moderncre8ve/furniture-studio)
  *     concepts/<id>/r<N>.json   immutable revisions
  *     exports/<id>/r<N>/…       generated files
+ *     exports/<id>/r<N>/build-pack/…  build pack files
  *
  * Render prompts are returned, never sent: image generation (Adobe Firefly,
  * fal…) can spend credits, so the calling agent runs it only on the user's
  * explicit go-ahead.
  */
 
+import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
   existsSync,
@@ -28,7 +32,22 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  BUILD_PACK_SPEC,
+  buildAssembly,
+  buildPack,
+  buildPackUnavailable,
+  cncDxfFiles,
+  cutListRows,
+  frac16,
+  in3,
+  toAssemblyJson,
+  toCutListCsv,
+  toGlb,
+} from "../app/utils/furniture-build-pack.js";
+import { toBuildPackHtml } from "../app/utils/furniture-build-pack-sheets.js";
 import {
   applyConceptPatch,
   apronLayout,
@@ -63,6 +82,14 @@ const CONCEPTS = join(ROOT, "concepts");
 const EXPORTS = join(ROOT, "exports");
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const MAX_IMPORT_BYTES = 100_000;
+const STEP_SCRIPT = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "furniture-studio-export-step.py",
+);
+// A Python with CadQuery; a venv's python can be named here.
+const PYTHON = process.env.FURNITURE_STUDIO_PYTHON || "python3";
+const BUILD_PACK_NOTE =
+  "Shop numbers in inches (exact to 0.001 and nearest 1/16). Carcass and drawer fronts from 3/4 ply, drawer boxes 1/2 in solid wood with 1/4 in luan bottoms. Check the slide maker's drawing and the actual sheet thickness before cutting.";
 
 const LIMITS =
   "Concept study only: rectangular blanks stand in for sculpted sleds and profiles, rattan is an aperture panel and leather a flat blank. Joinery, radii, wood movement, cane retention, runner machining, hardware holes, loads and tolerances are unresolved. Material rows are net sizes; costs are editable allowances that do not scale with size.";
@@ -264,6 +291,34 @@ const TOOLS = [
       required: ["path"],
     },
   },
+  {
+    name: "get_build_pack",
+    description: `Shop build pack for an apron-form concept (saved revision, or the apron seed when id is omitted): each drawer box sized from its opening with the side-mount slide fit (1/2 in clearance each side, longest standard slide 10–22 in that fits), the lettered cut list (inches exact + nearest 1/16, mm, material, grain, sheet), the guillotine nest of the 3/4 ply on 48 × 96 sheets and the 1/4 luan bottoms on 24 × 48, with crosscut order and offcuts. For a saved concept it also writes the printable cut sheet (HTML, Letter landscape) and the cut list CSV under exports/<id>/r<N>/build-pack/. Cabinet-form concepts have no build pack. ${BUILD_PACK_NOTE}`,
+    inputSchema: { type: "object", properties: ref },
+  },
+  {
+    name: "export_cnc_dxf",
+    description:
+      "Write CNC DXF files (R12 ASCII, inches, $INSUNITS 1) for a saved apron concept: one per nested 3/4 ply sheet and one for the luan bottoms. X runs along the sheet length (face grain). Layers: SHEET_DO_NOT_CUT (sheet outline), CUT_PROFILE_OUTSIDE (closed polylines at NET part size; set the outside offset in CAM), LABELS_DO_NOT_CUT (part letters and sizes). Returns the paths under exports/<id>/r<N>/build-pack/.",
+    inputSchema: { type: "object", properties: ref, required: ["id"] },
+  },
+  {
+    name: "export_3d",
+    description:
+      'Write a 3D model of a saved apron concept\'s build: GLB (always; carcass, drawer boxes and placeholder slides named "…_purchased"), the named-box JSON (mm, X left-right, Y front-back, Z up), and STEP AP214 + STL when a local Python has CadQuery (runs scripts/furniture-studio-export-step.py; set FURNITURE_STUDIO_PYTHON to use a venv). Without CadQuery, returns how to install it instead of failing.',
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...ref,
+        formats: {
+          type: "array",
+          items: { type: "string", enum: ["glb", "json", "step", "stl"] },
+          description: "Defaults to all four.",
+        },
+      },
+      required: ["id"],
+    },
+  },
 ];
 
 /* ------------------------------- storage -------------------------------- */
@@ -406,7 +461,225 @@ function baseDocument(args) {
   return seedFor(args.form === "apron" ? "apron" : "cabinet");
 }
 
+/* ------------------------------ build pack ------------------------------- */
+
+function requirePack(document) {
+  const reasons = buildPackUnavailable(document);
+  if (reasons.length) throw new ToolError(reasons.join(" "));
+}
+
+function buildPackDir(id, revision) {
+  const dir = join(EXPORTS, id, `r${revision}`, "build-pack");
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+function packSummary(document) {
+  const pack = buildPack(document);
+  const f = pack.fit;
+  return {
+    notice: EXPORT_NOTICE,
+    units: "inches (mm columns included)",
+    note: BUILD_PACK_NOTE,
+    overallIn: {
+      width: in3(pack.overall.width),
+      depth: in3(pack.overall.depth),
+      height: in3(pack.overall.height),
+    },
+    drawers: f.drawers.map((b) => ({
+      drawer: b.index + 1,
+      lead: b.lead,
+      openingIn: `${frac16(b.openingWidth)} × ${frac16(b.openingHeight)}`,
+      boxIn: `${frac16(b.boxWidth)} W × ${b.boxDepth} D × ${frac16(b.boxHeight)} H`,
+      box: {
+        width: in3(b.boxWidth),
+        depth: b.boxDepth,
+        height: b.boxHeight,
+      },
+      bottomIn: `${frac16(b.bottom.width)} × ${frac16(b.bottom.depth)}`,
+    })),
+    slide: {
+      lengthIn: f.slide,
+      type: "side-mount",
+      clearanceEachSideIn: BUILD_PACK_SPEC.slideClearance,
+      insideDepthIn: in3(f.insideDepth),
+      spareDepthIn: in3(f.spareDepth),
+      spareDepth: frac16(f.spareDepth),
+    },
+    cutList: cutListRows(pack),
+    sheets: pack.sheets.map((s) => ({
+      label: s.label,
+      material: s.material,
+      crosscutsIn: s.strips.map((st) => frac16(st.length)),
+      cutOrder: s.cuts,
+      offcutsIn: s.offcuts.map(
+        (o) => `${frac16(o.length)} × ${frac16(o.width)} (${o.where})`,
+      ),
+      parts: s.placements.map((pl) => ({
+        letter: pl.letter,
+        x: in3(pl.x),
+        y: in3(pl.y),
+        length: in3(pl.length),
+        width: in3(pl.width),
+      })),
+    })),
+    solidStock: {
+      section: `${frac16(BUILD_PACK_SPEC.boxSide)} × ${frac16(f.boxHeight)} in`,
+      netRunIn: in3(pack.solidLinearInches),
+    },
+    notes: pack.notes,
+  };
+}
+
+/** True when PYTHON can import CadQuery (checked once per server). */
+let cadqueryOk;
+function hasCadQuery() {
+  if (cadqueryOk === undefined) {
+    const r = spawnSync(PYTHON, ["-c", "import cadquery"], {
+      timeout: 60_000,
+      stdio: "ignore",
+    });
+    cadqueryOk = r.status === 0;
+  }
+  return cadqueryOk;
+}
+
+function getBuildPack(args) {
+  const document = baseDocument({
+    ...args,
+    form: args.id ? undefined : "apron",
+  });
+  requirePack(document);
+  const result = packSummary(document);
+  if (!args.id) return { source: "apron seed", ...result };
+  const r = readRevision(args.id, args.revision);
+  const dir = buildPackDir(args.id, r.revision);
+  const stem = exportStem(r.document, r.revision);
+  const files = [
+    {
+      kind: "cut-sheet",
+      path: join(dir, `${stem}-cut-sheet.html`),
+      text: toBuildPackHtml(r.document, { revision: r.revision }),
+    },
+    {
+      kind: "cut-list",
+      path: join(dir, `${stem}-cut-list.csv`),
+      text: toCutListCsv(r.document),
+    },
+  ];
+  for (const file of files) writeFileSync(file.path, file.text);
+  return {
+    id: args.id,
+    revision: r.revision,
+    files: files.map(({ kind, path }) => ({ kind, path })),
+    printing:
+      "Open the cut sheet in a browser and print Letter landscape at 100% (one page per sheet).",
+    ...result,
+  };
+}
+
+function exportCncDxf(args) {
+  const r = readRevision(args.id, args.revision);
+  requirePack(r.document);
+  const dir = buildPackDir(args.id, r.revision);
+  const stem = exportStem(r.document, r.revision);
+  const files = cncDxfFiles(r.document).map((f) => {
+    const path = join(dir, `${stem}-${f.name}`);
+    writeFileSync(path, f.text);
+    return { sheet: f.label, path };
+  });
+  return {
+    id: args.id,
+    revision: r.revision,
+    files,
+    format:
+      "DXF R12 (AC1009), inches ($INSUNITS 1), X along the sheet length (face grain), origin at the sheet corner.",
+    layers: {
+      SHEET_DO_NOT_CUT: "sheet outline",
+      CUT_PROFILE_OUTSIDE:
+        "closed polylines at NET part size; apply the outside tool offset in CAM",
+      LABELS_DO_NOT_CUT: "part letters and sizes",
+    },
+    note: BUILD_PACK_NOTE,
+  };
+}
+
+function export3d(args) {
+  const r = readRevision(args.id, args.revision);
+  requirePack(r.document);
+  const formats = args.formats?.length
+    ? args.formats
+    : ["glb", "json", "step", "stl"];
+  const dir = buildPackDir(args.id, r.revision);
+  const stem = exportStem(r.document, r.revision);
+  const boxes = buildAssembly(r.document);
+  const files = [];
+  const jsonPath = join(dir, `${stem}-assembly.json`);
+  const wantsCad = formats.includes("step") || formats.includes("stl");
+  if (formats.includes("json") || wantsCad) {
+    writeFileSync(jsonPath, toAssemblyJson(r.document));
+    if (formats.includes("json"))
+      files.push({ format: "json", path: jsonPath });
+  }
+  if (formats.includes("glb")) {
+    const path = join(dir, `${stem}.glb`);
+    writeFileSync(path, toGlb(boxes, r.document.name));
+    files.push({ format: "glb", path });
+  }
+  let cad = null;
+  if (wantsCad) {
+    const stepPath = join(dir, `${stem}.step`);
+    const stlPath = join(dir, `${stem}.stl`);
+    const command = `${PYTHON} ${STEP_SCRIPT} ${jsonPath} ${stepPath} ${stlPath}`;
+    if (!hasCadQuery()) {
+      cad = {
+        available: false,
+        message: `STEP / STL need CadQuery, which ${PYTHON} can't import. Install it (pip install cadquery, ideally in a venv) and set FURNITURE_STUDIO_PYTHON to that python, or run the script yourself: ${command}`,
+      };
+    } else {
+      const run = spawnSync(
+        PYTHON,
+        [
+          STEP_SCRIPT,
+          jsonPath,
+          stepPath,
+          ...(formats.includes("stl") ? [stlPath] : []),
+        ],
+        { encoding: "utf8", timeout: 300_000 },
+      );
+      if (run.status !== 0)
+        throw new ToolError(
+          `STEP export failed: ${(run.stderr || run.error?.message || "").trim().slice(-800)}`,
+        );
+      cad = {
+        available: true,
+        result: JSON.parse(run.stdout.trim().split("\n").at(-1)),
+      };
+      if (formats.includes("step"))
+        files.push({ format: "step", path: stepPath });
+      if (formats.includes("stl")) files.push({ format: "stl", path: stlPath });
+    }
+  }
+  return {
+    id: args.id,
+    revision: r.revision,
+    files,
+    solids: boxes.length,
+    purchased: boxes.filter((b) => b.name.endsWith("_purchased")).length,
+    axes: "mm; model X left-right, Y front-back, Z up. GLB is metres, Y up, front facing +Z.",
+    ...(cad ? { cad } : {}),
+  };
+}
+
+const BUILD_PACK_TOOLS = {
+  get_build_pack: getBuildPack,
+  export_cnc_dxf: exportCncDxf,
+  export_3d: export3d,
+};
+
 async function callTool(name, args) {
+  if (Object.hasOwn(BUILD_PACK_TOOLS, name))
+    return BUILD_PACK_TOOLS[name](args);
   switch (name) {
     case "get_design_template":
       return {
@@ -440,6 +713,8 @@ async function callTool(name, args) {
         reviewGates: GATES.map(([key, label]) => ({ key, label })),
         designBrief: DESIGN_PAGE_URL,
         exportFormats: Object.keys(EXPORT_FORMATS),
+        buildPack:
+          "Apron form only: get_build_pack, export_cnc_dxf, export_3d.",
         limits: LIMITS,
         storage: ROOT,
       };
