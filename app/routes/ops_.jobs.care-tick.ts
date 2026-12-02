@@ -1,4 +1,4 @@
-import { getOpsAdminToken } from "~/utils/ops-admin-token.server";
+import { opsTokenKeepAlive } from "~/utils/ops-admin-token.server";
 import { jobSecretMatches, runCareTick } from "~/utils/ops-care.server";
 import { privateHeaders } from "~/utils/ops-store.server";
 import type { Route } from "./+types/ops_.jobs.care-tick";
@@ -21,8 +21,10 @@ export async function action({ request, context }: Route.ActionArgs) {
   }
   // Keep-alive for the stored expiring ops token (ADR-0011): refreshes it
   // when due, so quiet weeks never let the 90-day refresh token lapse. Only
-  // the source label is returned, never the token.
-  const opsToken = await getOpsAdminToken(context.env).catch(() => null);
+  // labels are returned, never the token. The care run goes ahead either
+  // way, and a token failure answers 503 so care-tick.yml (curl
+  // --fail-with-body) goes red instead of passing quietly.
+  const opsToken = await opsTokenKeepAlive(context.env);
   const result = await runCareTick(context.env);
   return Response.json(
     {
@@ -37,9 +39,11 @@ export async function action({ request, context }: Route.ActionArgs) {
       planned: result.planned,
       waiting: result.waiting,
       problems: result.errors.length,
-      opsToken: opsToken?.source ?? "none",
+      opsToken: opsToken.source,
+      opsTokenOk: opsToken.ok,
+      opsTokenProblem: opsToken.problem,
     },
-    { headers: privateHeaders },
+    { status: opsToken.ok ? 200 : 503, headers: privateHeaders },
   );
 }
 

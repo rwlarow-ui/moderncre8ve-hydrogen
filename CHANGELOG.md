@@ -6,6 +6,9 @@
 
 ## Unreleased
 
+### Care-tick fails loudly when the ops token can't be kept alive
+- `/ops/jobs/care-tick` now answers **503** (and the hourly Action goes red) when a seeded expiring ops token couldn't be kept alive: refresh rejected, no usable stored token, or the Ops database unreachable. Before, it fell back to the static token and returned 200. The care run still happens and its counts are still in the body, now with `opsTokenOk` / `opsTokenProblem` (`opsTokenKeepAlive` in `app/utils/ops-admin-token.server.js`, ADR-0011).
+
 ### Expiring Admin API token for the ops app (ADR-0011)
 - **Every ops reader now gets its Shopify token from `app/utils/ops-admin-token.server.js`**: the public forms (trade, contact, Request this piece; still never the full-scope token), the ops dashboard and everything on its `adminGraphql` (care automation, pipeline, live panels, `/ops/status`), the PO fallback, the ops-dashboard MCP server and `scripts/verify-ops-token.mjs`.
 - It uses a Shopify **expiring** offline token (1-hour access + rotating 90-day refresh), stored encrypted (A256GCM, `OPS_CONNECTION_ENCRYPTION_KEY`) in a new `ops_admin_tokens` row (`scripts/sql/ops-admin-token.sql`). It refreshes 5 minutes before expiry and once on a 401. Refreshes are serialised by a database lease keyed on the refresh token's hash plus a conditional save. With no stored token it uses the static `OPS_ADMIN_API_TOKEN`, so deploying alone changes nothing. Refreshing needs `OPS_SHOPIFY_CLIENT_ID` / `OPS_SHOPIFY_CLIENT_SECRET` on Oxygen.

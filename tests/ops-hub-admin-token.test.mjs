@@ -11,6 +11,7 @@ import {
   fetchWithOpsAdminToken,
   getOpsAdminToken,
   loadOpsAdminTokenStatus,
+  opsTokenKeepAlive,
   resetOpsAdminTokenCache,
   seedOpsAdminToken,
   sha256Hex,
@@ -78,7 +79,12 @@ function world(db, { refreshDelay = 0, refreshStatus = 200 } = {}) {
         );
         return Response.json(result.rows[0].value);
       } catch (error) {
-        return Response.json({ message: error.message }, { status: 400 });
+        // Like PostgREST: a function that doesn't exist yet is a 404.
+        const missing = /function .* does not exist/.test(error.message);
+        return Response.json(
+          { message: error.message },
+          { status: missing ? 404 : 400 },
+        );
       }
     }
     if (url.hostname === SHOP && url.pathname === "/admin/oauth/access_token") {
@@ -486,4 +492,81 @@ test("no token or secret is logged or reaches the status page", async () => {
   ]) {
     assert.ok(!everything.includes(secret), `leaked ${secret}`);
   }
+});
+
+test("the care-tick keep-alive fails only when a seeded token can't be kept alive", async () => {
+  // Nothing to keep alive yet: no database, SQL not run, or nothing seeded.
+  assert.deepEqual(
+    await opsTokenKeepAlive({ OPS_ADMIN_API_TOKEN: "shpat_static_env" }),
+    { ok: true, source: "env", problem: null },
+  );
+  const bare = await freshDb({ withSql: false });
+  await withFetch(world(bare).handler, async () => {
+    assert.deepEqual(await opsTokenKeepAlive(baseEnv), {
+      ok: true,
+      source: "env",
+      problem: null,
+    });
+  });
+  const db = await freshDb();
+  await withFetch(world(db).handler, async () => {
+    assert.equal((await opsTokenKeepAlive(baseEnv)).ok, true);
+  });
+
+  // Seeded and refreshing: ok, and the refresh happens.
+  const healthy = world(db);
+  await withFetch(healthy.handler, async () => {
+    const t0 = Date.now();
+    await seed(baseEnv, t0, 60);
+    const result = await opsTokenKeepAlive(baseEnv, { now: () => t0 });
+    assert.deepEqual(result, { ok: true, source: "stored", problem: null });
+    assert.equal(healthy.state.refreshCalls.length, 1);
+  });
+
+  // Seeded, expired, and Shopify rejects the refresh: the worker must fail
+  // even though the static env token is still there as a fallback.
+  const rejected = world(db, { refreshStatus: 401 });
+  await withFetch(rejected.handler, async () => {
+    const t0 = Date.now();
+    await seed(baseEnv, t0, 60);
+    const result = await opsTokenKeepAlive(baseEnv, {
+      now: () => t0 + 2 * 60_000,
+    });
+    assert.deepEqual(result, {
+      ok: false,
+      source: "env",
+      problem: "refresh_rejected",
+    });
+  });
+
+  // Seeded, expired, refresh unavailable (5xx): no usable stored token.
+  const down = world(db, { refreshStatus: 503 });
+  await withFetch(down.handler, async () => {
+    const t0 = Date.now();
+    await seed(baseEnv, t0, 60);
+    const result = await opsTokenKeepAlive(baseEnv, {
+      now: () => t0 + 2 * 60_000,
+    });
+    assert.deepEqual(result, {
+      ok: false,
+      source: "env",
+      problem: "no_usable_stored_token",
+    });
+  });
+
+  // The Ops database itself is unreachable.
+  const unreachable = async (input, init) => {
+    const url = new URL(String(input?.url ?? input));
+    if (url.hostname === "database.example.test") {
+      return new Response("upstream down", { status: 503 });
+    }
+    return world(db).handler(input, init);
+  };
+  await withFetch(unreachable, async () => {
+    assert.deepEqual(await opsTokenKeepAlive(baseEnv), {
+      ok: false,
+      source: "env",
+      problem: "store_unreachable",
+    });
+  });
 });

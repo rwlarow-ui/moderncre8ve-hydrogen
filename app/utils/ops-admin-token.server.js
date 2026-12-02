@@ -468,3 +468,51 @@ export async function loadOpsAdminTokenStatus(env) {
     refreshRejected: row.last_error === "rejected",
   };
 }
+
+/**
+ * The hourly care-tick's keep-alive (ADR-0011): refresh the stored token if
+ * due, and say whether a usable stored token came out of it. `ok` is false
+ * only when the stored token should be working and isn't: a seeded row
+ * that couldn't be used or whose refresh Shopify rejected, or an Ops
+ * database that can't be reached. Before a token is seeded (or before the
+ * SQL is run) there is nothing to keep alive, so it stays ok.
+ * Returns labels only, never a token.
+ *
+ * @returns {Promise<{ ok: boolean, source: "stored" | "env" | "none", problem: string | null }>}
+ */
+export async function opsTokenKeepAlive(env, options = {}) {
+  let credential = null;
+  try {
+    credential = await getOpsAdminToken(env, options);
+  } catch {
+    credential = null;
+  }
+  const source = credential?.source ?? "none";
+  if (!opsTokenStoreConfigured(env)) {
+    return { ok: true, source, problem: null };
+  }
+  let row;
+  try {
+    row = await opsRpc(env, "ops_admin_token_status", {});
+  } catch (error) {
+    // PostgREST answers 404 for a function that doesn't exist yet: the SQL
+    // hasn't been run, so no token was ever seeded. Anything else means the
+    // database couldn't be read.
+    const missing = /\(404\)/.test(String(error?.message));
+    return {
+      ok: missing,
+      source,
+      problem: missing ? null : "store_unreachable",
+    };
+  }
+  if (!row?.stored) {
+    return { ok: true, source, problem: null };
+  }
+  if (row.last_error === "rejected") {
+    return { ok: false, source, problem: "refresh_rejected" };
+  }
+  if (source !== "stored") {
+    return { ok: false, source, problem: "no_usable_stored_token" };
+  }
+  return { ok: true, source, problem: null };
+}
