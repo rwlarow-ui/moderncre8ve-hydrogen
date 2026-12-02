@@ -204,3 +204,25 @@ test("formatAgo", () => {
   assert.equal(formatAgo("2026-11-19T10:00:00Z", NOW), "yesterday");
   assert.equal(formatAgo("2026-11-10T10:00:00Z", NOW), "10 days ago");
 });
+
+test("the request form is in use without the optional owner email", () => {
+  const base = today();
+  const working = buildOpsStatus({
+    ...base,
+    requestEmail: false,
+    requestForm: { lastRequestAt: "2026-11-19T12:00:00Z" },
+  });
+  const area = working.areas.find((a) => a.id === "request-form");
+  assert.equal(area.stage, 4);
+  assert.match(area.next.text, /^Optional:/);
+  assert.equal(step(working.rob, "Get the Request this piece form").done, true);
+
+  const untested = buildOpsStatus(base);
+  const before = untested.areas.find((a) => a.id === "request-form");
+  assert.equal(before.stage, 2);
+  assert.match(before.next.text, /test request/);
+  assert.equal(
+    step(untested.rob, "Get the Request this piece form").done,
+    false,
+  );
+});
