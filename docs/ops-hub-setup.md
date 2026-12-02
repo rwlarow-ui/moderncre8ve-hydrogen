@@ -197,6 +197,7 @@ Do these in order. Don't turn on the Dev Dashboard setting until step 4 is green
 - **"Refresh token runs out soon"** (under 14 days left): the token hasn't refreshed for about 76 days. Fix the worker, or re-run step 3.
 - `verify-ops-token.mjs` and the ops-dashboard MCP server use the stored token only if the Ops database settings are in their environment. Pass them for one run, for example `OPS_SUPABASE_URL=… OPS_SUPABASE_SECRET_KEY=… node scripts/verify-ops-token.mjs` (start the line with a space if your shell keeps history), rather than leaving them in `.env`.
 - **"Shopify rejected its refresh token"** on `/ops/status`: re-run step 3. This happens if the app was reinstalled, re-minted without seeding, or not used for 90 days.
+- **"No ops token" after a seed that printed "Stored the expiring ops token"**: the seed landed somewhere Oxygen doesn't read. The status row and the worker log's `opsTokenProblem` say which: `store_not_configured` means `OPS_CONNECTION_ENCRYPTION_KEY` (64 hex) or the Ops database settings are missing on Oxygen; `nothing_seeded` means the script used a different `OPS_SUPABASE_URL` (it takes one from the Mac's `.env` or shell without asking, if set); `sql_not_run` means the SQL isn't in Oxygen's database.
 - **"It can't refresh"**: `OPS_SHOPIFY_CLIENT_ID` / `OPS_SHOPIFY_CLIENT_SECRET` are missing on Oxygen.
 - **"Couldn't read the stored token"**: the SQL hasn't been run in this database.
 - Rotating `OPS_CONNECTION_ENCRYPTION_KEY` makes the stored token unreadable. Re-run step 3 afterwards.

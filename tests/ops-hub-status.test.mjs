@@ -225,6 +225,15 @@ test("ops token source row: stored and refreshing, or static env, with the next 
   };
   assert.equal(row(base).ok, false);
   assert.match(row(base).text, /Static OPS_ADMIN_API_TOKEN/);
+  // No token at all: say whether the deployment could even read a seed.
+  assert.match(
+    row({ ...base, envToken: false }).text,
+    /Nothing is seeded in the database this deployment reads/,
+  );
+  assert.match(
+    row({ ...base, envToken: false, storeReady: false }).text,
+    /OPS_CONNECTION_ENCRYPTION_KEY \(64 hex characters\)/,
+  );
   const stored = {
     ...base,
     stored: true,

@@ -517,7 +517,19 @@ export function opsTokenCheck(t, now) {
       "Static OPS_ADMIN_API_TOKEN (never expires). Re-mint and seed it before turning on expiring tokens for the ops app.",
     );
   }
-  return check(label, false, "No ops token, so the forms can't save.");
+  // Two different causes look the same from outside, so name which one.
+  if (t.storeReady === false) {
+    return check(
+      label,
+      false,
+      "No ops token, so the forms can't save. This deployment can't use a stored one either: OPS_CONNECTION_ENCRYPTION_KEY (64 hex characters) or the Ops database settings are missing on Oxygen. Set them, redeploy, then seed.",
+    );
+  }
+  return check(
+    label,
+    false,
+    "No ops token, so the forms can't save. Nothing is seeded in the database this deployment reads: run scripts/get-admin-token.mjs --ops with the same OPS_SUPABASE_URL as Oxygen.",
+  );
 }
 
 function requestArea(f) {
