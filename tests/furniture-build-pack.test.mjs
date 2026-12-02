@@ -495,11 +495,17 @@ test("ply stock groups by exact thickness, not the rounded fraction", () => {
   }
   const labels = pack.sheets.map((s) => s.label);
   assert.equal(new Set(labels).size, labels.length, "sheet labels unique");
-  assert.ok(labels.includes("20 mm ply #1") && labels.includes("21 mm ply #1"));
+  assert.ok(
+    labels.includes("~13/16 in ply (20 mm) #1") &&
+      labels.includes("~13/16 in ply (21 mm) #1"),
+  );
   const names = cncDxfFiles(metric).map((f) => f.name);
   assert.equal(new Set(names).size, names.length, "DXF names unique");
   assert.ok(names.includes("ply-20mm-sheet-1.dxf"));
-  assert.match(pack.notes.join(" "), /also uses 20 mm ply, 21 mm ply/);
+  assert.match(
+    pack.notes.join(" "),
+    /also uses ~13\/16 in ply \(20 mm\), ~13\/16 in ply \(21 mm\)/,
+  );
 
   // Exact sixteenths keep their inch names.
   const ref = buildPack(REF);
@@ -713,6 +719,14 @@ test("bed seed pack: nightstand drawers, ply sheets, solid stock", () => {
   assert.ok(pages.some((p) => p.title === "Legs — taper and splay"));
   for (const p of pages) assert.doesNotMatch(p.svg, /NaN|undefined|Infinity/);
   assert.match(pages[9].svg, /Left nightstand drawer/);
+  // Imperial first, metric alongside in the summary; no "All dimensions mm".
+  assert.match(
+    pages[0].svg,
+    /114 3\/16 × 83 1\/8 × 43 5\/16 in \(2900 × 2111 × 1100 mm\)/,
+  );
+  assert.match(pages[0].svg, /deck 11 13\/16 in \(300 mm\)/);
+  assert.doesNotMatch(pages.map((p) => p.svg).join(""), /All dimensions mm/);
+  assert.match(pages[6].svg, /1 in on paper = [\d /]+ in \(about 1:/);
   // Straight, untapered legs: one leg part, no leg page detail beyond square.
   const plain = applyConceptPatch(BED_SEED, {
     parameters: { legSplay: 0, legFoot: BED_SEED.parameters.leg },

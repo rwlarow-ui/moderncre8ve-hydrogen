@@ -16,6 +16,7 @@ import {
   cncDxfFiles,
   cutListRows,
   frac16,
+  MM_PER_IN,
   toAssemblyJson,
   toCutListCsv,
   toGlb,
@@ -92,6 +93,8 @@ function download(name: string, text: BlobPart, type: string) {
 }
 
 const mm = (n: number) => n.toFixed(1);
+/** Imperial first, metric alongside (owner, 2026-12): "63 1/8 in (1604 mm)". */
+const inches = (n: number) => frac16(n / MM_PER_IN);
 const usd = (n: number) =>
   n.toLocaleString("en-US", {
     style: "currency",
@@ -134,7 +137,7 @@ export function Drawing({ concept, view }: { concept: Concept; view: View }) {
       className="h-auto w-full"
       viewBox={`${minX} ${minY} ${w} ${h}`}
       role="img"
-      aria-label={`${view} component study, ${size.width} millimeters wide`}
+      aria-label={`${view} component study, ${inches(size.width)} inches wide`}
     >
       <defs>
         <pattern id="cane" width="9" height="9" patternUnits="userSpaceOnUse">
@@ -148,7 +151,7 @@ export function Drawing({ concept, view }: { concept: Concept; view: View }) {
           const v = partVertices(a).map(project);
           return (
             <g key={a.id}>
-              <title>{`${a.id}: ${a.label}, ${mm(a.w)} × ${mm(a.d)} × ${mm(a.h)} mm`}</title>
+              <title>{`${a.id}: ${a.label}, ${[a.w, a.d, a.h].map(inches).join(" × ")} in (${[a.w, a.d, a.h].map(mm).join(" × ")} mm)`}</title>
               {faces.map((f, i) => (
                 <polygon
                   key={f.join("-")}
@@ -163,8 +166,9 @@ export function Drawing({ concept, view }: { concept: Concept; view: View }) {
           );
         })}
       <text x={minX + 12} y={minY + h - 18} fill="#695d50" fontSize="19">
-        {view.toUpperCase()} · {size.width} W × {size.depth} D × {size.height} H
-        mm · STUDY
+        {view.toUpperCase()} · {inches(size.width)} W × {inches(size.depth)} D ×{" "}
+        {inches(size.height)} H in ({size.width} × {size.depth} × {size.height}{" "}
+        mm) · STUDY
       </text>
     </svg>
   );
@@ -443,8 +447,9 @@ export function FurnitureStudio() {
               <dl className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
                 {readout.map(([value, label]) => (
                   <div key={label} className="border-line-subtle border-l pl-3">
-                    <dt className="text-body-subtle">{label} mm</dt>
-                    <dd className="font-sans text-xl">{value}</dd>
+                    <dt className="text-body-subtle">{label}</dt>
+                    <dd className="font-sans text-xl">{inches(value)} in</dd>
+                    <dd className="text-body-subtle text-xs">{value} mm</dd>
                   </div>
                 ))}
               </dl>
@@ -595,7 +600,8 @@ export function FurnitureStudio() {
                     <th className="px-5 py-2 font-normal">Part</th>
                     <th className="px-5 py-2 font-normal">Component</th>
                     <th className="px-5 py-2 font-normal">Material</th>
-                    <th className="px-5 py-2 font-normal">Net W × D × H mm</th>
+                    <th className="px-5 py-2 font-normal">Net W × D × H in</th>
+                    <th className="px-5 py-2 font-normal">mm</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -605,6 +611,9 @@ export function FurnitureStudio() {
                       <td className="px-5 py-2">{part.label}</td>
                       <td className="px-5 py-2">{part.material}</td>
                       <td className="px-5 py-2 tabular-nums">
+                        {[part.w, part.d, part.h].map(inches).join(" × ")}
+                      </td>
+                      <td className="text-body-subtle px-5 py-2 tabular-nums">
                         {[part.w, part.d, part.h].map(mm).join(" × ")}
                       </td>
                     </tr>

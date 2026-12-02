@@ -1467,14 +1467,27 @@ const briefLead = (d) =>
     .slice(0, 450);
 
 /**
- * Photoreal render prompt for an image model. Does not lock geometry.
+ * Inches for prompts and labels, to the nearest 1/2 in: 1604 → "63 in",
+ * 40 → "1 1/2 in". Shop-facing text is imperial; the model stays in mm.
+ * @param {number} mm
+ */
+export function inchText(mm) {
+  const halves = Math.round((mm / 25.4) * 2);
+  const whole = Math.floor(halves / 2);
+  const half = halves % 2 ? "1/2" : "";
+  return `${whole && half ? `${whole} ${half}` : whole ? whole : half || 0} in`;
+}
+
+/**
+ * Photoreal render prompt for an image model, dimensions in inches. Does not
+ * lock geometry.
  * @param {Concept} d
  */
 export function renderPrompt(d) {
   const p = d.parameters;
   if (formOf(d) === "bed") {
     const l = bedLayout(p);
-    return `Photorealistic interior product visualization of a premium MODERNCRE8VE platform bed with floating nightstands. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Low rail-box platform ${Math.round(l.width)} mm wide and ${Math.round(l.length)} mm long, deck ${p.deckHeight} mm above the floor, on six slim legs${p.legFoot < p.leg ? " tapering toward the floor" : ""}${p.legSplay ? `, the four corner legs splayed ${p.legSplay}° outward to the sides and the two centre legs straight` : ""}; the mattress sits on the platform with a ${p.reveal} mm wood reveal at the sides and foot, plain white bedding. Behind it a single wide wood headboard panel ${p.headboardWidth} mm wide hangs on the wall from ${p.headboardBottom} mm to ${p.headboardHeight} mm above the floor. Exactly 2 floating nightstands, one each side, mounted on the headboard panel with no legs, each ${p.standWidth} mm wide with exactly 1 handle-free drawer. Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed and both nightstands in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
+    return `Photorealistic interior product visualization of a premium MODERNCRE8VE platform bed with floating nightstands. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Low rail-box platform ${inchText(l.width)} wide and ${inchText(l.length)} long, deck ${inchText(p.deckHeight)} above the floor, on six slim legs${p.legFoot < p.leg ? " tapering toward the floor" : ""}${p.legSplay ? `, the four corner legs splayed ${p.legSplay}° outward to the sides and the two centre legs straight` : ""}; the mattress sits on the platform with a ${inchText(p.reveal)} wood reveal at the sides and foot, plain white bedding. Behind it a single wide wood headboard panel ${inchText(p.headboardWidth)} wide hangs on the wall from ${inchText(p.headboardBottom)} to ${inchText(p.headboardHeight)} above the floor. Exactly 2 floating nightstands, one each side, mounted on the headboard panel with no legs, each ${inchText(p.standWidth)} wide with exactly 1 handle-free drawer. Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed and both nightstands in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
       0,
       1500,
     );
@@ -1493,12 +1506,12 @@ export function renderPrompt(d) {
       p.drawers === 1
         ? "Exactly 1 drawer in the apron"
         : `Exactly ${p.drawers} drawers side by side in the apron, ${sizing}`;
-    return `Photorealistic studio product visualization of a premium MODERNCRE8VE slab-side vanity / desk. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. ${drawers}; flat slab drawer fronts with no hardware. Study envelope ${p.width} mm wide, ${p.depth} mm deep, ${p.height} mm worktop height. Thin top on two full-height solid side panels that reach the floor, no legs, ${p.apron} mm apron, open knee space about ${Math.round(l.kneeClearance)} mm high. Warm neutral seamless background, physically plausible oak grain, soft daylight, three-quarter front view, full piece in frame. No text, labels, props covering the piece or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
+    return `Photorealistic studio product visualization of a premium MODERNCRE8VE slab-side vanity / desk. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. ${drawers}; flat slab drawer fronts with no hardware. Study envelope ${inchText(p.width)} wide, ${inchText(p.depth)} deep, ${inchText(p.height)} worktop height. Thin top on two full-height solid side panels that reach the floor, no legs, ${inchText(p.apron)} apron, open knee space about ${inchText(l.kneeClearance)} high. Warm neutral seamless background, physically plausible oak grain, soft daylight, three-quarter front view, full piece in frame. No text, labels, props covering the piece or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
       0,
       1500,
     );
   }
-  return `Photorealistic studio product visualization of a premium MODERNCRE8VE asymmetric vanity / desk. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Drawer inserts: ${d.cane}. Pulls: ${d.leather}, discreet fasteners. Exactly ${p.leftDrawers} left drawers and ${p.rightDrawers} right drawers. Study envelope ${p.width} mm wide, ${p.depth} mm deep, ${p.height} mm worktop height. Left tower ${p.leftWidth} mm wide, right case ${p.rightWidth} mm wide, knee opening ${p.width - p.leftWidth - p.rightWidth} mm. Sculpted sled bases, softened corners, elevated slim rear shelf. Warm neutral seamless background, physically plausible oak grain and woven texture, soft daylight, three-quarter front view, full piece in frame. No text, labels, props covering the piece or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
+  return `Photorealistic studio product visualization of a premium MODERNCRE8VE asymmetric vanity / desk. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Drawer inserts: ${d.cane}. Pulls: ${d.leather}, discreet fasteners. Exactly ${p.leftDrawers} left drawers and ${p.rightDrawers} right drawers. Study envelope ${inchText(p.width)} wide, ${inchText(p.depth)} deep, ${inchText(p.height)} worktop height. Left tower ${inchText(p.leftWidth)} wide, right case ${inchText(p.rightWidth)} wide, knee opening ${inchText(p.width - p.leftWidth - p.rightWidth)}. Sculpted sled bases, softened corners, elevated slim rear shelf. Warm neutral seamless background, physically plausible oak grain and woven texture, soft daylight, three-quarter front view, full piece in frame. No text, labels, props covering the piece or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
     0,
     1500,
   );

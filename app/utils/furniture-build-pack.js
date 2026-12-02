@@ -53,6 +53,13 @@ export const BUILD_PACK_SPEC = Object.freeze({
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 const EPS = 1e-9;
 
+/**
+ * Disclaimer printed on every build pack. Shop numbers are imperial (owner,
+ * 2026-12); the summary and cut list quote mm alongside.
+ */
+export const BUILD_PACK_NOTICE =
+  "CONCEPT STUDY — NOT FOR MANUFACTURE. Inches; mm alongside in the summary and cut list for reference. Joinery, runner machining, sculpted profiles, loads and tolerances require engineering and prototype validation.";
+
 /* -------------------------------- numbers ------------------------------- */
 
 /** mm → inches. */
@@ -258,8 +265,8 @@ export function plyStock(t) {
   const mm = Number((t * MM_PER_IN).toFixed(2));
   return {
     key: `ply-${mm}mm`,
-    label: `${mm} mm ply`,
-    material: `${mm} mm plywood (~${frac16(t)} in)`,
+    label: `~${frac16(t)} in ply (${mm} mm)`,
+    material: `~${frac16(t)} in plywood (${mm} mm)`,
   };
 }
 

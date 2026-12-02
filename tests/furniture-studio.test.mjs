@@ -17,6 +17,7 @@ import {
   conceptParts,
   costEstimate,
   designIssues,
+  inchText,
   isBlocked,
   materialSchedule,
   overallSize,
@@ -69,7 +70,7 @@ test("dimensions consistently drive components, exports and estimate", () => {
   assert.equal(est.materials, 1342.5);
   assert.equal(est.labor, 1625);
   assert.equal(est.total, 3608.13);
-  assert.match(renderPrompt(SEED_CONCEPT), /1727 mm wide/);
+  assert.match(renderPrompt(SEED_CONCEPT), /68 in wide/);
   assert.match(renderPrompt(SEED_CONCEPT), /Exactly 4 left drawers/);
 });
 
@@ -232,7 +233,7 @@ test("apron cost, prompt and form switching", () => {
   assert.equal(costEstimate(APRON_SEED).drawers, 2);
   const prompt = renderPrompt(APRON_SEED);
   assert.match(prompt, /Exactly 2 drawers side by side/);
-  assert.match(prompt, /1050 mm wide/);
+  assert.match(prompt, /41 1\/2 in wide/);
   assert.doesNotMatch(prompt, /rattan|leather|sled/i);
   for (const [leadShare, wording] of [
     [40, /rightmost one narrowest/],
@@ -459,11 +460,20 @@ test("older bed saves upgrade to straight, untapered legs", () => {
   assert.equal(upgradeConcept(null), null);
 });
 
+test("render prompts quote inches, never mm", () => {
+  assert.equal(inchText(1604), "63 in");
+  assert.equal(inchText(40), "1 1/2 in");
+  assert.equal(inchText(10), "1/2 in");
+  assert.equal(inchText(3), "0 in");
+  for (const d of [SEED_CONCEPT, APRON_SEED, BED_SEED])
+    assert.doesNotMatch(renderPrompt(d), /\d\s*mm\b/);
+});
+
 test("bed prompt and form switching", () => {
   const prompt = renderPrompt(BED_SEED);
   assert.match(prompt, /platform bed with floating nightstands/);
   assert.match(prompt, /Exactly 2 floating nightstands/);
-  assert.match(prompt, /1604 mm wide and 2072 mm long/);
+  assert.match(prompt, /63 in wide and 81 1\/2 in long/);
   assert.doesNotMatch(prompt, /rattan|leather|sled/i);
   assert.ok(prompt.length <= 1500);
 
@@ -684,7 +694,7 @@ test("MCP server lists tools and saves, revises and exports a concept", async ()
     assert.equal(traversal.isError, true);
 
     const prompt = await s.call("build_render_prompt", { id, revision: 2 });
-    assert.match(prompt.structuredContent.prompt, /1800 mm wide/);
+    assert.match(prompt.structuredContent.prompt, /71 in wide/);
   } finally {
     s.child.kill();
     rmSync(dir, { recursive: true, force: true });

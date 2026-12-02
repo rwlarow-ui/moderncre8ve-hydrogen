@@ -35,6 +35,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  BUILD_PACK_NOTICE,
   BUILD_PACK_SPEC,
   buildAssembly,
   buildPack,
@@ -523,7 +524,7 @@ function packSummary(document) {
   const pack = buildPack(document);
   const f = pack.fit;
   return {
-    notice: EXPORT_NOTICE,
+    notice: BUILD_PACK_NOTICE,
     units: "inches (mm columns included)",
     note: BUILD_PACK_NOTE,
     overallIn: {
