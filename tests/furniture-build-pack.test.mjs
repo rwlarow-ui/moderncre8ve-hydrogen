@@ -609,11 +609,12 @@ test("bed seed pack: nightstand drawers, ply sheets, solid stock", () => {
       "H:end-rail×2",
       "J:spine×1",
       "K:cleat×2",
-      "L:leg×6",
-      "M:french-cleat×1",
-      "N:box-side×4",
-      "P:box-end×4",
-      "Q:box-bottom×2",
+      "L:leg×4",
+      "M:centre-leg×2",
+      "N:french-cleat×1",
+      "P:box-side×4",
+      "Q:box-end×4",
+      "R:box-bottom×2",
     ],
   );
   // Every name fits the summary table's Part column.
@@ -628,10 +629,23 @@ test("bed seed pack: nightstand drawers, ply sheets, solid stock", () => {
   );
   assert.deepEqual(
     pack.solidStock.map((x) => x.letters.join("")),
-    ["GH", "J", "K", "L", "M", "NP"],
+    ["GH", "J", "K", "LM", "N", "PQ"],
   );
   assert.match(pack.notes.join(" "), /A: the headboard is 2 sections/);
-  assert.match(pack.notes.join(" "), /M: rip the French cleat/);
+  assert.match(pack.notes.join(" "), /N: rip the French cleat/);
+  assert.match(
+    pack.notes.join(" "),
+    /L: taper every face 3\/8 .* 8° off square/,
+  );
+  // Legs: 8° splay, 55 → 35 mm, 120 mm floor to rail.
+  const [corner, centre] = pack.legs;
+  const rad = (8 * Math.PI) / 180;
+  assert.ok(near(corner.axis, 120 / 25.4 / Math.cos(rad)));
+  assert.ok(near(corner.blank, corner.axis + (55 / 25.4) * Math.tan(rad)));
+  assert.ok(near(corner.faceTaper, 10 / 25.4));
+  assert.ok(near(centre.blank, 120 / 25.4));
+  assert.equal(centre.splay, 0);
+  assert.ok(near(pack.parts.find((x) => x.key === "leg").length, corner.blank));
   assert.ok(near(pack.overall.width, 2900 / 25.4));
 
   // Assembly: no wood parts collide outside the drawer-box grooves.
@@ -654,8 +668,34 @@ test("bed seed pack: nightstand drawers, ply sheets, solid stock", () => {
           !hit(boxes[i], boxes[j]),
           `${boxes[i].name} × ${boxes[j].name}`,
         );
-  const gltf = readGlbJson(toGlb(boxes, BED_SEED.name));
+  const legs = boxes.filter((b) => b.frustum);
+  assert.equal(legs.length, 6);
+  assert.ok(
+    legs.some((b) => b.x < 0),
+    "a splayed foot outside the frame",
+  );
+  const glb = toGlb(boxes, BED_SEED.name);
+  const gltf = readGlbJson(glb);
   assert.equal(gltf.nodes.length, 44);
+  // Each leg gets its own in-place mesh whose bounds match its box.
+  for (const b of legs) {
+    const node = gltf.nodes.find((n) => n.name === b.name);
+    assert.equal(node.scale, undefined);
+    const acc =
+      gltf.accessors[gltf.meshes[node.mesh].primitives[0].attributes.POSITION];
+    assert.ok(
+      near(acc.min[0], b.x / 1000, 1e-6) &&
+        near(acc.max[0], (b.x + b.w) / 1000, 1e-6),
+    );
+    assert.ok(near(acc.min[1], 0) && near(acc.max[1], b.h / 1000, 1e-6));
+    assert.ok(near(acc.min[2], -(b.y + b.d) / 1000, 1e-6));
+  }
+  const view = new DataView(glb.buffer, glb.byteOffset, glb.byteLength);
+  const binLength = view.getUint32(20 + view.getUint32(12, true), true);
+  assert.equal(binLength, gltf.buffers[0].byteLength);
+  assert.equal(gltf.buffers[0].byteLength, 648 + 6 * 576);
+  const json = JSON.parse(toAssemblyJson(BED_SEED));
+  assert.equal(json.boxes.filter((b) => b.frustum).length, 6);
 
   // DXF: one file per sheet, every placement a closed net rectangle.
   const files = cncDxfFiles(BED_SEED);
@@ -669,9 +709,20 @@ test("bed seed pack: nightstand drawers, ply sheets, solid stock", () => {
 
   // Pages: summary, 5 sheets, views, boxes, slide fit; clean and uncrossed.
   const pages = buildPackPages(BED_SEED);
-  assert.equal(pages.length, 9);
+  assert.equal(pages.length, 10);
+  assert.ok(pages.some((p) => p.title === "Legs — taper and splay"));
   for (const p of pages) assert.doesNotMatch(p.svg, /NaN|undefined|Infinity/);
-  assert.match(pages[8].svg, /Left nightstand drawer/);
+  assert.match(pages[9].svg, /Left nightstand drawer/);
+  // Straight, untapered legs: one leg part, no leg page detail beyond square.
+  const plain = applyConceptPatch(BED_SEED, {
+    parameters: { legSplay: 0, legFoot: BED_SEED.parameters.leg },
+  });
+  const plainPack = buildPack(plain);
+  assert.deepEqual(
+    plainPack.parts.filter((x) => /leg/.test(x.key)).map((x) => [x.key, x.qty]),
+    [["leg", 6]],
+  );
+  assert.equal(buildAssembly(plain).filter((b) => b.frustum).length, 0);
   const views = viewsLayout(BED_SEED, boxes);
   assert.equal(new Set(views.map((v) => v.scale)).size, 1);
   for (const v of views) {

@@ -13,12 +13,14 @@
  * movement, runner machining, loads and tolerances are unresolved.
  */
 
-/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"|"mattressWidth"|"mattressLength"|"mattressThickness"|"reveal"|"deckHeight"|"railHeight"|"deck"|"legInset"|"headboardWidth"|"headboardHeight"|"headboardBottom"|"panel"|"standWidth"|"standDepth"|"standHeight"|"standTop"|"standGap"|"case"} ParamKey */
+/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"|"mattressWidth"|"mattressLength"|"mattressThickness"|"reveal"|"deckHeight"|"railHeight"|"deck"|"legInset"|"legFoot"|"legSplay"|"headboardWidth"|"headboardHeight"|"headboardBottom"|"panel"|"standWidth"|"standDepth"|"standHeight"|"standTop"|"standGap"|"case"} ParamKey */
 /** @typedef {Record<ParamKey, number>} Parameters */
 /** @typedef {"cabinet"|"apron"|"bed"} Form */
 /** @typedef {{oak:number; drawer:number; cane:number; leather:number; slide:number; other:number; finish:number; hours:number; rate:number; packaging:number; contingency:number}} Costs */
 /** @typedef {{form?:Form; name:string; brief:string; wood:string; finish:string; cane:string; leather:string; parameters:Parameters; checks:Record<string, boolean>; costs:Costs}} Concept */
-/** @typedef {{id:string; label:string; material:"oak"|"drawer"|"cane"|"leather"; x:number; y:number; z:number; w:number; d:number; h:number; note:string}} Part */
+/** Horizontal end of a tapered solid: centre x, centre y, size x, size y (mm). @typedef {[number, number, number, number]} RectEnd */
+/** A solid that isn't a box (a splayed, tapered leg): rectangular horizontal ends, `foot` at z and `top` at z + h; x…h is its bounding box. @typedef {{foot: RectEnd; top: RectEnd}} Frustum */
+/** @typedef {{id:string; label:string; material:"oak"|"drawer"|"cane"|"leather"; x:number; y:number; z:number; w:number; d:number; h:number; note:string; frustum?: Frustum}} Part */
 
 /** The ChatGPT Page Codex wrote from the "Furniture Design Ideas" chat. */
 export const DESIGN_PAGE_URL =
@@ -90,6 +92,8 @@ export const BED_FIELDS = [
   ["deck", "Deck panel thickness", 12, 25],
   ["leg", "Leg section", 40, 90],
   ["legInset", "Leg inset from head and foot", 40, 400],
+  ["legFoot", "Leg section at the floor (taper)", 20, 90],
+  ["legSplay", "Corner leg splay outward (degrees)", 0, 15],
   ["headboardWidth", "Headboard panel width", 1200, 3800],
   ["headboardHeight", "Headboard top above floor", 900, 1500],
   ["headboardBottom", "Headboard bottom above floor", 0, 400],
@@ -144,6 +148,39 @@ export function fieldsFor(d) {
 /** @param {{form?: unknown}} d */
 export function integerFieldsFor(d) {
   return FORMS[formOf(d)].integerFields;
+}
+
+/** Parameters in degrees; every other parameter is mm (or a count). */
+export const DEGREE_FIELDS = /** @type {ParamKey[]} */ (["legSplay"]);
+
+/** Unit suffix for a parameter's range hint. @param {ParamKey} key */
+export const unitOf = (key) => (DEGREE_FIELDS.includes(key) ? "°" : "mm");
+
+/**
+ * Bed parameters added after the form shipped, with the values that keep an
+ * older save's geometry: straight, untapered legs.
+ * @type {Partial<Record<ParamKey, (p: Parameters) => number>>}
+ */
+const BED_UPGRADES = { legFoot: (p) => p.leg, legSplay: () => 0 };
+
+/**
+ * Fills parameters a concept saved before they existed, so older saves still
+ * validate and keep their geometry. Returns the same object when nothing is
+ * missing; otherwise a copy.
+ * @template T
+ * @param {T} d
+ * @returns {T}
+ */
+export function upgradeConcept(d) {
+  const c = /** @type {any} */ (d);
+  if (!c || typeof c !== "object" || c.form !== "bed") return d;
+  const p = c.parameters;
+  if (!p || typeof p !== "object") return d;
+  const missing = Object.keys(BED_UPGRADES).filter((k) => !(k in p));
+  if (!missing.length || !Number.isFinite(p.leg)) return d;
+  const parameters = { ...p };
+  for (const k of missing) parameters[k] = BED_UPGRADES[k](p);
+  return /** @type {T} */ ({ ...c, parameters });
 }
 
 export const MATERIAL_FIELDS = [
@@ -287,6 +324,8 @@ export const BED_SEED = {
     deck: 19.05,
     leg: 55,
     legInset: 150,
+    legFoot: 35,
+    legSplay: 8,
     headboardWidth: 2900,
     headboardHeight: 1100,
     headboardBottom: 150,
@@ -536,6 +575,8 @@ function apronIssues(d) {
 const BED_STAND_TOLERANCE = 100;
 /** Headboard showing above the mattress top (study target). */
 const BED_HEADBOARD_RISE = 250;
+/** How far a splayed leg's foot may reach past the frame side (study target). */
+const BED_LEG_KICK = 50;
 
 /**
  * Derived bed geometry shared by the checks, parts and summaries.
@@ -573,6 +614,115 @@ export function bedLayout(p) {
   };
 }
 
+const DEG = Math.PI / 180;
+
+/**
+ * The bed's six legs as tapered solids from the floor to the underside of the
+ * rails. The four corner legs splay outward (sideways) by `legSplay`, their
+ * top outer edge flush with the side rail's outer face; the two centre legs
+ * under the spine stand straight. Each leg tapers on all four faces from
+ * `leg` square at the top to `legFoot` square at the floor, measured square to
+ * the leg's axis; its ends are cut parallel to the floor, so a splayed leg's
+ * horizontal sections are longer across the splay by 1 / cos(splay).
+ * @param {Parameters} p
+ */
+export function bedLegs(p) {
+  const l = bedLayout(p);
+  const H = l.railZ;
+  const L = l.length;
+  /** @param {string} label @param {number} side -1 left, 1 right, 0 centre @param {number} topCx @param {number} cy */
+  const leg = (label, side, topCx, cy) => {
+    const splay = side ? p.legSplay : 0;
+    const k = 1 / Math.cos(splay * DEG);
+    const run = H * Math.tan(splay * DEG);
+    return {
+      label,
+      side,
+      splay,
+      height: H,
+      /** Length along the axis between the end-cut centres. */
+      axis: H * k,
+      /** @type {RectEnd} */
+      top: [topCx, cy, p.leg * k, p.leg],
+      /** @type {RectEnd} */
+      foot: [topCx + side * run, cy, p.legFoot * k, p.legFoot],
+      /** How far the foot's centre sits outboard of the top's. */
+      run,
+    };
+  };
+  const topHalf = p.leg / Math.cos(p.legSplay * DEG) / 2;
+  const footY = p.legInset + p.leg / 2;
+  const headY = L - p.legInset - p.leg / 2;
+  return [
+    leg("Foot left leg", -1, topHalf, footY),
+    leg("Foot right leg", 1, l.width - topHalf, footY),
+    leg("Head left leg", -1, topHalf, headY),
+    leg("Head right leg", 1, l.width - topHalf, headY),
+    leg("Centre leg (foot)", 0, l.width / 2, L / 3),
+    leg("Centre leg (head)", 0, l.width / 2, (2 * L) / 3),
+  ];
+}
+
+/**
+ * Bounding box of a frustum whose foot is at z and top at z + h.
+ * @param {Frustum} f @param {number} z @param {number} h
+ */
+export function frustumBox(f, z, h) {
+  const ends = [f.foot, f.top];
+  const lo = (i) => Math.min(...ends.map((e) => e[i] - e[i + 2] / 2));
+  const hi = (i) => Math.max(...ends.map((e) => e[i] + e[i + 2] / 2));
+  return { x: lo(0), y: lo(1), z, w: hi(0) - lo(0), d: hi(1) - lo(1), h };
+}
+
+/**
+ * The 8 corners of a part, bottom four then top four, each counter-clockwise
+ * from (min x, min y) seen from above: a box's corners, or a frustum's.
+ * @param {{x:number; y:number; z:number; w:number; d:number; h:number; frustum?: Frustum}} a
+ * @returns {[number, number, number][]}
+ */
+export function partVertices(a) {
+  const ends = a.frustum
+    ? [a.frustum.foot, a.frustum.top]
+    : [
+        [a.x + a.w / 2, a.y + a.d / 2, a.w, a.d],
+        [a.x + a.w / 2, a.y + a.d / 2, a.w, a.d],
+      ];
+  /** @type {[number, number, number][]} */
+  const out = [];
+  ends.forEach(([cx, cy, sx, sy], t) => {
+    const z = a.z + t * a.h;
+    for (const [u, v] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ])
+      out.push([cx + (u * sx) / 2, cy + (v * sy) / 2, z]);
+  });
+  return out;
+}
+
+/** The six faces of `partVertices` (outward, counter-clockwise). */
+export const PART_FACES = Object.freeze([
+  [0, 3, 2, 1],
+  [4, 5, 6, 7],
+  [0, 1, 5, 4],
+  [1, 2, 6, 5],
+  [2, 3, 7, 6],
+  [3, 0, 4, 7],
+]);
+
+/**
+ * Net volume (mm³): a box, or a frustum by the prismatoid rule.
+ * @param {{w:number; d:number; h:number; frustum?: Frustum}} a
+ */
+export function partVolume(a) {
+  if (!a.frustum) return a.w * a.d * a.h;
+  const [, , ax, ay] = a.frustum.foot;
+  const [, , bx, by] = a.frustum.top;
+  return (a.h / 6) * (ax * ay + bx * by + (ax + bx) * (ay + by));
+}
+
 /** @param {Concept} d */
 function bedIssues(d) {
   const p = d.parameters;
@@ -598,6 +748,17 @@ function bedIssues(d) {
     warnings.push(
       "Nightstand box is too shallow for a drawer. Increase the box height or reduce the case thickness.",
     );
+  if (p.legFoot > p.leg)
+    warnings.push(
+      "Leg section at the floor is larger than at the top. Set the floor section to the top section or less.",
+    );
+  const kick = Math.round(
+    Math.max(...bedLegs(p).map((g) => -(g.foot[0] - g.foot[2] / 2))),
+  );
+  if (kick > BED_LEG_KICK)
+    warnings.push(
+      `Leg feet reach ${kick} mm outside the frame (study target ${BED_LEG_KICK} mm or less); a toe-stubber beside the bed. Reduce the splay or lower the deck.`,
+    );
   const offset = Math.round(p.standTop - l.mattressTop);
   if (Math.abs(offset) > BED_STAND_TOLERANCE)
     warnings.push(
@@ -612,7 +773,12 @@ function bedIssues(d) {
 }
 
 /** Warnings that advise but don't block saving or exports. */
-const ADVISORY_PREFIXES = ["Knee", "Nightstand top", "Headboard rises"];
+const ADVISORY_PREFIXES = [
+  "Knee",
+  "Nightstand top",
+  "Headboard rises",
+  "Leg feet",
+];
 
 /** @param {string} warning */
 export const isAdvisory = (warning) =>
@@ -646,19 +812,22 @@ function partAdder(out) {
     h,
     note = "Net study size; machining and joinery allowances pending",
   ) => {
-    if (Math.min(w, depth, h) > 0)
-      out.push({
-        id: `P${String(++seq).padStart(3, "0")}`,
-        label,
-        material,
-        x,
-        y,
-        z,
-        w,
-        d: depth,
-        h,
-        note,
-      });
+    if (!(Math.min(w, depth, h) > 0)) return undefined;
+    /** @type {Part} */
+    const part = {
+      id: `P${String(++seq).padStart(3, "0")}`,
+      label,
+      material,
+      x,
+      y,
+      z,
+      w,
+      d: depth,
+      h,
+      note,
+    };
+    out.push(part);
+    return part;
   };
 }
 
@@ -1071,23 +1240,24 @@ function bedParts(p, add) {
       p.deck,
       "Sheet panel flush with the rail tops; ventilation holes pending",
     );
-  const legNote =
-    "Splayed, tapered leg study blank; angle, taper and mounting plate pending";
-  const legH = l.railZ;
-  for (const [label, y] of [
-    ["Foot", p.legInset],
-    ["Head", L - p.legInset - p.leg],
-  ])
-    for (const [side, x] of [
-      ["left", 0],
-      ["right", W - p.leg],
-    ])
-      add(`${label} ${side} leg`, "oak", x, y, 0, p.leg, p.leg, legH, legNote);
-  for (const [label, y] of [
-    ["Centre leg (foot)", L / 3 - p.leg / 2],
-    ["Centre leg (head)", (2 * L) / 3 - p.leg / 2],
-  ])
-    add(label, "oak", (W - p.leg) / 2, y, 0, p.leg, p.leg, legH, legNote);
+  for (const g of bedLegs(p)) {
+    const frustum = { foot: g.foot, top: g.top };
+    const b = frustumBox(frustum, 0, g.height);
+    const part = add(
+      g.label,
+      "oak",
+      b.x,
+      b.y,
+      b.z,
+      b.w,
+      b.d,
+      b.h,
+      g.splay
+        ? `Splayed ${g.splay}° outward, tapered ${p.leg} → ${p.legFoot} mm; mounting plate or bolt to the rail pending`
+        : `Straight, tapered ${p.leg} → ${p.legFoot} mm; mounting plate or bolt to the spine pending`,
+    );
+    if (part && (g.splay || p.legFoot !== p.leg)) part.frustum = frustum;
+  }
 
   const panelH = p.headboardHeight - p.headboardBottom;
   add(
@@ -1240,7 +1410,7 @@ export function materialSchedule(d) {
   for (const part of conceptParts(d)) {
     const t = (totals[part.material] ||= { count: 0, netVolumeMm3: 0 });
     t.count += 1;
-    t.netVolumeMm3 += part.w * part.d * part.h;
+    t.netVolumeMm3 += partVolume(part);
   }
   return {
     byMaterial: totals,
@@ -1304,7 +1474,7 @@ export function renderPrompt(d) {
   const p = d.parameters;
   if (formOf(d) === "bed") {
     const l = bedLayout(p);
-    return `Photorealistic interior product visualization of a premium MODERNCRE8VE platform bed with floating nightstands. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Low rail-box platform ${Math.round(l.width)} mm wide and ${Math.round(l.length)} mm long, deck ${p.deckHeight} mm above the floor, on six slim splayed tapered legs; the mattress sits on the platform with a ${p.reveal} mm wood reveal at the sides and foot, plain white bedding. Behind it a single wide wood headboard panel ${p.headboardWidth} mm wide hangs on the wall from ${p.headboardBottom} mm to ${p.headboardHeight} mm above the floor. Exactly 2 floating nightstands, one each side, mounted on the headboard panel with no legs, each ${p.standWidth} mm wide with exactly 1 handle-free drawer. Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed and both nightstands in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
+    return `Photorealistic interior product visualization of a premium MODERNCRE8VE platform bed with floating nightstands. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Low rail-box platform ${Math.round(l.width)} mm wide and ${Math.round(l.length)} mm long, deck ${p.deckHeight} mm above the floor, on six slim legs${p.legFoot < p.leg ? " tapering toward the floor" : ""}${p.legSplay ? `, the four corner legs splayed ${p.legSplay}° outward to the sides and the two centre legs straight` : ""}; the mattress sits on the platform with a ${p.reveal} mm wood reveal at the sides and foot, plain white bedding. Behind it a single wide wood headboard panel ${p.headboardWidth} mm wide hangs on the wall from ${p.headboardBottom} mm to ${p.headboardHeight} mm above the floor. Exactly 2 floating nightstands, one each side, mounted on the headboard panel with no legs, each ${p.standWidth} mm wide with exactly 1 handle-free drawer. Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed and both nightstands in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
       0,
       1500,
     );
@@ -1379,8 +1549,15 @@ parameters = json.loads(${JSON.stringify(JSON.stringify(d.parameters))})
 # Component study generated from the parameter snapshot above.
 parts = json.loads(${JSON.stringify(JSON.stringify(conceptParts(d)))})
 assembly = cq.Assembly(name="MODERNCRE8VE_concept")
+def rect(end, z):
+    cx, cy, sx, sy = end
+    return cq.Wire.makePolygon([cq.Vector(cx + u * sx / 2, cy + v * sy / 2, z) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], close=True)
 for p in parts:
-    solid = cq.Workplane("XY").box(p["w"], p["d"], p["h"], centered=(False,False,False)).translate((p["x"],p["y"],p["z"]))
+    if "frustum" in p:  # splayed / tapered leg: ruled loft between its ends
+        f = p["frustum"]
+        solid = cq.Workplane("XY").add(cq.Solid.makeLoft([rect(f["foot"], p["z"]), rect(f["top"], p["z"] + p["h"])], True))
+    else:
+        solid = cq.Workplane("XY").box(p["w"], p["d"], p["h"], centered=(False,False,False)).translate((p["x"],p["y"],p["z"]))
     assembly.add(solid, name=p["id"])
 assembly.save("moderncre8ve_concept.step")
 print("Exported study STEP assembly; engineering approval required.")
@@ -1394,6 +1571,8 @@ const SCAD_COLORS = {
   oak: "PeachPuff",
 };
 
+const round3 = (n) => Math.round(n * 1000) / 1000;
+
 /** OpenSCAD study solids. @param {Concept} d */
 export function toScad(d) {
   return `// ${EXPORT_NOTICE}\n// Rectangular solids show envelope and component layout, not sculpted final profiles.\n${conceptParts(
@@ -1401,7 +1580,11 @@ export function toScad(d) {
   )
     .map(
       (p) =>
-        `// ${p.id} ${p.label}\ncolor("${SCAD_COLORS[p.material]}") translate([${p.x},${p.y},${p.z}]) cube([${p.w},${p.d},${p.h}]);`,
+        `// ${p.id} ${p.label}\ncolor("${SCAD_COLORS[p.material]}") ${
+          p.frustum
+            ? `polyhedron(points=${JSON.stringify(partVertices(p).map((v) => v.map(round3)))}, faces=${JSON.stringify(PART_FACES.map((f) => [...f].reverse()))});`
+            : `translate([${p.x},${p.y},${p.z}]) cube([${p.w},${p.d},${p.h}]);`
+        }`,
     )
     .join("\n")}`;
 }
@@ -1411,12 +1594,11 @@ export function toDxf(d) {
   let out =
     "0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n";
   for (const p of conceptParts(d)) {
-    const pts = [
-      [p.x, p.z],
-      [p.x + p.w, p.z],
-      [p.x + p.w, p.z + p.h],
-      [p.x, p.z + p.h],
-    ];
+    // Front face (min y): a frustum's splay and taper show in this elevation.
+    const pts = [0, 1, 5, 4].map((i) => {
+      const [x, , z] = partVertices(p)[i];
+      return [round3(x), round3(z)];
+    });
     for (let i = 0; i < 4; i++) {
       const a = pts[i];
       const b = pts[(i + 1) % 4];

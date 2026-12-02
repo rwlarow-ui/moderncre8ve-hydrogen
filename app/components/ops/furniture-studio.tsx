@@ -47,8 +47,11 @@ import {
   MATERIAL_FIELDS,
   materialSchedule,
   overallSize,
+  partVertices,
   renderPrompt,
   seedFor,
+  unitOf,
+  upgradeConcept,
 } from "~/utils/furniture-studio";
 
 /* ---------------------------------------------------------------------------
@@ -107,12 +110,7 @@ export function Drawing({ concept, view }: { concept: Concept; view: View }) {
         : view === "plan"
           ? [x, y]
           : [x + y * 0.55, -z - y * 0.35];
-  const corners = parts
-    .flatMap((a) => [
-      [a.x, a.y, a.z],
-      [a.x + a.w, a.y + a.d, a.z + a.h],
-    ])
-    .map(project);
+  const corners = parts.flatMap((a) => partVertices(a)).map(project);
   const xs = corners.map((c) => c[0]);
   const ys = corners.map((c) => c[1]);
   const minX = Math.min(...xs) - 70;
@@ -147,16 +145,7 @@ export function Drawing({ concept, view }: { concept: Concept; view: View }) {
       {[...parts]
         .sort((a, b) => b.y - a.y || a.x - b.x)
         .map((a) => {
-          const v = [
-            [a.x, a.y, a.z],
-            [a.x + a.w, a.y, a.z],
-            [a.x + a.w, a.y + a.d, a.z],
-            [a.x, a.y + a.d, a.z],
-            [a.x, a.y, a.z + a.h],
-            [a.x + a.w, a.y, a.z + a.h],
-            [a.x + a.w, a.y + a.d, a.z + a.h],
-            [a.x, a.y + a.d, a.z + a.h],
-          ].map(project);
+          const v = partVertices(a).map(project);
           return (
             <g key={a.id}>
               <title>{`${a.id}: ${a.label}, ${mm(a.w)} × ${mm(a.d)} × ${mm(a.h)} mm`}</title>
@@ -221,8 +210,9 @@ export function FurnitureStudio() {
       const stored = JSON.parse(
         localStorage.getItem(DRAFT_KEY) || "null",
       ) as ConceptFile | null;
-      if (stored && conceptErrors(stored.document).length === 0) {
-        setDraft(stored.document);
+      const document = stored && upgradeConcept(stored.document);
+      if (stored && conceptErrors(document).length === 0) {
+        setDraft(document);
         setRevision(stored.revision || 0);
         setMessage("Recovered your draft from this browser.");
       }
@@ -271,6 +261,7 @@ export function FurnitureStudio() {
     try {
       if (file.size > 100_000) throw new Error("too large");
       const data = JSON.parse(await file.text()) as ConceptFile;
+      data.document = upgradeConcept(data.document);
       if (conceptErrors({ ...data.document, checks: {} }).length)
         throw new Error("invalid");
       if (!window.confirm("Replace the current draft with this concept?"))
@@ -492,7 +483,7 @@ export function FurnitureStudio() {
                   <OpsField
                     key={key}
                     label={label}
-                    hint={`${min}–${max}${integer ? "" : " mm"}`}
+                    hint={`${min}–${max}${integer ? "" : ` ${unitOf(key)}`}`}
                   >
                     <input
                       type="number"

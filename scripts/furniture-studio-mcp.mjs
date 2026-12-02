@@ -52,6 +52,7 @@ import {
   applyConceptPatch,
   apronLayout,
   bedLayout,
+  bedLegs,
   COST_FIELDS,
   conceptErrors,
   conceptParts,
@@ -71,6 +72,8 @@ import {
   overallSize,
   renderPrompt,
   seedFor,
+  unitOf,
+  upgradeConcept,
 } from "../app/utils/furniture-studio.js";
 
 const serverInfo = { name: "moderncre8ve-furniture-studio", version: "1.0.0" };
@@ -132,7 +135,7 @@ function parameterProperties() {
 const parameterSchema = {
   type: "object",
   description:
-    "Any subset of the parameters of the concept's form, in mm (drawer counts are whole numbers). Each form (cabinet, apron, bed) has its own parameter set; get_design_template lists them.",
+    "Any subset of the parameters of the concept's form, in mm (drawer counts are whole numbers; the bed's legSplay is degrees). Each form (cabinet, apron, bed) has its own parameter set; get_design_template lists them.",
   properties: parameterProperties(),
   additionalProperties: false,
 };
@@ -363,6 +366,8 @@ function readRevision(id, revision) {
   const record = JSON.parse(
     readFileSync(join(conceptDir(id), `r${n}.json`), "utf8"),
   );
+  // Older bed saves predate the leg taper / splay parameters.
+  record.document = upgradeConcept(record.document);
   return { ...record, latestRevision: revisions.at(-1) };
 }
 
@@ -444,6 +449,12 @@ function derived(document) {
       overallMm: overallSize(document),
       mattressTopMm: round(l.mattressTop),
       underRailClearanceMm: round(l.railZ),
+      legs: bedLegs(p).map((g) => ({
+        label: g.label,
+        splayDeg: g.splay,
+        axisLengthMm: round(g.axis),
+        footOffsetMm: round(g.run),
+      })),
       headboardNeededWidthMm: round(l.neededHeadboard),
       nightstandDrawerFrontMm: {
         width: round(l.openingW - 2 * p.gap),
@@ -720,7 +731,7 @@ async function callTool(name, args) {
       return {
         template:
           "Parametric furniture with three forms: cabinet and apron vanity / desks, and a platform bed. A concept without form is a cabinet.",
-        units: "mm, USD",
+        units: "mm (angles in degrees, see each parameter's unit), USD",
         forms: Object.fromEntries(
           FORM_KEYS.map((form) => {
             const seed = seedFor(form);
@@ -735,6 +746,7 @@ async function callTool(name, args) {
                   label: l,
                   min,
                   max,
+                  unit: integerFields.includes(key) ? "count" : unitOf(key),
                   integer: integerFields.includes(key),
                   seed: seed.parameters[key],
                 })),
@@ -901,7 +913,7 @@ async function callTool(name, args) {
       } catch {
         throw new ToolError("File is not valid JSON.");
       }
-      const document = { ...data?.document, checks: {} };
+      const document = upgradeConcept({ ...data?.document, checks: {} });
       const errors = conceptErrors(document);
       if (errors.length)
         throw new ToolError(`Not a valid concept export. ${errors.join(" ")}`);

@@ -11,6 +11,7 @@ import {
   apronLayout,
   BED_SEED,
   bedLayout,
+  bedLegs,
   cloneSeed,
   conceptErrors,
   conceptParts,
@@ -19,15 +20,20 @@ import {
   isBlocked,
   materialSchedule,
   overallSize,
+  partVertices,
+  partVolume,
   renderPrompt,
   SEED_CONCEPT,
   toCadQuery,
   toCsv,
   toDxf,
   toScad,
+  unitOf,
+  upgradeConcept,
   validConcept,
 } from "../app/utils/furniture-studio.js";
 
+const near = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol;
 const find = (parts, label) => parts.find((p) => p.label === label);
 
 test("seed concept is valid with no design warnings", () => {
@@ -367,6 +373,92 @@ test("bed checks: heights are advisory, collisions block", () => {
   }
 });
 
+test("bed legs: corner legs splay outward and taper, centre legs straight", () => {
+  const p = BED_SEED.parameters;
+  const l = bedLayout(p);
+  const legs = bedLegs(p);
+  assert.equal(legs.length, 6);
+  const cos = Math.cos((p.legSplay * Math.PI) / 180);
+  const tan = Math.tan((p.legSplay * Math.PI) / 180);
+  for (const g of legs) {
+    assert.ok(near(g.height, l.railZ));
+    // Top: leg square across the axis; foot: legFoot square.
+    assert.equal(g.top[3], p.leg);
+    assert.equal(g.foot[3], p.legFoot);
+    assert.equal(g.top[1], g.foot[1], "no splay toward head or foot");
+    if (g.side === 0) {
+      assert.equal(g.splay, 0);
+      assert.equal(g.foot[0], g.top[0]);
+      assert.equal(g.top[0], l.width / 2);
+    } else {
+      assert.equal(g.splay, p.legSplay);
+      assert.ok(near(g.top[2], p.leg / cos));
+      assert.ok(near(g.foot[0] - g.top[0], g.side * l.railZ * tan));
+      assert.ok(near(g.axis, l.railZ / cos));
+    }
+  }
+  // Top outer edges flush with the side rails' outer faces.
+  const left = legs.find((g) => g.label === "Foot left leg");
+  const right = legs.find((g) => g.label === "Foot right leg");
+  assert.ok(near(left.top[0] - left.top[2] / 2, 0));
+  assert.ok(near(right.top[0] + right.top[2] / 2, l.width));
+
+  const part = find(conceptParts(BED_SEED), "Foot left leg");
+  assert.ok(part.frustum);
+  const v = partVertices(part);
+  assert.equal(v.length, 8);
+  assert.ok(near(Math.min(...v.map((x) => x[0])), part.x));
+  assert.ok(near(Math.max(...v.map((x) => x[0])), part.x + part.w));
+  assert.ok(v.slice(0, 4).every((x) => x[2] === 0));
+  assert.ok(v.slice(4).every((x) => near(x[2], l.railZ)));
+  // Frustum volume sits between the foot and top prisms.
+  const vol = partVolume(part);
+  assert.ok(vol < part.h * part.frustum.top[2] * part.frustum.top[3]);
+  assert.ok(vol > part.h * part.frustum.foot[2] * part.frustum.foot[3]);
+  assert.ok(vol < part.w * part.d * part.h);
+
+  // Exports draw the real shape.
+  assert.match(toScad(BED_SEED), /polyhedron\(points=/);
+  assert.match(toCadQuery(BED_SEED), /makeLoft/);
+  assert.match(toDxf(BED_SEED), /\n10\n-\d/, "a splayed foot left of x = 0");
+  assert.equal(unitOf("legSplay"), "°");
+  assert.equal(unitOf("leg"), "mm");
+  assert.match(renderPrompt(BED_SEED), /splayed 8° outward/);
+
+  // Straight, untapered legs stay plain boxes.
+  const straight = applyConceptPatch(BED_SEED, {
+    parameters: { legSplay: 0, legFoot: p.leg },
+  });
+  const sp = find(conceptParts(straight), "Foot left leg");
+  assert.equal(sp.frustum, undefined);
+  assert.deepEqual([sp.x, sp.w, sp.d], [0, p.leg, p.leg]);
+  assert.doesNotMatch(renderPrompt(straight), /splayed \d|tapering/);
+
+  // Checks: a flared foot blocks; a wide kick-out only advises.
+  const flared = applyConceptPatch(BED_SEED, { parameters: { legFoot: 60 } });
+  assert.match(designIssues(flared).join(" "), /larger than at the top/);
+  assert.equal(isBlocked(flared), true);
+  const kick = applyConceptPatch(BED_SEED, {
+    parameters: { legSplay: 15, deckHeight: 500, railHeight: 120 },
+  });
+  assert.match(designIssues(kick).join(" "), /Leg feet reach \d+ mm outside/);
+  assert.equal(isBlocked(kick), false);
+});
+
+test("older bed saves upgrade to straight, untapered legs", () => {
+  const { legFoot, legSplay, ...rest } = BED_SEED.parameters;
+  const old = { ...structuredClone(BED_SEED), parameters: rest };
+  assert.match(conceptErrors(old).join(" "), /legFoot/);
+  const up = upgradeConcept(old);
+  assert.deepEqual(conceptErrors(up), []);
+  assert.equal(up.parameters.legFoot, BED_SEED.parameters.leg);
+  assert.equal(up.parameters.legSplay, 0);
+  assert.equal(old.parameters.legFoot, undefined, "input untouched");
+  assert.equal(upgradeConcept(BED_SEED), BED_SEED);
+  assert.equal(upgradeConcept(APRON_SEED), APRON_SEED);
+  assert.equal(upgradeConcept(null), null);
+});
+
 test("bed prompt and form switching", () => {
   const prompt = renderPrompt(BED_SEED);
   assert.match(prompt, /platform bed with floating nightstands/);
@@ -522,7 +614,7 @@ test("MCP server lists tools and saves, revises and exports a concept", async ()
       "apron",
       "bed",
     ]);
-    assert.equal(template.structuredContent.forms.bed.parameters.length, 22);
+    assert.equal(template.structuredContent.forms.bed.parameters.length, 24);
 
     const bed = await s.call("save_concept", {
       form: "bed",

@@ -9,7 +9,9 @@ writes (also returned by the furniture-studio MCP tool `export_3d`):
                 "x": 0, "y": 0, "z": 740.95, "w": 1066.8, "d": 431.8, "h": 19.05}, ...]}
 
 All values in mm; X left to right, Y front to back, Z up; x/y/z is the box's
-minimum corner. Needs CadQuery (`pip install cadquery`), so it runs on a
+minimum corner. A box may carry "frustum": {"foot": [cx, cy, sx, sy], "top":
+[...]}, the horizontal rectangles at z and z + h of a splayed, tapered leg;
+it is written as a ruled loft between them, not as its bounding box. Needs CadQuery (`pip install cadquery`), so it runs on a
 workstation, never on Oxygen.
 
 Usage:
@@ -25,6 +27,15 @@ COLORS = {
     "luan": (0.63, 0.45, 0.33),
     "slide": (0.55, 0.57, 0.6),
 }
+
+
+def rect(end, z, cq):
+    """Closed horizontal rectangle wire: [centre x, centre y, size x, size y] at z."""
+    cx, cy, sx, sy = (float(v) for v in end)
+    corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+    return cq.Wire.makePolygon(
+        [cq.Vector(cx + u * sx / 2, cy + v * sy / 2, z) for u, v in corners], close=True
+    )
 
 
 def main(argv):
@@ -54,11 +65,16 @@ def main(argv):
         w, d, h = float(b["w"]), float(b["d"]), float(b["h"])
         if min(w, d, h) <= 0:
             raise ValueError(f"{b['name']}: sizes must be positive")
-        solid = (
-            cq.Workplane("XY")
-            .box(w, d, h, centered=(False, False, False))
-            .translate((float(b["x"]), float(b["y"]), float(b["z"])))
-        )
+        if "frustum" in b:
+            z = float(b["z"])
+            wires = [rect(b["frustum"]["foot"], z, cq), rect(b["frustum"]["top"], z + h, cq)]
+            solid = cq.Workplane("XY").add(cq.Solid.makeLoft(wires, True))
+        else:
+            solid = (
+                cq.Workplane("XY")
+                .box(w, d, h, centered=(False, False, False))
+                .translate((float(b["x"]), float(b["y"]), float(b["z"])))
+            )
         name = str(b["name"])
         base, n = name, 2
         while name in names:  # assembly children need unique names
