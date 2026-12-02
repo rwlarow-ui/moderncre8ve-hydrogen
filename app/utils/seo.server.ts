@@ -16,6 +16,8 @@ import type {
   WithContext,
 } from "schema-dts";
 import type { ProductQuery, ShopFragment } from "storefront-api.generated";
+import { faq as faqPageDefinition } from "~/page-builder/pages/faq";
+import type { PageDefinition } from "~/page-builder/types";
 import { collectionFaqs } from "~/utils/collection-faqs";
 import {
   collectionSeoDescriptions,
@@ -731,11 +733,39 @@ function page({
     ),
     titleTemplate: "%s | ModernCre8ve",
     url,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      name: pageData.title,
-    },
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: pageData.title,
+      },
+      ...(handle === "faq" ? [compositionFaqJsonLd(faqPageDefinition)] : []),
+    ] as SeoConfig["jsonLd"],
+  };
+}
+
+/**
+ * FAQPage built from the accordion items of a page composition, so the markup
+ * says exactly what the page shows and cannot drift from it.
+ */
+export function compositionFaqJsonLd(
+  definition: PageDefinition,
+): WithContext<FAQPage> {
+  const questions = definition.items
+    .filter((item) => item.type === "accordion--item")
+    .map((item) => item.data as { title?: string; content?: string })
+    .filter((data) => data?.title && data?.content);
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: questions.map((data) => ({
+      "@type": "Question",
+      name: data.title as string,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: stripHtmlTags(data.content as string),
+      },
+    })),
   };
 }
 

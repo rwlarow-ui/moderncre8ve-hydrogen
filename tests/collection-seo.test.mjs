@@ -109,3 +109,31 @@ test("a collection with live products stays indexable and keeps its FAQPage", ()
   assert.equal(seo.robots.noIndex, false);
   assert.ok(seo.jsonLd.some((item) => item["@type"] === "FAQPage"));
 });
+
+test("the FAQ page carries FAQPage markup built from its accordion items", () => {
+  const seo = seoPayload.page({
+    page: {
+      title: "FAQ",
+      handle: "faq",
+      seo: { title: "FAQ", description: "" },
+    },
+    url: "https://moderncre8ve.com/pages/faq",
+  });
+  const faqPage = seo.jsonLd.find((item) => item["@type"] === "FAQPage");
+  assert.ok(faqPage, "FAQPage present");
+  assert.equal(faqPage.mainEntity.length, 16);
+  assert.equal(
+    faqPage.mainEntity[0].name,
+    "What payment methods do you accept?",
+  );
+  assert.ok(faqPage.mainEntity.every((q) => q.acceptedAnswer.text.length > 0));
+  const other = seoPayload.page({
+    page: {
+      title: "About",
+      handle: "about",
+      seo: { title: "About", description: "" },
+    },
+    url: "https://moderncre8ve.com/pages/about",
+  });
+  assert.ok(!other.jsonLd.some((item) => item["@type"] === "FAQPage"));
+});
