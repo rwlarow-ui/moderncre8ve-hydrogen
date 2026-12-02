@@ -166,7 +166,28 @@ export function drawerFit(d) {
  * @typedef {{letter:string; key:string; name:string; qty:number; length:number; width:number; thickness:number; material:string; stock:"ply"|"solid"|"luan"; stockKey:string; grain:string; group:"carcass"|"drawer"; drawer?:number; sheets?:string[]}} PackPart
  */
 
-const plyName = (t) => `${frac16(t)} in plywood`;
+/**
+ * Sheet-stock identity of a ply thickness. Parts share a sheet (and a nest,
+ * and a DXF) only at the exact same thickness: 20 mm and 21 mm both round to
+ * 13/16 in but are different stock. Exact sixteenths keep their inch name;
+ * anything else is named in mm, with the fraction for reference only.
+ * @param {number} t thickness, inches
+ */
+export function plyStock(t) {
+  const sixteenths = t * 16;
+  if (Math.abs(sixteenths - Math.round(sixteenths)) < 1e-6)
+    return {
+      key: `ply-${frac16(t)}`,
+      label: `${frac16(t)} ply`,
+      material: `${frac16(t)} in plywood`,
+    };
+  const mm = Number((t * MM_PER_IN).toFixed(2));
+  return {
+    key: `ply-${mm}mm`,
+    label: `${mm} mm ply`,
+    material: `${mm} mm plywood (~${frac16(t)} in)`,
+  };
+}
 
 /**
  * Every part of the build, lettered: carcass A–…, then drawer boxes.
@@ -192,9 +213,9 @@ export function packParts(d) {
       length,
       width,
       thickness,
-      material: plyName(thickness),
+      material: plyStock(thickness).material,
       stock: "ply",
-      stockKey: `ply-${frac16(thickness)}`,
+      stockKey: plyStock(thickness).key,
       grain,
       group: "carcass",
     });
@@ -505,7 +526,10 @@ export function buildPack(d) {
     if (stock === "solid") continue;
     const spec = stock === "luan" ? S.luanSheet : S.plySheet;
     const nest = nestSheets(members, spec);
-    const label = `${frac16(members[0].thickness)} ${stock === "luan" ? "luan" : "ply"}`;
+    const label =
+      stock === "luan"
+        ? `${frac16(members[0].thickness)} luan`
+        : plyStock(members[0].thickness).label;
     nest.sheets.forEach((sheet) => {
       sheet.label = `${label} #${sheet.index + 1}`;
       sheet.material = members[0].material;
@@ -529,14 +553,12 @@ export function buildPack(d) {
       notes.push(
         `${g.oversize.map((x) => x.letter).join(", ")} won't fit a ${g.spec.width} × ${g.spec.length} in sheet; source separately.`,
       );
-  const plyThicknesses = [
-    ...new Set(
-      parts.filter((x) => x.stock === "ply").map((x) => frac16(x.thickness)),
-    ),
-  ];
-  if (plyThicknesses.some((t) => t !== "3/4"))
+  const otherPly = groups
+    .filter((g) => g.stockKey.startsWith("ply-") && g.stockKey !== "ply-3/4")
+    .map((g) => g.label);
+  if (otherPly.length)
     notes.push(
-      `Shop standard is 3/4 in ply; this concept also uses ${plyThicknesses.filter((t) => t !== "3/4").join(", ")} in panels.`,
+      `Shop standard is 3/4 in ply; this concept also uses ${otherPly.join(", ")}.`,
     );
   return {
     name: d.name,
