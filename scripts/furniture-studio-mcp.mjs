@@ -6,7 +6,7 @@
  * Design-aware tools over the parametric model in
  * app/utils/furniture-studio.js: template + ranges, saved revisions, design
  * checks, cut list / materials / cost, CAD study exports (CSV, DXF, OpenSCAD,
- * CadQuery → STEP), photoreal render prompts, and for the apron form a shop
+ * CadQuery → STEP), photoreal render prompts, and for the apron and bed forms a shop
  * build pack (lettered cut list, nested ply / luan sheets, printable cut
  * sheet, CNC DXF, GLB, and STEP / STL through CadQuery when it's installed).
  *
@@ -295,19 +295,30 @@ const TOOLS = [
   },
   {
     name: "get_build_pack",
-    description: `Shop build pack for an apron-form concept (saved revision, or the apron seed when id is omitted): each drawer box sized from its opening with the side-mount slide fit (1/2 in clearance each side, longest standard slide 10–22 in that fits), the lettered cut list (inches exact + nearest 1/16, mm, material, grain, sheet), the guillotine nest of the 3/4 ply on 48 × 96 sheets and the 1/4 luan bottoms on 24 × 48, with crosscut order and offcuts. For a saved concept it also writes the printable cut sheet (HTML, Letter landscape) and the cut list CSV under exports/<id>/r<N>/build-pack/. Cabinet-form concepts have no build pack. ${BUILD_PACK_NOTE}`,
-    inputSchema: { type: "object", properties: ref },
+    description: `Shop build pack for an apron- or bed-form concept (saved revision, or that form's seed when id is omitted: form "apron" by default, or "bed"): each drawer box sized from its opening with the side-mount slide fit (1/2 in clearance each side, longest standard slide 10–22 in that fits), the lettered cut list (inches exact + nearest 1/16, mm, material, grain, sheet), the guillotine nest of the 3/4 ply on 48 × 96 sheets and the 1/4 luan bottoms on 24 × 48, with crosscut order and offcuts. For a saved concept it also writes the printable cut sheet (HTML, Letter landscape) and the cut list CSV under exports/<id>/r<N>/build-pack/. The bed adds solid-wood stock (rails, spine, cleats, leg blanks, French cleat). Cabinet-form concepts have no build pack. ${BUILD_PACK_NOTE}`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...ref,
+        form: {
+          type: "string",
+          enum: ["apron", "bed"],
+          description:
+            "Seed to use when id is omitted; defaults to apron. Ignored with id.",
+        },
+      },
+    },
   },
   {
     name: "export_cnc_dxf",
     description:
-      "Write CNC DXF files (R12 ASCII, inches, $INSUNITS 1) for a saved apron concept: one per nested 3/4 ply sheet and one for the luan bottoms. X runs along the sheet length (face grain). Layers: SHEET_DO_NOT_CUT (sheet outline), CUT_PROFILE_OUTSIDE (closed polylines at NET part size; set the outside offset in CAM), LABELS_DO_NOT_CUT (part letters and sizes). Returns the paths under exports/<id>/r<N>/build-pack/.",
+      "Write CNC DXF files (R12 ASCII, inches, $INSUNITS 1) for a saved apron or bed concept: one per nested 3/4 ply sheet and one for the luan bottoms. X runs along the sheet length (face grain). Layers: SHEET_DO_NOT_CUT (sheet outline), CUT_PROFILE_OUTSIDE (closed polylines at NET part size; set the outside offset in CAM), LABELS_DO_NOT_CUT (part letters and sizes). Returns the paths under exports/<id>/r<N>/build-pack/.",
     inputSchema: { type: "object", properties: ref, required: ["id"] },
   },
   {
     name: "export_3d",
     description:
-      'Write a 3D model of a saved apron concept\'s build: GLB (always; carcass, drawer boxes and placeholder slides named "…_purchased"), the named-box JSON (mm, X left-right, Y front-back, Z up), and STEP AP214 + STL when a local Python has CadQuery (runs scripts/furniture-studio-export-step.py; set FURNITURE_STUDIO_PYTHON to use a venv). Without CadQuery, returns how to install it instead of failing.',
+      'Write a 3D model of a saved apron or bed concept\'s build: GLB (always; carcass, drawer boxes and placeholder slides named "…_purchased"), the named-box JSON (mm, X left-right, Y front-back, Z up), and STEP AP214 + STL when a local Python has CadQuery (runs scripts/furniture-studio-export-step.py; set FURNITURE_STUDIO_PYTHON to use a venv). Without CadQuery, returns how to install it instead of failing.',
     inputSchema: {
       type: "object",
       properties: {
@@ -511,6 +522,7 @@ function packSummary(document) {
     },
     drawers: f.drawers.map((b) => ({
       drawer: b.index + 1,
+      label: b.label,
       lead: b.lead,
       openingIn: `${frac16(b.openingWidth)} × ${frac16(b.openingHeight)}`,
       boxIn: `${frac16(b.boxWidth)} W × ${b.boxDepth} D × ${frac16(b.boxHeight)} H`,
@@ -570,11 +582,11 @@ function hasCadQuery() {
 function getBuildPack(args) {
   const document = baseDocument({
     ...args,
-    form: args.id ? undefined : "apron",
+    form: args.id ? undefined : args.form === "bed" ? "bed" : "apron",
   });
   requirePack(document);
   const result = packSummary(document);
-  if (!args.id) return { source: "apron seed", ...result };
+  if (!args.id) return { source: `${formOf(document)} seed`, ...result };
   const r = readRevision(args.id, args.revision);
   const dir = buildPackDir(args.id, r.revision);
   const stem = exportStem(r.document, r.revision);
@@ -737,7 +749,7 @@ async function callTool(name, args) {
         designBrief: DESIGN_PAGE_URL,
         exportFormats: Object.keys(EXPORT_FORMATS),
         buildPack:
-          "Apron form only: get_build_pack, export_cnc_dxf, export_3d.",
+          "Apron and bed forms: get_build_pack, export_cnc_dxf, export_3d.",
         limits: LIMITS,
         storage: ROOT,
       };

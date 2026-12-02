@@ -31,6 +31,7 @@ import {
 import {
   APRON_SEED,
   applyConceptPatch,
+  BED_SEED,
   SEED_CONCEPT,
 } from "../app/utils/furniture-studio.js";
 
@@ -514,7 +515,7 @@ test("cabinet form and colliding geometry have no build pack", () => {
     buildPackUnavailable(SEED_CONCEPT).join(" "),
     /not available for this form/,
   );
-  assert.throws(() => buildPack(SEED_CONCEPT), /apron form only/);
+  assert.throws(() => buildPack(SEED_CONCEPT), /apron and platform bed forms/);
   const cramped = applyConceptPatch(REF, {
     parameters: { width: 800, drawers: 3, leadShare: 80 },
   });
@@ -578,6 +579,113 @@ async function saveReference(s) {
   assert.ok(!saved.isError, saved.content[0].text);
   return saved.structuredContent.id;
 }
+
+test("bed seed pack: nightstand drawers, ply sheets, solid stock", () => {
+  assert.deepEqual(buildPackUnavailable(BED_SEED), []);
+  const pack = buildPack(BED_SEED);
+  assert.equal(pack.form, "bed");
+  const fit = pack.fit;
+  assert.equal(fit.slide, 12);
+  assert.deepEqual(
+    fit.drawers.map((d) => d.label),
+    ["Left nightstand drawer", "Right nightstand drawer"],
+  );
+  for (const d of fit.drawers) {
+    assert.equal(d.boxHeight, 4);
+    assert.equal(d.boxDepth, 12);
+    assert.ok(near(d.boxWidth, d.openingWidth - 1));
+  }
+  assert.equal(fit.frame.rear, "back");
+  assert.deepEqual(
+    pack.parts.map((x) => `${x.letter}:${x.key}×${x.qty}`),
+    [
+      "A:headboard×2",
+      "B:deck×2",
+      "C:stand-top-bottom×4",
+      "D:stand-side×4",
+      "E:stand-back×2",
+      "F:front×2",
+      "G:side-rail×2",
+      "H:end-rail×2",
+      "J:spine×1",
+      "K:cleat×2",
+      "L:leg×6",
+      "M:french-cleat×1",
+      "N:box-side×4",
+      "P:box-end×4",
+      "Q:box-bottom×2",
+    ],
+  );
+  // Every name fits the summary table's Part column.
+  for (const x of pack.parts) assert.ok(x.name.length <= 36, x.name);
+  // The 2.9 m headboard splits into two sections that each fit a 96 in sheet.
+  const head = pack.parts.find((x) => x.key === "headboard");
+  assert.ok(near(head.length * 2, 2900 / 25.4));
+  assert.ok(head.length <= 95);
+  assert.deepEqual(
+    pack.sheets.map((x) => x.label),
+    ["3/4 ply #1", "3/4 ply #2", "3/4 ply #3", "3/4 ply #4", "1/4 luan #1"],
+  );
+  assert.deepEqual(
+    pack.solidStock.map((x) => x.letters.join("")),
+    ["GH", "J", "K", "L", "M", "NP"],
+  );
+  assert.match(pack.notes.join(" "), /A: the headboard is 2 sections/);
+  assert.match(pack.notes.join(" "), /M: rip the French cleat/);
+  assert.ok(near(pack.overall.width, 2900 / 25.4));
+
+  // Assembly: no wood parts collide outside the drawer-box grooves.
+  const boxes = buildAssembly(BED_SEED);
+  assert.equal(boxes.length, 44);
+  assert.equal(new Set(boxes.map((x) => x.name)).size, boxes.length);
+  assert.equal(boxes.filter((b) => b.name.endsWith("_purchased")).length, 4);
+  const solid = (x) => x.material !== "luan";
+  const hit = (p, q) =>
+    p.x < q.x + q.w - 1e-6 &&
+    q.x < p.x + p.w - 1e-6 &&
+    p.y < q.y + q.d - 1e-6 &&
+    q.y < p.y + p.d - 1e-6 &&
+    p.z < q.z + q.h - 1e-6 &&
+    q.z < p.z + p.h - 1e-6;
+  for (let i = 0; i < boxes.length; i++)
+    for (let j = i + 1; j < boxes.length; j++)
+      if (solid(boxes[i]) && solid(boxes[j]))
+        assert.ok(
+          !hit(boxes[i], boxes[j]),
+          `${boxes[i].name} × ${boxes[j].name}`,
+        );
+  const gltf = readGlbJson(toGlb(boxes, BED_SEED.name));
+  assert.equal(gltf.nodes.length, 44);
+
+  // DXF: one file per sheet, every placement a closed net rectangle.
+  const files = cncDxfFiles(BED_SEED);
+  assert.equal(files.length, pack.sheets.length);
+  for (const [i, file] of files.entries()) {
+    const cuts = parseDxf(file.text).polylines.filter(
+      (p) => p.layer === DXF_LAYERS.cut,
+    );
+    assert.equal(cuts.length, pack.sheets[i].placements.length);
+  }
+
+  // Pages: summary, 5 sheets, views, boxes, slide fit; clean and uncrossed.
+  const pages = buildPackPages(BED_SEED);
+  assert.equal(pages.length, 9);
+  for (const p of pages) assert.doesNotMatch(p.svg, /NaN|undefined|Infinity/);
+  assert.match(pages[8].svg, /Left nightstand drawer/);
+  const views = viewsLayout(BED_SEED, boxes);
+  assert.equal(new Set(views.map((v) => v.scale)).size, 1);
+  for (const v of views) {
+    const segs = v.leaders.map((l) => [
+      [l.points[0], l.points[1]],
+      [l.points[1], l.points[2]],
+    ]);
+    for (let i = 0; i < segs.length; i++)
+      for (let j = i + 1; j < segs.length; j++)
+        for (const a of segs[i])
+          for (const b of segs[j])
+            assert.ok(!segmentsCross(a, b), `${v.kind} leaders cross`);
+  }
+});
 
 test("MCP build pack tools write the pack under exports/<id>/r<N>/build-pack", async () => {
   const dir = mkdtempSync(join(tmpdir(), "furniture-build-pack-"));

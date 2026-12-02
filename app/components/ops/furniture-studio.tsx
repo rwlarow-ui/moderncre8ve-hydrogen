@@ -746,7 +746,7 @@ export function FurnitureStudio() {
 }
 
 /* ---------------------------------------------------------------------------
-   Build pack (apron form): lettered cut list in inches, nested sheets, a
+   Build pack (apron and bed forms): lettered cut list in inches, nested sheets, a
    printable cut sheet, CNC DXF and a GLB model. Logic lives in
    ~/utils/furniture-build-pack*.js, shared with the furniture-studio MCP.
 --------------------------------------------------------------------------- */
@@ -855,8 +855,7 @@ function BuildPackTab({
           <div className="grid gap-2 p-5 text-sm md:p-6">
             {fit.drawers.map((b) => (
               <p key={b.index}>
-                Drawer {b.index + 1}
-                {b.lead ? " (lead)" : ""}: opening {frac16(b.openingWidth)} ×{" "}
+                {b.label}: opening {frac16(b.openingWidth)} ×{" "}
                 {frac16(b.openingHeight)} → box {frac16(b.boxWidth)} W ×{" "}
                 {b.boxDepth} D × {frac16(b.boxHeight)} H
               </p>

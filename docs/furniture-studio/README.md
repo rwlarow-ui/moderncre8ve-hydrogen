@@ -16,7 +16,7 @@ a tripod base) has no JPG yet.
 
 | Form | Sketches | In the studio |
 |------|----------|---------------|
-| Platform bed with floating nightstands | 12, 13 (also 09, 14, 11) | **Yes** — `bed` form. Build pack (nested ply, CNC DXF, cut sheet) not yet |
+| Platform bed with floating nightstands | 12, 13 (also 09, 14, 11) | **Yes** — `bed` form, with a shop build pack |
 | Angular desk (splayed A-legs, slotted backboard, cup-hole drawer) | 01, 03, 04 | No — closest is the `apron` form |
 | Dresser / vanity under mirror and sconces | 06, 07, 08 | No — closest is the `cabinet` form |
 | Atomic credenza (angled door reveals, splayed Y legs) | 02 | No |
@@ -62,5 +62,14 @@ nightstands, the nightstands must hang within the panel, the rails must clear
 the floor, and the drawer box must fit. Advisory: nightstand top within 100 mm
 of the mattress top, headboard at least 250 mm above it.
 
-Not modelled yet: leg splay and taper (rectangular blanks), the tilted
-headboard of sketch 09, and the bed build pack.
+Build pack (Build pack tab, or `get_build_pack` / `export_cnc_dxf` /
+`export_3d` with a bed concept): lettered inch cut list; headboard sections,
+deck, nightstand carcasses and drawer fronts nested on 3/4 ply (the seed uses
+19.05 mm sheet goods so it nests); drawer bottoms on 1/4 luan; solid stock for
+the rails, spine, deck cleats, leg blanks, French cleat and drawer boxes;
+side-mount slide fit for each nightstand drawer; CNC DXF per sheet; GLB /
+STEP assembly; printable cut sheet. A headboard wider than a 96 in sheet is
+split into equal butt-joined sections.
+
+Not modelled yet: leg splay and taper (rectangular blanks), and the tilted
+headboard of sketch 09.

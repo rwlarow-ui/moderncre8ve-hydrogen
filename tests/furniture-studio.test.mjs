@@ -547,10 +547,18 @@ test("MCP server lists tools and saves, revises and exports a concept", async ()
       id: bed.structuredContent.id,
     });
     assert.match(bedPrompt.structuredContent.prompt, /floating nightstands/);
-    const noPack = await s.call("get_build_pack", {
+    const bedPack = await s.call("get_build_pack", {
       id: bed.structuredContent.id,
     });
-    assert.equal(noPack.isError, true);
+    assert.ok(!bedPack.isError, bedPack.content[0].text);
+    assert.deepEqual(
+      bedPack.structuredContent.drawers.map((d) => d.label),
+      ["Left nightstand drawer", "Right nightstand drawer"],
+    );
+    const bedSeedPack = await s.call("get_build_pack", { form: "bed" });
+    assert.equal(bedSeedPack.structuredContent.source, "bed seed");
+    const apronSeedPack = await s.call("get_build_pack", {});
+    assert.equal(apronSeedPack.structuredContent.source, "apron seed");
 
     const apron = await s.call("save_concept", {
       form: "apron",

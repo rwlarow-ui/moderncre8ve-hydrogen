@@ -10,6 +10,7 @@
  */
 
 import {
+  assemblyBounds,
   BUILD_PACK_SPEC,
   buildAssembly,
   buildPack,
@@ -18,7 +19,7 @@ import {
   in3,
   MM_PER_IN,
 } from "./furniture-build-pack.js";
-import { EXPORT_NOTICE } from "./furniture-studio.js";
+import { bedLayout, EXPORT_NOTICE, formOf } from "./furniture-studio.js";
 
 /** Page box in SVG units: 100 units per inch on a 10.5 × 8 in printable area. */
 export const PAGE = Object.freeze({ width: 1050, height: 800 });
@@ -119,58 +120,121 @@ function wrap(s, width) {
 
 /* ------------------------------ page 1: summary ---------------------------- */
 
-function summaryPage(d, pack) {
+/** Summary facts for a bed: frame, sheet goods, solid stock, drawers. */
+function bedFacts(d, pack) {
   const p = d.parameters;
+  const l = bedLayout(p);
   const o = pack.overall;
   const fit = pack.fit;
-  const dims = (inches, mm) => `${frac16(inches)} in (${mm} mm)`;
-  const facts = [
+  const S = BUILD_PACK_SPEC;
+  const inch = (mm) => frac16(mm / MM_PER_IN);
+  const mmOf = (inches) => Math.round(inches * MM_PER_IN);
+  return [
     [
       "Overall",
-      `${frac16(o.width)} W × ${frac16(o.depth)} D × ${frac16(o.height)} H in`,
+      `${frac16(o.width)} W × ${frac16(o.depth)} L × ${frac16(o.height)} H in (${mmOf(o.width)} × ${mmOf(o.depth)} × ${mmOf(o.height)} mm), headboard to foot`,
     ],
-    ["", `${p.width} × ${p.depth} × ${p.height} mm`],
+    [
+      "Frame",
+      `${inch(l.width)} × ${inch(l.length)} in for a ${p.mattressWidth} × ${p.mattressLength} mm mattress · deck ${inch(p.deckHeight)} in up · mattress top ~${inch(l.mattressTop)} in`,
+    ],
     ["Wood / finish", `${d.wood} · ${d.finish}`],
     [
-      "Carcass",
+      "Sheet goods",
       `${pack.sheetGroups
         .filter((g) => g.stockKey.startsWith("ply"))
         .map((g) => g.material)
-        .join(", ")}, fronts from the same sheet`,
+        .join(", ")}: headboard, deck panels, nightstand cases and fronts`,
+    ],
+    [
+      "Solid stock",
+      pack.solidStock
+        .filter((x) => !x.letters.every((q) => boxLetters(pack).has(q)))
+        .map(
+          (x) =>
+            `${x.letters.join("")} ${frac16(x.thickness)} × ${frac16(x.width)}: ${Math.ceil(x.linear)} in`,
+        )
+        .join(" · "),
     ],
     [
       "Drawer boxes",
-      `${frac16(BUILD_PACK_SPEC.boxSide)} in solid wood sides / ends, ${frac16(BUILD_PACK_SPEC.bottomThickness)} in luan bottoms in a ${frac16(BUILD_PACK_SPEC.grooveDepth)} deep groove ${frac16(BUILD_PACK_SPEC.grooveUp)} up`,
+      `${frac16(S.boxSide)} in solid sides / ends, ${frac16(S.bottomThickness)} in luan bottoms; ${Math.ceil(pack.solidStock.filter((x) => x.letters.every((q) => boxLetters(pack).has(q))).reduce((a, x) => a + x.linear, 0))} in of ${frac16(S.boxSide)} × ${frac16(fit.boxHeight)} net`,
     ],
     [
       "Slides",
-      `${fit.drawers.length} pair${fit.drawers.length > 1 ? "s" : ""} × ${fit.slide} in side-mount, ${frac16(BUILD_PACK_SPEC.slideClearance)} in clearance each side`,
+      `${fit.drawers.length} pairs × ${fit.slide} in side-mount, ${frac16(S.slideClearance)} in clearance each side`,
     ],
     [
       "Inside depth",
       `${in3(fit.insideDepth)} (${frac16(fit.insideDepth)}) → ${fit.slide} in slide, ${frac16(fit.spareDepth)} in spare`,
     ],
-    [
-      "Knee clearance",
-      dims(
-        (p.height - p.top - p.apron) / MM_PER_IN,
-        Math.round(p.height - p.top - p.apron),
-      ),
-    ],
     ["Sheets", pack.sheets.map((s) => s.label).join(", ")],
     [
-      "Solid stock",
-      `${frac16(BUILD_PACK_SPEC.boxSide)} × ${frac16(fit.boxHeight)} in, ${Math.ceil(pack.solidLinearInches)} in net run (add waste)`,
+      "Add waste",
+      "Net sizes only: add length, width and joinery allowances to solid stock; legs are straight blanks before taper and splay.",
     ],
   ];
+}
+
+/** Letters of the drawer-box parts. */
+const boxLetters = (pack) =>
+  new Set(pack.parts.filter((x) => x.group === "drawer").map((x) => x.letter));
+
+function summaryPage(d, pack) {
+  const p = d.parameters;
+  const o = pack.overall;
+  const fit = pack.fit;
+  const dims = (inches, mm) => `${frac16(inches)} in (${mm} mm)`;
+  const facts =
+    pack.form === "bed"
+      ? bedFacts(d, pack)
+      : [
+          [
+            "Overall",
+            `${frac16(o.width)} W × ${frac16(o.depth)} D × ${frac16(o.height)} H in`,
+          ],
+          ["", `${p.width} × ${p.depth} × ${p.height} mm`],
+          ["Wood / finish", `${d.wood} · ${d.finish}`],
+          [
+            "Carcass",
+            `${pack.sheetGroups
+              .filter((g) => g.stockKey.startsWith("ply"))
+              .map((g) => g.material)
+              .join(", ")}, fronts from the same sheet`,
+          ],
+          [
+            "Drawer boxes",
+            `${frac16(BUILD_PACK_SPEC.boxSide)} in solid wood sides / ends, ${frac16(BUILD_PACK_SPEC.bottomThickness)} in luan bottoms in a ${frac16(BUILD_PACK_SPEC.grooveDepth)} deep groove ${frac16(BUILD_PACK_SPEC.grooveUp)} up`,
+          ],
+          [
+            "Slides",
+            `${fit.drawers.length} pair${fit.drawers.length > 1 ? "s" : ""} × ${fit.slide} in side-mount, ${frac16(BUILD_PACK_SPEC.slideClearance)} in clearance each side`,
+          ],
+          [
+            "Inside depth",
+            `${in3(fit.insideDepth)} (${frac16(fit.insideDepth)}) → ${fit.slide} in slide, ${frac16(fit.spareDepth)} in spare`,
+          ],
+          [
+            "Knee clearance",
+            dims(
+              (p.height - p.top - p.apron) / MM_PER_IN,
+              Math.round(p.height - p.top - p.apron),
+            ),
+          ],
+          ["Sheets", pack.sheets.map((s) => s.label).join(", ")],
+          [
+            "Solid stock",
+            `${frac16(BUILD_PACK_SPEC.boxSide)} × ${frac16(fit.boxHeight)} in, ${Math.ceil(pack.solidLinearInches)} in net run (add waste)`,
+          ],
+        ];
   let y = 100;
   let body = "";
   for (const [k, v] of facts) {
     body += text(24, y, k, { size: 11, fill: MUTED });
-    body += text(130, y, v.length > 120 ? `${v.slice(0, 117)}…` : v, {
-      size: 11,
-    });
-    y += 17;
+    for (const ln of v.length > 120 ? wrap(v, 120) : [v]) {
+      body += text(130, y, ln, { size: 11 });
+      y += 17;
+    }
   }
   const notes = [...pack.notes, ...wrap(EXPORT_NOTICE, 170)];
   for (const n of notes) {
@@ -374,7 +438,8 @@ function boxCorners(b) {
  * Boxes drawn in a view, back to front, and the letters labelled there with
  * the model point each leader points at.
  */
-function viewModel(kind, boxes, p) {
+function viewModel(kind, boxes, p, form) {
+  if (form === "bed") return bedViewModel(kind, boxes);
   let shown = boxes;
   let order;
   if (kind === "front") order = (a, b) => b.y - a.y;
@@ -458,6 +523,69 @@ function viewModel(kind, boxes, p) {
 }
 
 /**
+ * Bed views: FRONT looks from the foot, SECTION cuts through the left
+ * nightstand's drawer looking from the left, ISO as for the apron. Leaders
+ * go to parts that are visible in that view.
+ */
+function bedViewModel(kind, boxes) {
+  let shown = boxes;
+  let order;
+  if (kind === "front") order = (a, b) => b.y - a.y;
+  else if (kind === "section") {
+    const cut = boxes.find((b) => b.name.endsWith("drawer_1_front"));
+    const plane = cut.x + cut.w / 2;
+    shown = boxes.filter((b) => b.x + b.w > plane);
+    order = (a, b) => Number(a.x < plane) - Number(b.x < plane) || b.x - a.x;
+  } else order = (a, b) => b.y - a.y || a.x - b.x || a.z - b.z;
+  shown = [...shown].sort(order);
+  const anchors = [];
+  const seen = new Set();
+  // [name suffix, x / y / z fraction of the box]
+  const picks = {
+    front: [
+      ["headboard_panel_1", 0.25, 0, 0.8],
+      ["headboard_panel", 0.25, 0, 0.8],
+      ["left_nightstand_top", 0.5, 0, 0.5],
+      ["left_nightstand_side_left", 0.5, 0, 0.5],
+      ["nightstand_drawer_1_front", 0.5, 0, 0.5],
+      ["foot_rail", 0.3, 0, 0.5],
+      ["foot_left_leg", 0.5, 0, 0.5],
+    ],
+    section: [
+      ["french_cleat", 0, 0.5, 0.5],
+      ["headboard_panel_1", 0, 0.5, 0.9],
+      ["headboard_panel", 0, 0.5, 0.9],
+      ["left_nightstand_top", 0, 0.3, 0.5],
+      ["left_nightstand_back", 0, 0.5, 0.3],
+      ["nightstand_drawer_1_front", 0, 0.5, 0.5],
+      ["drawer_1_box_side_right", 0, 0.3, 0.85],
+      ["drawer_1_box_bottom", 0, 0.7, 0.5],
+      ["left_side_rail", 0, 0.5, 0.5],
+      ["foot_left_leg", 0, 0.5, 0.5],
+    ],
+    iso: [
+      ["headboard_panel_1", 0.3, 0, 0.8],
+      ["headboard_panel", 0.3, 0, 0.8],
+      ["left_nightstand_top", 0.5, 0, 0.5],
+      ["nightstand_drawer_1_front", 0.5, 0, 0.5],
+      ["left_deck_panel", 0.5, 0.05, 1],
+      ["foot_rail", 0.5, 0, 0.5],
+      ["foot_left_leg", 0.5, 0, 0.5],
+    ],
+  }[kind];
+  for (const [suffix, fx, fy, fz] of picks) {
+    const b = shown.find((x) => x.name.endsWith(suffix));
+    if (!b || !b.letter || seen.has(b.letter)) continue;
+    seen.add(b.letter);
+    anchors.push({
+      letter: b.letter,
+      at: [b.x + b.w * fx, b.y + b.d * fy, b.z + b.h * fz],
+    });
+  }
+  return { shown, anchors };
+}
+
+/**
  * Non-crossing leaders. Anchors left of the view's centre are labelled on the
  * left, the rest on the right. Each leader runs horizontally from its anchor
  * to a gutter just outside the view, then straight to its label; anchors and
@@ -514,9 +642,10 @@ export function layoutLeaders(
 /** The three views, laid out at one shared scale, with their leaders. */
 export function viewsLayout(d, boxes) {
   const p = d.parameters;
+  const form = formOf(d);
   const kinds = ["front", "section", "iso"];
   const models = Object.fromEntries(
-    kinds.map((k) => [k, viewModel(k, boxes, p)]),
+    kinds.map((k) => [k, viewModel(k, boxes, p, form)]),
   );
   const bounds = Object.fromEntries(
     kinds.map((k) => {
@@ -574,9 +703,12 @@ export function viewsLayout(d, boxes) {
 
 function viewsPage(d, boxes) {
   const views = viewsLayout(d, boxes);
+  const bed = formOf(d) === "bed";
   const titles = {
-    front: "FRONT",
-    section: "SECTION THROUGH DRAWER 1, FROM LEFT",
+    front: bed ? "FRONT, FROM THE FOOT" : "FRONT",
+    section: bed
+      ? "SECTION THROUGH THE LEFT NIGHTSTAND, FROM LEFT"
+      : "SECTION THROUGH DRAWER 1, FROM LEFT",
     iso: "ISOMETRIC",
   };
   let body = "";
@@ -602,17 +734,19 @@ function viewsPage(d, boxes) {
       { size: 11, weight: 700, anchor: "middle", fill: MUTED },
     );
   }
-  const p = d.parameters;
+  // Overall dimensions from the assembly itself (for the apron that is
+  // exactly width × depth × height).
+  const { min, max, size } = assemblyBounds(boxes);
   const front = views[0];
-  const [fx0] = front.toPage([0, 0, 0]);
-  const [fx1, fy1] = front.toPage([p.width, 0, 0]);
-  body += hDim(fx0, fx1, fy1 + 42, `${frac16(p.width / MM_PER_IN)} in`);
-  const [, ty] = front.toPage([0, 0, p.height]);
-  body += vDim(fx0 - 58, ty, fy1, `${frac16(p.height / MM_PER_IN)} in`);
+  const [fx0] = front.toPage([min[0], 0, min[2]]);
+  const [fx1, fy1] = front.toPage([max[0], 0, min[2]]);
+  body += hDim(fx0, fx1, fy1 + 42, `${frac16(size[0] / MM_PER_IN)} in`);
+  const [, ty] = front.toPage([min[0], 0, max[2]]);
+  body += vDim(fx0 - 58, ty, fy1, `${frac16(size[2] / MM_PER_IN)} in`);
   const sec = views[1];
-  const [sx0, sy0] = sec.toPage([0, 0, 0]);
-  const [sx1] = sec.toPage([0, p.depth, 0]);
-  body += hDim(sx0, sx1, sy0 + 42, `${frac16(p.depth / MM_PER_IN)} in`);
+  const [sx0, sy0] = sec.toPage([0, min[1], min[2]]);
+  const [sx1] = sec.toPage([0, max[1], min[2]]);
+  body += hDim(sx0, sx1, sy0 + 42, `${frac16(size[1] / MM_PER_IN)} in`);
   body += text(
     24,
     92,
@@ -628,6 +762,8 @@ function boxStripsPage(pack) {
   const S = BUILD_PACK_SPEC;
   const fit = pack.fit;
   const letter = (key) => pack.parts.find((x) => x.key === key)?.letter || "";
+  // Per-drawer parts, or one shared part for identical drawers (the bed).
+  const per = (key, n) => letter(`${key}-${n}`) || letter(key);
   const rows = fit.drawers.map((b) => {
     const n = b.index + 1;
     return [
@@ -639,14 +775,14 @@ function boxStripsPage(pack) {
         groove: true,
       },
       {
-        letter: letter(`box-end-${n}`),
+        letter: per("box-end", n),
         title: "front / back ×2",
         L: b.innerWidth,
         W: fit.boxHeight,
         groove: true,
       },
       {
-        letter: letter(`box-bottom-${n}`),
+        letter: per("box-bottom", n),
         title: "bottom ×1 (luan)",
         L: b.bottom.width,
         W: b.bottom.depth,
@@ -672,7 +808,7 @@ function boxStripsPage(pack) {
     body += text(
       24,
       y + 12,
-      `Drawer ${b.index + 1}${b.lead ? " (lead)" : ""}: box ${frac16(b.boxWidth)} W × ${b.boxDepth} D × ${frac16(b.boxHeight)} H  (opening ${frac16(b.openingWidth)} × ${frac16(b.openingHeight)})`,
+      `${b.label}: box ${frac16(b.boxWidth)} W × ${b.boxDepth} D × ${frac16(b.boxHeight)} H  (opening ${frac16(b.openingWidth)} × ${frac16(b.openingHeight)})`,
       { size: 12, weight: 700 },
     );
     y += 30;
@@ -721,13 +857,13 @@ function boxStripsPage(pack) {
 
 /* ------------------------------ slide fit page ----------------------------- */
 
-function slideFitPage(d, pack) {
-  const p = d.parameters;
+function slideFitPage(pack) {
   const fit = pack.fit;
+  const fr = fit.frame;
   const S = BUILD_PACK_SPEC;
   const b = fit.drawers.at(-1);
   // Shared scale for the across-the-drawer and front-to-back sections.
-  const leftW = b.openingWidth + 2 * (p.rail / MM_PER_IN);
+  const leftW = b.openingWidth + 2 * fr.side;
   const rightW = fit.sideDepth;
   const scale = Math.min(
     520 / leftW,
@@ -738,18 +874,18 @@ function slideFitPage(d, pack) {
   // --- Section A: across the lead drawer opening (looking from the front).
   const ox = 60;
   const deckY = 330;
-  const X = (inches) =>
-    ox + (inches - (b.openingX - p.rail / MM_PER_IN)) * scale;
+  const X = (inches) => ox + (inches - (b.openingX - fr.side)) * scale;
   const Y = (inches) => deckY - inches * scale;
-  const railT = p.rail / MM_PER_IN;
+  const railT = fr.side;
+  const floorT = fr.bottom;
   const oH = fit.openingHeight;
-  const topT = p.top / MM_PER_IN;
+  const topT = fr.top;
   // Deck, top, and the divider/side either side of the opening.
   body += rect(
     X(b.openingX - railT),
     Y(0),
     (b.openingWidth + 2 * railT) * scale,
-    railT * scale,
+    floorT * scale,
     { fill: PLY },
   );
   body += rect(
@@ -814,7 +950,7 @@ function slideFitPage(d, pack) {
   body += hDim(
     X(bx),
     X(bx + b.boxWidth),
-    Y(0) + railT * scale + 22,
+    Y(0) + floorT * scale + 22,
     `box ${frac16(b.boxWidth)}`,
   );
   body += hDim(X(b.openingX), X(bx), Y(sy) - 12, frac16(S.slideClearance), {
@@ -841,8 +977,8 @@ function slideFitPage(d, pack) {
   );
   body += text(
     ox,
-    Y(0) + railT * scale + 56,
-    `SECTION A — across drawer ${b.index + 1}${b.lead ? " (lead)" : ""}, looking from the front`,
+    Y(0) + floorT * scale + 56,
+    `SECTION A — across ${b.label.charAt(0).toLowerCase()}${b.label.slice(1)}, looking from the front`,
     { size: 11, weight: 700, fill: MUTED },
   );
 
@@ -850,21 +986,21 @@ function slideFitPage(d, pack) {
   const bxo = 640;
   const BX = (inches) => bxo + inches * scale;
   const frontT = fit.front;
-  body += rect(BX(0), Y(0), fit.sideDepth * scale, railT * scale, {
+  body += rect(BX(0), Y(0), fit.sideDepth * scale, floorT * scale, {
     fill: PLY,
   });
   body += rect(
-    BX(-p.overhang / MM_PER_IN),
+    BX(-fr.topOverhang),
     Y(oH + topT),
-    (fit.sideDepth + p.overhang / MM_PER_IN) * scale,
+    (fit.sideDepth + fr.topOverhang) * scale,
     topT * scale,
     { fill: PLY },
   );
   body += rect(
     BX(0),
-    Y(oH - p.gap / MM_PER_IN),
+    Y(oH - fr.gap),
     frontT * scale,
-    (oH - (2 * p.gap) / MM_PER_IN) * scale,
+    (oH - 2 * fr.gap) * scale,
     { fill: PLY },
   );
   body += rect(
@@ -894,7 +1030,7 @@ function slideFitPage(d, pack) {
   body += hDim(
     BX(frontT),
     BX(frontT + fit.slide),
-    Y(0) + railT * scale + 22,
+    Y(0) + floorT * scale + 22,
     `${fit.slide} in slide = box depth`,
   );
   body += hDim(
@@ -907,20 +1043,20 @@ function slideFitPage(d, pack) {
   body += hDim(
     BX(0),
     BX(frontT),
-    Y(0) + railT * scale + 44,
+    Y(0) + floorT * scale + 44,
     `front ${frac16(frontT)}`,
     { size: 9 },
   );
   body += hDim(
     BX(fit.sideDepth - fit.rearRail),
     BX(fit.sideDepth),
-    Y(0) + railT * scale + 44,
-    `rail ${frac16(fit.rearRail)}`,
+    Y(0) + floorT * scale + 44,
+    `${fr.rear} ${frac16(fit.rearRail)}`,
     { size: 9 },
   );
   body += text(
     bxo,
-    Y(0) + railT * scale + 74,
+    Y(0) + floorT * scale + 74,
     "SECTION B — front to back, looking from the left",
     { size: 11, weight: 700, fill: MUTED },
   );
@@ -935,14 +1071,14 @@ function slideFitPage(d, pack) {
     "Slide",
     "Spare depth",
   ];
-  const xs = [24, 140, 330, 540, 660, 780];
+  const xs = [24, 190, 360, 550, 665, 780];
   head.forEach((h, i) => {
     body += text(xs[i], y, h, { size: 10, weight: 700 });
   });
   for (const dr of fit.drawers) {
     y += 20;
     const cells = [
-      `${dr.index + 1}${dr.lead ? " (lead)" : ""}`,
+      dr.label.replace(/^Drawer /, ""),
       `${frac16(dr.openingWidth)} × ${frac16(dr.openingHeight)}`,
       `${frac16(dr.boxWidth)} × ${dr.boxDepth} × ${frac16(dr.boxHeight)}`,
       `${frac16(dr.clearanceEachSide)} each side`,
@@ -955,9 +1091,9 @@ function slideFitPage(d, pack) {
   }
   y += 34;
   for (const n of [
-    `Inside depth = side depth ${frac16(fit.sideDepth)} − front ${frac16(frontT)} − rear rail ${frac16(fit.rearRail)} = ${in3(fit.insideDepth)} (${frac16(fit.insideDepth)}); longest standard slide that fits: ${fit.slide} in (${S.slideLengths.join(" / ")}).`,
+    `Inside depth = side depth ${frac16(fit.sideDepth)} − front ${frac16(frontT)} − rear ${fr.rear} ${frac16(fit.rearRail)} = ${in3(fit.insideDepth)} (${frac16(fit.insideDepth)}); longest standard slide that fits: ${fit.slide} in (${S.slideLengths.join(" / ")}).`,
     `Side-mount slides need ${frac16(S.slideClearance)} in each side: box width = opening − ${2 * S.slideClearance} in. Confirm against the slide maker's drawing before cutting boxes.`,
-    `Box height = opening − ~${frac16(S.boxHeightAllowance)}, rounded down to ${frac16(S.boxHeightStep)} in; the box sits ${frac16(lift)} in above the deck.`,
+    `Box height = opening − ~${frac16(S.boxHeightAllowance)}, rounded down to ${frac16(S.boxHeightStep)} in; the box sits ${frac16(lift)} in above the ${fr.floor}.`,
   ]) {
     body += text(24, y, n, { size: 10.5 });
     y += 18;
@@ -994,7 +1130,7 @@ export function buildPackPages(d) {
       title: "Drawer boxes — parts laid out per drawer",
       build: () => boxStripsPage(pack),
     },
-    { title: "Drawer and slide fit", build: () => slideFitPage(d, pack) },
+    { title: "Drawer and slide fit", build: () => slideFitPage(pack) },
   ];
   return builders.map(({ title, build }, i) => ({
     title,
