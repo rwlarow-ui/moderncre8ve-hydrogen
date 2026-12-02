@@ -718,7 +718,7 @@ export function FurnitureStudio() {
                       <td className="px-5 py-2 tabular-nums">
                         {[part.w, part.d, part.h].map(inches).join(" × ")}
                       </td>
-                      <td className="px-5 py-2 text-body-subtle tabular-nums">
+                      <td className="text-body-subtle px-5 py-2 tabular-nums">
                         {[part.w, part.d, part.h].map(mm).join(" × ")}
                       </td>
                     </tr>
