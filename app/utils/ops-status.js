@@ -780,7 +780,7 @@ function splitWork(f, areas) {
     {
       title: "Retire the old ChatGPT hub",
       done: null,
-      text: "Export its POs, decide routing for Louisiana, Mississippi and orders outside the lower 48, then switch it off (docs/ops-hub-prototype-retirement.md). The hub can't check this.",
+      text: "Routing, intake and switch-off are decided. Export its POs, re-create any for open orders here, then switch it off after the PO dry run (docs/ops-hub-prototype-retirement.md). The hub can't check this.",
     },
   ];
   return { haven, rob };
