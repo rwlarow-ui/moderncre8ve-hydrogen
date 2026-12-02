@@ -9,6 +9,22 @@ import {
 } from "~/components/ops/ops-shell";
 import { cn } from "~/utils/cn";
 import {
+  BUILD_PACK_SPEC,
+  buildAssembly,
+  buildPack,
+  buildPackUnavailable,
+  cncDxfFiles,
+  cutListRows,
+  frac16,
+  toAssemblyJson,
+  toCutListCsv,
+  toGlb,
+} from "~/utils/furniture-build-pack";
+import {
+  buildPackPages,
+  toBuildPackHtml,
+} from "~/utils/furniture-build-pack-sheets";
+import {
   applyConceptPatch,
   COST_FIELDS,
   cloneSeed,
@@ -44,7 +60,7 @@ type Concept = ReturnType<typeof cloneSeed>;
 type Part = ReturnType<typeof conceptParts>[number];
 /** Stored draft / JSON export shape (untrusted until conceptErrors passes). */
 type ConceptFile = { document?: Concept; revision?: number };
-type Tab = "design" | "materials" | "render" | "release";
+type Tab = "design" | "materials" | "render" | "release" | "build";
 type View = "iso" | "front" | "side" | "plan";
 
 const DRAFT_KEY = "mc8-studio-draft-v1";
@@ -61,7 +77,7 @@ const MATERIAL_FILL: Record<Part["material"], string> = {
   leather: "#bb9369",
 };
 
-function download(name: string, text: string, type: string) {
+function download(name: string, text: BlobPart, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement("a");
   a.href = url;
@@ -272,6 +288,7 @@ export function FurnitureStudio() {
     ["materials", "Materials & costs"],
     ["render", "Render prompt"],
     ["release", "Prototype & exports"],
+    ["build", "Build pack"],
   ];
 
   return (
@@ -637,6 +654,8 @@ export function FurnitureStudio() {
         </OpsCard>
       )}
 
+      {tab === "build" && <BuildPackTab draft={draft} revision={revision} />}
+
       {tab === "release" && (
         <div className="grid gap-6 lg:grid-cols-2">
           <OpsCard>
@@ -704,6 +723,238 @@ export function FurnitureStudio() {
           </OpsCard>
         </div>
       )}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   Build pack (apron form): lettered cut list in inches, nested sheets, a
+   printable cut sheet, CNC DXF and a GLB model. Logic lives in
+   ~/utils/furniture-build-pack*.js, shared with the furniture-studio MCP.
+--------------------------------------------------------------------------- */
+
+function BuildPackTab({
+  draft,
+  revision,
+}: {
+  draft: Concept;
+  revision: number;
+}) {
+  const reasons = buildPackUnavailable(draft);
+  const available = reasons.length === 0;
+  const pack = useMemo(
+    () => (available ? buildPack(draft) : null),
+    [draft, available],
+  );
+  const pages = useMemo(
+    () => (available ? buildPackPages(draft) : []),
+    [draft, available],
+  );
+  if (!pack)
+    return (
+      <OpsCard>
+        <OpsSectionHeading
+          title="Build pack"
+          description="Shop cut list, sheet layout, CNC DXF and 3D model."
+        />
+        <div className="p-5 md:p-6">
+          <OpsNotice ok={false}>
+            <ul className="list-disc pl-4">
+              {reasons.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </OpsNotice>
+        </div>
+      </OpsCard>
+    );
+
+  const stem = exportStem(draft, revision);
+  const fit = pack.fit;
+  const rows = cutListRows(pack);
+
+  function openPrintView() {
+    const w = window.open("", "_blank");
+    if (!w) return;
+    w.document.open();
+    w.document.write(toBuildPackHtml(draft, { revision }));
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 300);
+  }
+
+  const files: [string, string, () => void][] = [
+    [
+      "Printable cut sheet",
+      "HTML · Letter landscape, one page per sheet",
+      () =>
+        download(
+          `${stem}-cut-sheet.html`,
+          toBuildPackHtml(draft, { revision }),
+          "text/html",
+        ),
+    ],
+    [
+      "Cut list",
+      "CSV · inches exact + 1/16, mm",
+      () => download(`${stem}-cut-list.csv`, toCutListCsv(draft), "text/csv"),
+    ],
+    ...cncDxfFiles(draft).map((f): [string, string, () => void] => [
+      `CNC DXF — ${f.label}`,
+      "DXF R12 · inches · net part outlines",
+      () => download(`${stem}-${f.name}`, f.text, "application/dxf"),
+    ]),
+    [
+      "3D model",
+      "GLB · carcass, boxes, placeholder slides",
+      () =>
+        download(
+          `${stem}.glb`,
+          toGlb(buildAssembly(draft), draft.name),
+          "model/gltf-binary",
+        ),
+    ],
+    [
+      "Assembly boxes",
+      "JSON · input for the STEP / STL script",
+      () =>
+        download(
+          `${stem}-assembly.json`,
+          toAssemblyJson(draft),
+          "application/json",
+        ),
+    ],
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-2">
+        <OpsCard>
+          <OpsSectionHeading
+            title="Drawers and slides"
+            description={`${frac16(BUILD_PACK_SPEC.boxSide)} in solid boxes, ${frac16(BUILD_PACK_SPEC.bottomThickness)} in luan bottoms, side-mount slides with ${frac16(BUILD_PACK_SPEC.slideClearance)} in clearance each side. Inches.`}
+          />
+          <div className="grid gap-2 p-5 text-sm md:p-6">
+            {fit.drawers.map((b) => (
+              <p key={b.index}>
+                Drawer {b.index + 1}
+                {b.lead ? " (lead)" : ""}: opening {frac16(b.openingWidth)} ×{" "}
+                {frac16(b.openingHeight)} → box {frac16(b.boxWidth)} W ×{" "}
+                {b.boxDepth} D × {frac16(b.boxHeight)} H
+              </p>
+            ))}
+            <p>
+              {fit.slide} in slides, {frac16(fit.spareDepth)} in spare depth
+              (inside depth {fit.insideDepth.toFixed(3)}).
+            </p>
+            <p className="text-body-subtle">
+              Sheets: {pack.sheets.map((x) => x.label).join(", ")}. Solid stock:{" "}
+              {Math.ceil(pack.solidLinearInches)} in net run.
+            </p>
+            {pack.notes.map((n) => (
+              <p key={n} className="text-body-subtle">
+                {n}
+              </p>
+            ))}
+          </div>
+        </OpsCard>
+        <OpsCard>
+          <OpsSectionHeading
+            title="Shop files"
+            description="Check the slide maker's drawing and the real sheet thickness before cutting. STEP / STL: run scripts/furniture-studio-export-step.py on the assembly JSON where CadQuery is installed, or use export_3d in the furniture-studio MCP."
+            action={
+              <button
+                type="button"
+                className={primaryButtonClass}
+                onClick={openPrintView}
+              >
+                Print cut sheet
+              </button>
+            }
+          />
+          <div className="grid gap-3 p-5 sm:grid-cols-2 md:p-6">
+            {files.map(([title, description, run]) => (
+              <button
+                type="button"
+                key={title}
+                onClick={run}
+                className={cn(buttonClass, "flex-col items-start text-left")}
+              >
+                <span className="font-sans">{title} ↓</span>
+                <span className="text-body-subtle text-xs">{description}</span>
+              </button>
+            ))}
+          </div>
+        </OpsCard>
+      </div>
+      <OpsCard>
+        <OpsSectionHeading
+          title="Cut list"
+          description="Lettered parts, as on the cut sheet. Lengths run along the grain."
+        />
+        <div className="max-h-[480px] overflow-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="sticky top-0 bg-background">
+              <tr className="border-line-subtle border-b">
+                {[
+                  "",
+                  "Part",
+                  "Qty",
+                  "Length in",
+                  "Width in",
+                  "Thk",
+                  "Material",
+                  "Sheet",
+                ].map((h) => (
+                  <th key={h} className="px-4 py-2 font-normal">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.letter} className="border-line-subtle border-b">
+                  <td className="px-4 py-2 font-sans">{r.letter}</td>
+                  <td className="px-4 py-2">{r.name}</td>
+                  <td className="px-4 py-2">×{r.qty}</td>
+                  <td className="px-4 py-2 tabular-nums">
+                    {r.lengthFrac}{" "}
+                    <span className="text-body-subtle text-xs">
+                      {r.lengthIn.toFixed(3)}
+                    </span>
+                  </td>
+                  <td className="px-4 py-2 tabular-nums">
+                    {r.widthFrac}{" "}
+                    <span className="text-body-subtle text-xs">
+                      {r.widthIn.toFixed(3)}
+                    </span>
+                  </td>
+                  <td className="px-4 py-2">{r.thicknessFrac}</td>
+                  <td className="px-4 py-2">{r.material}</td>
+                  <td className="px-4 py-2">{r.sheet}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </OpsCard>
+      <OpsCard>
+        <OpsSectionHeading
+          title="Print view"
+          description="The pages Print cut sheet sends to the printer (Letter landscape, one per sheet)."
+        />
+        <div className="grid gap-4 bg-[#ece7df] p-4 md:p-6">
+          {pages.map((pg) => (
+            <img
+              key={pg.title}
+              className="mx-auto w-full max-w-[1050px] bg-white shadow"
+              alt={pg.title}
+              src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(pg.svg)}`}
+            />
+          ))}
+        </div>
+      </OpsCard>
     </div>
   );
 }
