@@ -14,6 +14,7 @@ import {
   reviewBlockers,
   stateAfterLogisticsRefresh,
 } from "../app/utils/production-po.js";
+import { getPoAdminConfig } from "../app/utils/production-po.server.js";
 
 const validLogistics = validateLogistics({
   dwelling: "house",
@@ -260,4 +261,29 @@ test("daysSince handles bad input", () => {
   );
   assert.equal(daysSince(null), 0);
   assert.equal(daysSince("nope"), 0);
+});
+
+test("getPoAdminConfig keeps the full-scope token first and falls back to the ops token", () => {
+  const domain = { PUBLIC_STORE_DOMAIN: "shop.example" };
+  assert.equal(
+    getPoAdminConfig({
+      ...domain,
+      SHOPIFY_ADMIN_API_TOKEN: "full",
+      OPS_ADMIN_API_TOKEN: "ops",
+    }).adminToken,
+    "full",
+  );
+  assert.equal(
+    getPoAdminConfig({ ...domain, OPS_ADMIN_API_TOKEN: "ops" }).adminToken,
+    "ops",
+  );
+  assert.equal(
+    getPoAdminConfig({
+      ...domain,
+      adminApiToken: "explicit",
+      SHOPIFY_ADMIN_API_TOKEN: "full",
+    }).adminToken,
+    "explicit",
+  );
+  assert.throws(() => getPoAdminConfig(domain), /OPS_ADMIN_API_TOKEN/);
 });

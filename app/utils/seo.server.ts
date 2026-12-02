@@ -16,6 +16,8 @@ import type {
   WithContext,
 } from "schema-dts";
 import type { ProductQuery, ShopFragment } from "storefront-api.generated";
+import { faq as faqPageDefinition } from "~/page-builder/pages/faq";
+import type { PageDefinition } from "~/page-builder/types";
 import { collectionFaqs } from "~/utils/collection-faqs";
 import {
   collectionSeoDescriptions,
@@ -499,9 +501,11 @@ function collectionJsonLd({
     },
   ];
 
-  // Inject FAQPage schema if FAQs exist for this collection
+  // Inject FAQPage schema if FAQs exist for this collection. An empty
+  // collection (every product held or drafted) gets none: an FAQ about a
+  // category with nothing to buy reads as a dead store (tech-debt #15).
   const faqs = collectionFaqs[collectionData.handle];
-  if (faqs?.length) {
+  if (faqs?.length && !isEmptyCollection(collectionData)) {
     (jsonLdItems as any[]).push({
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -519,6 +523,15 @@ function collectionJsonLd({
   return jsonLdItems;
 }
 
+/**
+ * True when the collection has no live products on this page of results.
+ * Drafts never reach the Storefront API, so during the catalog hold a
+ * category can be empty; it is noindexed until a product returns.
+ */
+function isEmptyCollection(collectionData: CollectionRequiredFields) {
+  return (collectionData.products?.nodes?.length ?? 0) === 0;
+}
+
 function collection({
   collection: collectionData,
   url,
@@ -527,6 +540,10 @@ function collection({
   url: Request["url"];
 }): SeoConfig {
   return {
+    robots: {
+      noIndex: isEmptyCollection(collectionData),
+      noFollow: false,
+    },
     title: truncateTitle(
       collectionSeoOverrides[collectionData.handle]?.title ||
         stripBrandSuffix(collectionData?.seo?.title) ||
@@ -716,11 +733,39 @@ function page({
     ),
     titleTemplate: "%s | ModernCre8ve",
     url,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      name: pageData.title,
-    },
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: pageData.title,
+      },
+      ...(handle === "faq" ? [compositionFaqJsonLd(faqPageDefinition)] : []),
+    ] as SeoConfig["jsonLd"],
+  };
+}
+
+/**
+ * FAQPage built from the accordion items of a page composition, so the markup
+ * says exactly what the page shows and cannot drift from it.
+ */
+export function compositionFaqJsonLd(
+  definition: PageDefinition,
+): WithContext<FAQPage> {
+  const questions = definition.items
+    .filter((item) => item.type === "accordion--item")
+    .map((item) => item.data as { title?: string; content?: string })
+    .filter((data) => data?.title && data?.content);
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: questions.map((data) => ({
+      "@type": "Question",
+      name: data.title as string,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: stripHtmlTags(data.content as string),
+      },
+    })),
   };
 }
 
