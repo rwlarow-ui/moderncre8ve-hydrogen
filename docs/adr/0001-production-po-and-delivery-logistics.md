@@ -1,6 +1,6 @@
 # ADR-0001: Automated production PO + Delivery/Logistics intake
 
-**Status:** Proposed
+**Status:** Proposed (owner decisions A–C on retiring the prototype hub recorded 2026-12-02 in `docs/ops-hub-prototype-retirement.md` §3: production-only routing for LA/MS/outside the contiguous 48 is manual for now; single logistics form kept; prototype switched off, not kept as a viewer)
 **Date:** 2026-10-12
 **Deciders:** Rob LaRow (owner/ops)
 
@@ -33,7 +33,7 @@ A prototype "Ops Hub" was built outside this repo (ChatGPT-hosted). Its limits: 
 
 ## Decision
 
-Make **Shopify the system of record** (order metafields + one metaobject), use **Shopify Flow** for triggers and reminders, and build the **review and send step inside the existing `/ops` area** of this repo. Retire the external Ops Hub as the source of truth (it may remain a read-only viewer).
+Make **Shopify the system of record** (order metafields + one metaobject), use **Shopify Flow** for triggers and reminders, and build the **review and send step inside the existing `/ops` area** of this repo. Retire the external Ops Hub as the source of truth and switch it off once its POs are exported (owner decision C, 2026-12-02; it is not kept as a read-only viewer).
 
 ### PO state machine
 
