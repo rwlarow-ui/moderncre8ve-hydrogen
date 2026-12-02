@@ -1,6 +1,6 @@
 # Retiring the ChatGPT-hosted prototype Ops Hub
 
-**Status:** plan, nothing switched off yet. **Prepared:** 2026-11-13. **Tracks:** tech-debt #13 (steps 15–21 in `docs/tech-debt-2026-10.md`), ADR-0001.
+**Status:** decisions A–C made 2026-12-02 (§3); export and switch-off not done yet. **Prepared:** 2026-11-13. **Tracks:** tech-debt #13 (steps 15–21 in `docs/tech-debt-2026-10.md`), ADR-0001.
 
 There are two Ops Hubs:
 
@@ -33,9 +33,9 @@ The prototype column comes from Haven's **"Architecture Handoff"** email (2026-1
 | Signed order-create / delivery-submission relay (groundwork, not wired) | ❌ Missing | Step 16 (Flow → authenticated Oxygen route) |
 | 27 automated checks | ✅ Own tests | `npm run test:pos`, `tests/ops-*.test.mjs` |
 | Named reviewer / per-person access (planned in prototype) | 🟡 Built, not switched on | ADR-0008, `docs/ops-hub-setup.md`; needs Supabase + Google client + `OPS_INDIVIDUAL_LOGIN_ENABLED` |
-| **Geographic routing:** Louisiana, Mississippi and outside the contiguous 48 → Barkman *production-only* PO + MODERNCRE8VE carrier network | ❌ Missing | No routing code anywhere in `app/` or `scripts/`. **Owner decision A** |
-| **Separate shipping/delivery brief** for network carriers | ❌ Missing | Same as above |
-| **Two-stage intake** (short questionnaire, targeted measurement follow-up) with separate manufacturing vs delivery holds | ❌ Different model | `/ops` uses one full cart form and blocks the PO until logistics are complete (ADR-0001 owner decision 1). **Owner decision B** |
+| **Geographic routing:** Louisiana, Mississippi and outside the contiguous 48 → Barkman *production-only* PO + MODERNCRE8VE carrier network | ➖ Manual | Decision A (2026-12-02): no routing code; staff mark those POs by hand (§3) |
+| **Separate shipping/delivery brief** for network carriers | ➖ Manual | Decision A: written outside the hub for now |
+| **Two-stage intake** (short questionnaire, targeted measurement follow-up) with separate manufacturing vs delivery holds | ➖ Not adopted | Decision B (2026-12-02): `/ops` keeps one full cart form and blocks the PO until logistics are complete (ADR-0001 owner decision 1) |
 | **Furniture Studio** `/design` tab (added by Codex 2026-11-13, after v14): parametric concept, materials/cost, CAD study exports, saved revisions, Adobe render jobs | 🟡 Ported | Model + UI at `/ops/design` (`app/utils/furniture-studio.js`), plus the `furniture-studio` MCP server. Not ported: server-saved revisions (drafts are per-browser + JSON export), Adobe generation from the page, print plan sheet, live read of the design Page |
 
 Apart from the Furniture Studio (seen in the Codex session that built it), anything else the prototype gained after version 14 is unknown. Step 2 below closes that.
@@ -45,26 +45,34 @@ Apart from the Furniture Studio (seen in the Codex session that built it), anyth
 Only Rob can do this, because the prototype lives in Rob's ChatGPT account.
 
 1. Open the prototype and note its current version. Walk every tab (at least `/production` and Orders) and list any screen or action **not** in the table above. Add each one to this file.
-2. **Export its PO table.** For every PO it holds, record the PO number, order number, state/revision, approval (who/when), whether it was sent, and the pieces + logistics. A CSV or a screenshot per PO is enough.
+2. **Export its PO table.** For every PO it holds, record the PO number, order number, state/revision, approval (who/when), whether it was sent, and the pieces + logistics. Fill in `docs/ops-hub-prototype-po-export-template.csv` (one row per piece; save the filled copy in Drive, not in this repo, because it holds customer addresses), or take a screenshot per PO.
    Also open **Design** and use **Export JSON** for every saved Furniture Studio concept you want to keep (its D1 tables hold concepts and render jobs that switch-off destroys). Import them at `/ops/design` or with the `import_concept` MCP tool, and save any Adobe render images you want to Drive.
 3. Compare that list with `/ops/pos`. The `/ops` queue was **empty on 2026-11-11**, so any PO the prototype holds for an open order is **not** in Shopify yet.
 4. For each such PO on an open order: open the order in `/ops`, click **Create PO draft**, then re-enter the specs and logistics. Do **not** carry over an old approval. Re-approve in `/ops` after checking the order snapshot (handoff § Migration). POs for orders that are closed or already built need only the export kept as an archive (e.g. in Drive), not re-entry.
 5. Download or copy the prototype's source if ChatGPT allows it, and keep it next to the export. This is reference only; do not commit it here.
 
-## 3. Owner decisions before cutover
+## 3. Owner decisions (made 2026-12-02)
 
-These came up in the prototype's handoff but were never carried into ADR-0001. Each needs a yes/no from Rob.
+Rob decided all three on 2026-12-02. The original options are kept below each decision for context.
 
-- **A. Geographic routing.** The handoff records as *confirmed* that orders to Louisiana, Mississippi and outside the contiguous 48 get a Barkman **production-only** PO, with shipping/delivery by MODERNCRE8VE's own carriers. `/ops` sends every PO as combined production + delivery. Either add routing to `/ops` before cutover (new work: route field on the PO, "Production only — shipping and delivery outsourced" on the PDF, a carrier brief), or handle those orders manually and note it on the PO. Also decide Washington, DC and other edge cases.
-- **B. Intake model.** Keep `/ops`'s "PO blocked until logistics complete" rule (ADR-0001 decision 1), or adopt the handoff's two stages with a separate manufacturing hold and delivery hold. The handoff's `mc8_delivery_*` cart-attribute keys were a proposal only. `/ops` already writes `logistics`, `logistics_status`, `stairs`, `elevator`, `delivery_zip`, and those stay unless decision B changes the model.
-- **C. Viewer or off.** ADR-0001 says the prototype "may remain a read-only viewer"; the register says switch it off. This plan assumes **off** (two tools holding POs is the risk #13 exists to remove). If you choose off, change the ADR-0001 sentence when marking it Accepted.
+- **A. Geographic routing: manual for now.** No routing code is built before cutover. For an order to Louisiana, Mississippi or outside the contiguous 48 (Alaska, Hawaii, territories), the reviewer:
+  1. adds `PRODUCTION ONLY. Shipping and delivery by MODERNCRE8VE carriers.` to the **notes** of every piece on the PO before approving it, so the line prints on the PDF Barkman receives;
+  2. writes the carrier brief outside the hub (email to the carrier) and adds an ops note on the order saying who is delivering;
+  3. treats Washington, DC and any other edge case as normal (combined) unless Rob says otherwise on that order.
+
+  Revisit if these orders become frequent: the build would be a route field on the PO, the production-only wording on the PDF from code, and a carrier brief export.
+  *Options considered:* build routing in `/ops` before cutover (route field, PDF wording, carrier brief; multi-day), or manual.
+- **B. Intake model: keep `/ops`'s single form.** The PO stays blocked until logistics are complete (ADR-0001 decision 1). The cart form's "provide later" path plus the CARE-01/02 emails (ADR-0010) chase missing forms. The handoff's two-stage intake and its `mc8_delivery_*` keys are not adopted; `/ops` keeps writing `logistics`, `logistics_status`, `stairs`, `elevator`, `delivery_zip`.
+  *Options considered:* two stages with separate manufacturing and delivery holds (significant rework of the PO gate and cart form).
+- **C. Switch it off.** The prototype is switched off after the export, not kept as a viewer; the export in Drive is the archive. ADR-0001's "may remain a read-only viewer" sentence was changed accordingly on 2026-12-02.
+  *Options considered:* keep it as a read-only viewer (two places would still show POs, the risk #13 exists to remove).
 
 ## 4. Cutover gate
 
 Don't switch the prototype off until all of these are true:
 
 - [ ] Step 2 export done; every open-order PO exists in `/ops`
-- [ ] Decisions A–C made, and any routing work they require shipped
+- [x] Decisions A–C made (2026-12-02). None requires new code
 - [ ] PO sender configured (`RESEND_API_KEY`, `PO_FROM_EMAIL`, `PO_PARTNER_EMAIL`, optional `PO_CC_EMAIL` on Oxygen), register step 19
 - [ ] Dry run: one historical order end to end with your own address as `PO_PARTNER_EMAIL` (ADR-0001 item 12, register step 21)
 - [ ] Haven confirmed she uses `/ops` and not the prototype
@@ -81,7 +89,7 @@ Steps 16–18 (automatic PO, post-purchase form, reminders) improve `/ops` but a
 
 ## 6. Close-out (repo)
 
-- Mark ADR-0001 **Accepted** and fix its "read-only viewer" sentence (decision C).
+- Mark ADR-0001 **Accepted** (its "read-only viewer" sentence was already fixed for decision C on 2026-12-02).
 - Update tech-debt #13 and the "external hub" rows in `docs/tech-debt-2026-10.md`; close #13 after two weeks with no PO handled outside `/ops` (register step 21).
 - Leave the `codex_ops` metafield namespace alone (`app/utils/ops-dashboard.server.js:22`). It is live data for ops notes; renaming it would orphan existing notes.
 
