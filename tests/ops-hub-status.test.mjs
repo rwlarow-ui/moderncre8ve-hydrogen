@@ -238,11 +238,19 @@ test("ops token source row: stored and refreshing, or static env, with the next 
     row(stored).text,
     "Stored and refreshing. Access token expires 2026-12-02 15:40 UTC. Last refresh 2026-12-02 14:40 UTC. Refresh token valid until 2027-03-02.",
   );
+  // Seeded but not yet refreshed on Oxygen: not safe to turn expiry on.
+  const seeded = row({
+    ...stored,
+    lastRefreshAt: null,
+    seededAt: "2026-12-02T14:00:00Z",
+  });
+  assert.equal(seeded.ok, false);
   assert.match(
-    row({ ...stored, lastRefreshAt: null, seededAt: "2026-12-02T14:00:00Z" })
-      .text,
-    /Not refreshed yet \(seeded 2026-12-02 14:00 UTC\)/,
+    seeded.text,
+    /waiting for its first refresh.*Not refreshed yet \(seeded 2026-12-02 14:00 UTC\)/,
   );
+  // A re-seed after the last refresh waits for a new refresh too.
+  assert.equal(row({ ...stored, seededAt: "2026-12-02T14:45:00Z" }).ok, false);
   // No refresh for over a day: the hourly worker isn't running.
   const stale = row({ ...stored, lastRefreshAt: "2026-12-01T14:00:00.000Z" });
   assert.equal(stale.ok, false);
