@@ -420,7 +420,9 @@ function requestArea(f) {
   return {
     id: "request-form",
     title: "Request this piece form",
-    stage: stageFrom([f.adminToken, f.requestEmail, recent]),
+    // The owner email is optional: requests save to Shopify without it, so it
+    // never holds the form back from "in use".
+    stage: stageFrom([f.adminToken, recent, recent]),
     checks: [
       check(
         "Shopify token for saving requests",
@@ -428,11 +430,11 @@ function requestArea(f) {
         f.adminToken ? "Set on Oxygen" : "OPS_ADMIN_API_TOKEN not set",
       ),
       check(
-        "Owner email for requests",
+        "Owner email for requests (optional)",
         f.requestEmail,
         f.requestEmail
           ? "Configured"
-          : "Needs RESEND_API_KEY, PO_FROM_EMAIL and PIECE_REQUEST_NOTIFY_EMAIL",
+          : "Not set. Requests still save to Shopify; you just aren't emailed. Needs RESEND_API_KEY, PO_FROM_EMAIL and PIECE_REQUEST_NOTIFY_EMAIL",
       ),
       check(
         "Last saved request",
@@ -448,14 +450,14 @@ function requestArea(f) {
           text: "Set OPS_ADMIN_API_TOKEN on Oxygen.",
         },
         {
-          when: f.requestEmail,
-          owner: "rob",
-          text: "Set the request email settings on Oxygen.",
-        },
-        {
           when: recent,
           owner: "rob",
           text: "Send one test request from the Warwick page and check it appears here.",
+        },
+        {
+          when: f.requestEmail,
+          owner: "rob",
+          text: "Optional: set the request email settings on Oxygen to be emailed about each request.",
         },
       ],
       { text: "Working.", owner: null },
@@ -626,7 +628,7 @@ function splitWork(f, areas) {
       done:
         checkOf(by["request-form"], "Last saved request") &&
         by["request-form"].stage >= 4,
-      text: "Blocking sales for the Warwick bed, Haven credenza and Vermonter bench. Check OPS_ADMIN_API_TOKEN and the request email settings on Oxygen, then send one test request.",
+      text: "Blocking sales for the Warwick bed, Haven credenza and Vermonter bench. Check OPS_ADMIN_API_TOKEN is set on Oxygen, then send one test request from the Warwick page. The email settings are optional: without them requests still save, you just aren't emailed.",
     },
     {
       title: "Set up the PO email sender and dry run",
