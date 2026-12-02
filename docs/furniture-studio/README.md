@@ -59,8 +59,9 @@ is two sheet panels flush with the rail tops. A wall-hung headboard panel on a
 French cleat runs past the bed and carries a one-drawer floating nightstand
 each side. Blocking checks: the panel must be wide enough for both
 nightstands, the nightstands must hang within the panel, the rails must clear
-the floor, and the drawer box must fit. Advisory: nightstand top within 100 mm
-of the mattress top, headboard at least 250 mm above it.
+the floor, the drawer box must fit, and a leg can't be wider at the floor than
+at the top. Advisory: nightstand top within 100 mm of the mattress top,
+headboard at least 250 mm above it.
 
 Build pack (Build pack tab, or `get_build_pack` / `export_cnc_dxf` /
 `export_3d` with a bed concept): lettered inch cut list; headboard sections,
@@ -71,5 +72,16 @@ side-mount slide fit for each nightstand drawer; CNC DXF per sheet; GLB /
 STEP assembly; printable cut sheet. A headboard wider than a 96 in sheet is
 split into equal butt-joined sections.
 
-Not modelled yet: leg splay and taper (rectangular blanks), and the tilted
-headboard of sketch 09.
+Legs: the four corner legs splay outward to the sides by `legSplay` (0–15°,
+seed 8°), their top outer edge flush with the side rail; the two centre legs
+under the spine stand straight. All six taper on four faces from `leg` square
+at the top to `legFoot` at the floor, with both ends cut parallel to the floor.
+The drawing, STEP / OpenSCAD / DXF exports and the build pack's GLB / STEP
+show the real shape; the build pack adds a leg page (splay elevation, the blank
+with its parallel end cuts and face taper, jig angle, blank lengths). Advisory:
+leg feet more than 50 mm outside the frame. Bed saves from before these two
+parameters load with straight, untapered legs. Sketch 09's turned legs and
+splay toward the head and foot (compound angles) are not modelled.
+
+Not modelled yet: the tilted headboard of sketch 09, and the leg-to-rail
+fixing.

@@ -6,7 +6,8 @@
  *
  * Pages: concept summary + cut list, one top-down layout per nested sheet,
  * iso / front / section views at one shared scale with lettered leaders,
- * drawer-box strips, and the drawer + slide fit section.
+ * the bed's leg taper and splay, drawer-box strips, and the drawer + slide
+ * fit section.
  */
 
 import {
@@ -18,8 +19,15 @@ import {
   frac16,
   in3,
   MM_PER_IN,
+  toIn,
 } from "./furniture-build-pack.js";
-import { bedLayout, EXPORT_NOTICE, formOf } from "./furniture-studio.js";
+import {
+  bedLayout,
+  bedLegs,
+  EXPORT_NOTICE,
+  formOf,
+  partVertices,
+} from "./furniture-studio.js";
 
 /** Page box in SVG units: 100 units per inch on a 10.5 × 8 in printable area. */
 export const PAGE = Object.freeze({ width: 1050, height: 800 });
@@ -170,8 +178,14 @@ function bedFacts(d, pack) {
     ],
     ["Sheets", pack.sheets.map((s) => s.label).join(", ")],
     [
+      "Legs",
+      p.legSplay
+        ? `4 corner legs splayed ${p.legSplay}° outward, 2 straight centre legs; all taper ${frac16(toIn(p.leg))} → ${frac16(toIn(p.legFoot))} square`
+        : `6 straight legs${p.legFoot < p.leg ? `, taper ${frac16(toIn(p.leg))} → ${frac16(toIn(p.legFoot))} square` : ", no taper"}`,
+    ],
+    [
       "Add waste",
-      "Net sizes only: add length, width and joinery allowances to solid stock; legs are straight blanks before taper and splay.",
+      "Net sizes only: add length, width and joinery allowances to solid stock; leg lengths are square-cut blanks before taper and end cuts.",
     ],
   ];
 }
@@ -403,6 +417,231 @@ function sheetPage(sheet, spec, parts) {
   return body;
 }
 
+/* ------------------------------ legs page --------------------------------- */
+
+const polygon = (
+  pts,
+  { fill = SOLID, stroke = INK, width = 1, dash = "" } = {},
+) =>
+  `<polygon points="${pts.map(([x, y]) => `${f(x)},${f(y)}`).join(" ")}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+
+/**
+ * Bed legs: the foot-end left leg seen from the foot (its splay plane) with
+ * the rail it hangs from, the blank laid flat with its parallel end cuts and
+ * face taper, and the shop numbers for each leg part.
+ * @param {import("./furniture-studio.js").Concept} d
+ * @param {ReturnType<typeof buildPack>} pack
+ */
+function legsPage(d, pack) {
+  const p = d.parameters;
+  const l = bedLayout(p);
+  const g = bedLegs(p).find((x) => x.label === "Foot left leg");
+  const plan = pack.legs;
+  const corner = plan[0];
+  const letterOf = (key) => pack.parts.find((x) => x.key === key)?.letter ?? "";
+  let body = "";
+
+  // --- Elevation from the foot (inches, page y down).
+  const H = toIn(g.height);
+  const rail = toIn(p.rail);
+  const railShow = Math.min(toIn(p.railHeight), 1.25);
+  const v = partVertices({
+    ...g,
+    x: 0,
+    y: 0,
+    z: 0,
+    w: 0,
+    d: 0,
+    h: g.height,
+    frustum: { foot: g.foot, top: g.top },
+  });
+  const face = [0, 1, 5, 4].map((i) => [toIn(v[i][0]), toIn(v[i][2])]);
+  const xs = [...face.map((q) => q[0]), 0, rail + 1];
+  const minX = Math.min(...xs) - 0.4;
+  const maxX = Math.max(...xs) + 0.4;
+  const s = Math.min(70, 330 / (H + railShow), 360 / (maxX - minX));
+  const ox = 90;
+  const floorY = 470;
+  const P = ([x, z]) => [ox + (x - minX) * s, floorY - z * s];
+  body += text(
+    ox - 40,
+    110,
+    "SPLAY — foot-end left leg, looking from the foot",
+    { size: 11, weight: 700, fill: MUTED },
+  );
+  // floor and rail stub
+  body += line(P([minX - 0.3, 0])[0], floorY, P([maxX, 0])[0], floorY, {
+    stroke: MUTED,
+    width: 1.2,
+  });
+  const [rx0, ry0] = P([0, H + railShow]);
+  const [rx1, ry1] = P([rail, H]);
+  body += rect(rx0, ry0, rx1 - rx0, ry1 - ry0, { fill: SOLID });
+  body += text(rx1 + 6, (ry0 + ry1) / 2 + 4, "side rail", {
+    size: 10,
+    fill: MUTED,
+  });
+  body += line(rx0, ry1, rx0, floorY, {
+    stroke: MUTED,
+    width: 0.8,
+    dash: "4 3",
+  });
+  body += text(rx0 + 4, floorY - 6, "frame face", { size: 9, fill: MUTED });
+  body += polygon(face.map(P));
+  // axis and the vertical through the top centre
+  const top = P([toIn(g.top[0]), H]);
+  const foot = P([toIn(g.foot[0]), 0]);
+  body += line(top[0], top[1], foot[0], foot[1], {
+    stroke: MUTED,
+    width: 0.8,
+    dash: "6 3 1 3",
+  });
+  if (g.splay) {
+    body += line(top[0], top[1], top[0], floorY, {
+      stroke: MUTED,
+      width: 0.6,
+      dash: "2 3",
+    });
+    const rr = Math.min(60, (floorY - top[1]) * 0.6);
+    const a = (g.splay * Math.PI) / 180;
+    const ex = top[0] - rr * Math.sin(a);
+    const ey = top[1] + rr * Math.cos(a);
+    body += `<path d="M ${f(top[0])} ${f(top[1] + rr)} A ${f(rr)} ${f(rr)} 0 0 1 ${f(ex)} ${f(ey)}" fill="none" stroke="${INK}" stroke-width="0.8"/>`;
+    body += text(top[0] + 6, top[1] + rr + 2, `${g.splay}° splay`, {
+      size: 11,
+      weight: 700,
+    });
+  }
+  // dimensions
+  const [fl, fr] = [P(face[0]), P(face[1])];
+  const [tl, tr] = [P(face[3]), P(face[2])];
+  body += hDim(tl[0], tr[0], ry0 - 12, `top ${frac16(toIn(g.top[2]))}`);
+  body += hDim(fl[0], fr[0], floorY + 22, `foot ${frac16(toIn(g.foot[2]))}`);
+  body += vDim(
+    P([maxX, 0])[0] + 20,
+    tr[1],
+    floorY,
+    `${frac16(H)} floor to rail`,
+  );
+  const kick = -(toIn(g.foot[0]) - toIn(g.foot[2]) / 2);
+  if (kick > 1 / 32)
+    body += hDim(fl[0], rx0, floorY + 44, `${frac16(kick)} past the frame`);
+  body += text(
+    ox - 40,
+    floorY + 72,
+    "Horizontal widths: section across the axis ÷ cos(splay). Centre legs stand straight.",
+    { size: 9.5, fill: MUTED },
+  );
+
+  // --- Blank laid flat, top end left (inches).
+  const Lb = corner.blank;
+  const T = corner.top;
+  const s2 = Math.min(70, 400 / Lb, 200 / T);
+  const bx = 560;
+  const by = 210;
+  const B = (x, y) => [bx + x * s2, by + y * s2];
+  const t = Math.tan((corner.splay * Math.PI) / 180);
+  const ft = corner.faceTaper;
+  body += text(
+    bx,
+    110,
+    `BLANK — ${letterOf(corner.key)} ${corner.name.toLowerCase()}, one face up, top end left`,
+    { size: 11, weight: 700, fill: MUTED },
+  );
+  const [b0x, b0y] = B(0, 0);
+  body += rect(b0x, b0y, Lb * s2, T * s2, {
+    fill: "#fbf7f0",
+    stroke: MUTED,
+    dash: "4 3",
+  });
+  // finished face: top cut, tapered edges, foot cut
+  body += polygon([
+    B(0, 0),
+    B(corner.axis + ft * t, ft),
+    B(corner.axis + (T - ft) * t, T - ft),
+    B(T * t, T),
+  ]);
+  body += line(...B(0, 0), ...B(T * t, T), { width: 1.4 });
+  body += line(...B(corner.axis, 0), ...B(corner.axis + T * t, T), {
+    stroke: MUTED,
+    width: 0.8,
+    dash: "3 2",
+  });
+  body += line(
+    ...B((T * t) / 2, T / 2),
+    ...B(corner.axis + (T * t) / 2, T / 2),
+    { stroke: MUTED, width: 0.6, dash: "6 3 1 3" },
+  );
+  body += hDim(b0x, b0x + Lb * s2, b0y - 14, `blank ${frac16(Lb)}`);
+  body += hDim(
+    ...[B((T * t) / 2, 0)[0], B(corner.axis + (T * t) / 2, 0)[0]],
+    b0y + T * s2 + 22,
+    `${frac16(corner.axis)} along the centre line`,
+  );
+  body += vDim(b0x - 14, b0y, b0y + T * s2, `${frac16(T)}`);
+  if (ft > 0)
+    body += text(
+      B(corner.axis, 0)[0] - 4,
+      b0y + T * s2 + 44,
+      `face taper ${frac16(ft)} each side → ${frac16(corner.foot)} at the foot`,
+      { size: 10, anchor: "end" },
+    );
+  if (corner.splay)
+    body += text(
+      b0x,
+      b0y + T * s2 + 66,
+      `End cuts parallel, ${corner.splay}° off square, leaning the same way at both ends.`,
+      { size: 10 },
+    );
+
+  // --- Table.
+  let y = 560;
+  const head = [
+    "Part",
+    "Qty",
+    "Blank T × W × L",
+    "Top → foot",
+    "Each face",
+    "Jig",
+    "End cuts",
+    "Foot run",
+  ];
+  const xsT = [24, 220, 270, 430, 545, 655, 720, 860];
+  head.forEach((h, i) => {
+    body += text(xsT[i], y, h, { size: 10, weight: 700 });
+  });
+  for (const x of plan) {
+    y += 20;
+    const cells = [
+      `${letterOf(x.key)} ${x.name}`,
+      `×${x.qty}`,
+      `${frac16(x.top)} × ${frac16(x.top)} × ${frac16(x.blank)}`,
+      `${frac16(x.top)} → ${frac16(x.foot)}`,
+      x.faceTaper ? frac16(x.faceTaper) : "—",
+      x.faceTaper ? `${x.taperAngle.toFixed(1)}°` : "—",
+      x.splay ? `${x.splay}° off square, parallel` : "square",
+      x.run > 1 / 32 ? `${frac16(x.run)} outboard` : "—",
+    ];
+    cells.forEach((c, i) => {
+      body += text(xsT[i], y, c, { size: 11 });
+    });
+  }
+  y += 30;
+  for (const n of [
+    `1. Mill each blank ${frac16(corner.top)} square and cut it to the blank length (square ends).`,
+    `2. Mark the centre line, then the top and floor cut lines${corner.splay ? `, parallel and ${corner.splay}° off square,` : ""} ${frac16(corner.axis)} apart along it.`,
+    ft > 0
+      ? `3. Taper all four faces from nothing at the top line to ${frac16(ft)} at the floor line (taper jig ${corner.taperAngle.toFixed(1)}°), leaving ${frac16(corner.foot)} square at the foot.`
+      : "3. No taper.",
+    `4. Cut both ends on the lines. ${corner.splay ? "Left and right corner legs are the same part turned 180°; the top sits flat under the rail and the foot leans outboard." : ""}`,
+    "Leg-to-rail fixing (hanger bolt into a corner block, or a leg plate) is not modelled; size it before cutting.",
+  ]) {
+    body += text(24, y, n, { size: 10.5 });
+    y += 18;
+  }
+  return body;
+}
+
 /* ------------------------------ views page -------------------------------- */
 
 const PROJECT = {
@@ -421,18 +660,8 @@ const FACES = {
   ],
 };
 
-function boxCorners(b) {
-  return [
-    [b.x, b.y, b.z],
-    [b.x + b.w, b.y, b.z],
-    [b.x + b.w, b.y + b.d, b.z],
-    [b.x, b.y + b.d, b.z],
-    [b.x, b.y, b.z + b.h],
-    [b.x + b.w, b.y, b.z + b.h],
-    [b.x + b.w, b.y + b.d, b.z + b.h],
-    [b.x, b.y + b.d, b.z + b.h],
-  ];
-}
+/** A box's 8 corners, or a splayed / tapered leg's (same order). */
+const boxCorners = (b) => partVertices(b);
 
 /**
  * Boxes drawn in a view, back to front, and the letters labelled there with
@@ -1126,6 +1355,14 @@ export function buildPackPages(d) {
       title: "Views — front, section and isometric at one scale",
       build: () => viewsPage(d, boxes),
     },
+    ...(pack.legs.length
+      ? [
+          {
+            title: "Legs — taper and splay",
+            build: () => legsPage(d, pack),
+          },
+        ]
+      : []),
     {
       title: "Drawer boxes — parts laid out per drawer",
       build: () => boxStripsPage(pack),

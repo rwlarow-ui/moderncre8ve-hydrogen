@@ -18,9 +18,12 @@
 import {
   apronLayout,
   bedLayout,
+  bedLegs,
   formOf,
+  frustumBox,
   isBlocked,
   overallSize,
+  partVertices,
 } from "./furniture-studio.js";
 
 /** Millimetres per inch. */
@@ -479,15 +482,16 @@ function bedCarcass(p, ply, solidPart) {
     "Along length",
     2,
   );
-  solidPart(
-    "leg",
-    "Leg blank (taper and splay pending)",
-    toIn(l.railZ),
-    toIn(p.leg),
-    toIn(p.leg),
-    "Along length",
-    6,
-  );
+  for (const g of legPlan(p))
+    solidPart(
+      g.key,
+      g.name,
+      g.blank,
+      toIn(p.leg),
+      toIn(p.leg),
+      "Along length",
+      g.qty,
+    );
   solidPart(
     "french-cleat",
     "French cleat blank",
@@ -496,6 +500,49 @@ function bedCarcass(p, ply, solidPart) {
     toIn(20),
     "Along length",
   );
+}
+
+/**
+ * The bed's legs in shop terms (inches, degrees): corner and centre legs are
+ * one part when nothing splays. Each blank is `leg` square; the end cuts are
+ * parallel and `splay` off square (the leg stands at that angle with both
+ * ends flat), `axis` apart along the centre line; every face tapers from 0 at
+ * the top cut to `faceTaper` at the floor cut.
+ * @param {import("./furniture-studio.js").Parameters} p
+ */
+export function legPlan(p) {
+  const legs = bedLegs(p);
+  const top = toIn(p.leg);
+  const foot = toIn(p.legFoot);
+  const kinds = p.legSplay
+    ? [
+        ["leg", "Corner leg (splayed)", legs.filter((g) => g.side)],
+        ["centre-leg", "Centre leg (straight)", legs.filter((g) => !g.side)],
+      ]
+    : [["leg", "Leg", legs]];
+  return kinds.map(([key, name, group]) => {
+    const g = group[0];
+    const axis = toIn(g.axis);
+    const faceTaper = (top - foot) / 2;
+    return {
+      key,
+      name,
+      qty: group.length,
+      splay: g.splay,
+      height: toIn(g.height),
+      axis,
+      /** Square-cut blank: the axis plus the overhang of the angled ends. */
+      blank: axis + top * Math.tan((g.splay * Math.PI) / 180),
+      top,
+      foot,
+      faceTaper,
+      /** Taper jig angle per face, degrees. */
+      taperAngle: (Math.atan(faceTaper / axis) * 180) / Math.PI,
+      /** Foot centre outboard of the top centre. */
+      run: toIn(g.run),
+      labels: group.map((x) => x.label),
+    };
+  });
 }
 
 /**
@@ -862,6 +909,18 @@ export function buildPack(d) {
       notes.push(
         `${cleat.letter}: rip the French cleat blank at 45° into a panel half and a wall half; screw the wall half into studs.`,
       );
+    for (const g of legPlan(d.parameters)) {
+      const x = parts.find((q) => q.key === g.key);
+      if (!x) continue;
+      const taper = g.faceTaper
+        ? `taper every face ${frac16(g.faceTaper)} over ${frac16(g.axis)} (${g.taperAngle.toFixed(1)}° jig) to ${frac16(g.foot)} square at the floor`
+        : "no taper";
+      notes.push(
+        g.splay
+          ? `${x.letter}: ${taper}; cut both ends parallel, ${g.splay}° off square; the foot lands ${frac16(g.run)} outboard. See the leg page.`
+          : `${x.letter}: ${taper}; ends square.`,
+      );
+    }
   }
   const size =
     formOf(d) === "bed"
@@ -885,6 +944,7 @@ export function buildPack(d) {
     sheets: groups.flatMap((g) => g.sheets),
     solidLinearInches: solidLinear,
     solidStock,
+    legs: formOf(d) === "bed" ? legPlan(d.parameters) : [],
     notes,
   };
 }
@@ -1125,7 +1185,7 @@ export function cncDxfFiles(d) {
 /* -------------------------------- assembly ------------------------------- */
 
 /**
- * @typedef {{name:string; letter:string; material:"ply"|"solid"|"luan"|"slide"; x:number; y:number; z:number; w:number; d:number; h:number}} AsmBox
+ * @typedef {{name:string; letter:string; material:"ply"|"solid"|"luan"|"slide"; x:number; y:number; z:number; w:number; d:number; h:number; frustum?: import("./furniture-studio.js").Frustum}} AsmBox
  */
 
 /**
@@ -1141,7 +1201,7 @@ export function buildAssembly(d) {
   /** @type {AsmBox[]} */
   const out = [];
   /** @type {AsmAdd} */
-  const add = (key, name, material, x, y, z, w, dd, h) =>
+  const add = (key, name, material, x, y, z, w, dd, h, frustum) =>
     out.push({
       name: `${byKey[key] ? `${byKey[key]}_` : ""}${slug(name)}`,
       letter: byKey[key] || "",
@@ -1152,6 +1212,7 @@ export function buildAssembly(d) {
       w,
       d: dd,
       h,
+      ...(frustum ? { frustum } : {}),
     });
   if (formOf(d) === "bed") bedAssembly(d.parameters, pack.fit, add, out);
   else apronAssembly(d.parameters, pack.fit, add, out);
@@ -1159,7 +1220,7 @@ export function buildAssembly(d) {
 }
 
 /**
- * @typedef {(key:string, name:string, material:AsmBox["material"], x:number, y:number, z:number, w:number, d:number, h:number) => void} AsmAdd
+ * @typedef {(key:string, name:string, material:AsmBox["material"], x:number, y:number, z:number, w:number, d:number, h:number, frustum?: AsmBox["frustum"]) => void} AsmAdd
  */
 
 /**
@@ -1365,7 +1426,7 @@ function apronAssembly(p, fit, add, out) {
 
 /**
  * Bed frame, headboard and nightstands (mm), mirroring the model's parts;
- * drawer boxes come from the fit. Legs are straight study blanks.
+ * drawer boxes come from the fit. Legs are splayed, tapered frustums.
  * @param {import("./furniture-studio.js").Parameters} p
  * @param {ReturnType<typeof drawerFit>} fit
  * @param {AsmAdd} add
@@ -1475,38 +1536,24 @@ function bedAssembly(p, fit, add, out) {
     l.innerL,
     p.deck,
   );
-  for (const [label, y] of [
-    ["foot", p.legInset],
-    ["head", L - p.legInset - p.leg],
-  ]) {
-    add("leg", `${label} left leg`, "solid", 0, y, 0, p.leg, p.leg, l.railZ);
+  const legKey = (g) => (g.side || !p.legSplay ? "leg" : "centre-leg");
+  for (const g of bedLegs(p)) {
+    const frustum = { foot: g.foot, top: g.top };
+    const b = frustumBox(frustum, 0, g.height);
+    const shaped = g.splay || p.legFoot !== p.leg;
     add(
-      "leg",
-      `${label} right leg`,
+      legKey(g),
+      g.label,
       "solid",
-      W - p.leg,
-      y,
-      0,
-      p.leg,
-      p.leg,
-      l.railZ,
+      b.x,
+      b.y,
+      b.z,
+      b.w,
+      b.d,
+      b.h,
+      shaped ? frustum : undefined,
     );
   }
-  for (const [label, y] of [
-    ["foot", L / 3 - p.leg / 2],
-    ["head", (2 * L) / 3 - p.leg / 2],
-  ])
-    add(
-      "leg",
-      `centre leg ${label}`,
-      "solid",
-      (W - p.leg) / 2,
-      y,
-      0,
-      p.leg,
-      p.leg,
-      l.railZ,
-    );
   const headLength = p.headboardWidth;
   const sections = Math.ceil(toIn(headLength) / plyRunLength() - EPS);
   const panelH = p.headboardHeight - p.headboardBottom;
@@ -1636,11 +1683,20 @@ export function assemblyBounds(boxes) {
 
 /** JSON for scripts/furniture-studio-export-step.py. @param {import("./furniture-studio.js").Concept} d */
 export function toAssemblyJson(d) {
+  const r3 = (n) => Number(n.toFixed(3));
   const boxes = buildAssembly(d).map((b) => ({
     ...b,
     ...Object.fromEntries(
-      ["x", "y", "z", "w", "d", "h"].map((k) => [k, Number(b[k].toFixed(3))]),
+      ["x", "y", "z", "w", "d", "h"].map((k) => [k, r3(b[k])]),
     ),
+    ...(b.frustum
+      ? {
+          frustum: {
+            foot: b.frustum.foot.map(r3),
+            top: b.frustum.top.map(r3),
+          },
+        }
+      : {}),
   }));
   return JSON.stringify(
     {
@@ -1665,7 +1721,8 @@ const GLB_MATERIALS = {
 
 /**
  * Minimal binary glTF 2.0: one unit cube, one mesh per material, one node per
- * box (scaled and translated), metres, Y up, front facing +Z.
+ * box (scaled and translated), metres, Y up, front facing +Z. A box with a
+ * frustum (a splayed, tapered leg) gets its own mesh in place, unscaled.
  * @param {AsmBox[]} boxes
  * @param {string} [name]
  * @returns {Uint8Array}
@@ -1709,27 +1766,84 @@ export function toGlb(boxes, name = "assembly") {
   });
   const materials = Object.keys(GLB_MATERIALS);
   const used = materials.filter((m) => boxes.some((b) => b.material === m));
+  // Frustum meshes reuse the cube's face layout and indices: unit corner
+  // (a, b, c) is model corner u = a, v = 1 − c (front is min y), t = b.
+  const frusta = boxes.filter((b) => b.frustum);
+  const extra = frusta.map((b) => {
+    const v = partVertices(b);
+    const pos = new Float32Array(72);
+    const nrm = new Float32Array(72);
+    faces.forEach(([, unit], f) => {
+      const pts = [0, 1, 2, 3].map((k) => {
+        const [a, t, c] = unit.slice(k * 3, k * 3 + 3);
+        const u = a;
+        const w = 1 - c;
+        const i = t * 4 + (w ? (u ? 2 : 3) : u ? 1 : 0);
+        const [x, y, z] = v[i];
+        return [x / 1000, z / 1000, -y / 1000];
+      });
+      const e1 = pts[1].map((q, i) => q - pts[0][i]);
+      const e2 = pts[2].map((q, i) => q - pts[0][i]);
+      const n = [
+        e1[1] * e2[2] - e1[2] * e2[1],
+        e1[2] * e2[0] - e1[0] * e2[2],
+        e1[0] * e2[1] - e1[1] * e2[0],
+      ];
+      const len = Math.hypot(...n) || 1;
+      pts.forEach((pt, k) => {
+        pos.set(pt, f * 12 + k * 3);
+        nrm.set(
+          n.map((q) => q / len),
+          f * 12 + k * 3,
+        );
+      });
+    });
+    const min = [0, 1, 2].map((k) =>
+      Math.min(...[...Array(24)].map((_, i) => pos[i * 3 + k])),
+    );
+    const max = [0, 1, 2].map((k) =>
+      Math.max(...[...Array(24)].map((_, i) => pos[i * 3 + k])),
+    );
+    return { pos, nrm, min, max };
+  });
+  const binLength = 648 + extra.length * 576;
   const gltf = {
     asset: { version: "2.0", generator: "ModernCre8ve Furniture Studio" },
     scene: 0,
     scenes: [{ name, nodes: boxes.map((_, i) => i) }],
     nodes: boxes.map((b) => ({
       name: b.name,
-      mesh: used.indexOf(b.material),
-      translation: [b.x / 1000, b.z / 1000, -(b.y + b.d) / 1000],
-      scale: [b.w / 1000, b.h / 1000, b.d / 1000],
+      ...(b.frustum
+        ? { mesh: used.length + frusta.indexOf(b) }
+        : {
+            mesh: used.indexOf(b.material),
+            translation: [b.x / 1000, b.z / 1000, -(b.y + b.d) / 1000],
+            scale: [b.w / 1000, b.h / 1000, b.d / 1000],
+          }),
       extras: {
         letter: b.letter,
         material: b.material,
         sizeMm: [b.w, b.d, b.h],
       },
     })),
-    meshes: used.map((m, i) => ({
-      name: m,
-      primitives: [
-        { attributes: { POSITION: 0, NORMAL: 1 }, indices: 2, material: i },
-      ],
-    })),
+    meshes: [
+      ...used.map((m, i) => ({
+        name: m,
+        primitives: [
+          { attributes: { POSITION: 0, NORMAL: 1 }, indices: 2, material: i },
+        ],
+      })),
+      ...frusta.map((b, j) => ({
+        name: b.name,
+        primitives: [
+          {
+            attributes: { POSITION: 3 + 2 * j, NORMAL: 4 + 2 * j },
+            indices: 2,
+            material: used.indexOf(b.material),
+          },
+        ],
+      })),
+    ],
     materials: used.map((m) => ({
       name: m,
       pbrMetallicRoughness: {
@@ -1738,11 +1852,25 @@ export function toGlb(boxes, name = "assembly") {
         roughnessFactor: m === "slide" ? 0.4 : 0.8,
       },
     })),
-    buffers: [{ byteLength: 648 }],
+    buffers: [{ byteLength: binLength }],
     bufferViews: [
       { buffer: 0, byteOffset: 0, byteLength: 288, target: 34962 },
       { buffer: 0, byteOffset: 288, byteLength: 288, target: 34962 },
       { buffer: 0, byteOffset: 576, byteLength: 72, target: 34963 },
+      ...extra.flatMap((_, j) => [
+        {
+          buffer: 0,
+          byteOffset: 648 + j * 576,
+          byteLength: 288,
+          target: 34962,
+        },
+        {
+          buffer: 0,
+          byteOffset: 648 + j * 576 + 288,
+          byteLength: 288,
+          target: 34962,
+        },
+      ]),
     ],
     accessors: [
       {
@@ -1755,12 +1883,32 @@ export function toGlb(boxes, name = "assembly") {
       },
       { bufferView: 1, componentType: 5126, count: 24, type: "VEC3" },
       { bufferView: 2, componentType: 5123, count: 36, type: "SCALAR" },
+      ...extra.flatMap((e, j) => [
+        {
+          bufferView: 3 + 2 * j,
+          componentType: 5126,
+          count: 24,
+          type: "VEC3",
+          min: e.min,
+          max: e.max,
+        },
+        {
+          bufferView: 4 + 2 * j,
+          componentType: 5126,
+          count: 24,
+          type: "VEC3",
+        },
+      ]),
     ],
   };
-  const bin = new Uint8Array(648);
+  const bin = new Uint8Array(binLength);
   bin.set(new Uint8Array(positions.buffer), 0);
   bin.set(new Uint8Array(normals.buffer), 288);
   bin.set(new Uint8Array(indices.buffer), 576);
+  extra.forEach((e, j) => {
+    bin.set(new Uint8Array(e.pos.buffer), 648 + j * 576);
+    bin.set(new Uint8Array(e.nrm.buffer), 648 + j * 576 + 288);
+  });
   let json = new TextEncoder().encode(JSON.stringify(gltf));
   const pad = (4 - (json.length % 4)) % 4;
   if (pad) {
