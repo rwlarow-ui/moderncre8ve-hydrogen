@@ -18,8 +18,8 @@ const QualityGuarantee = ({
   const {
     heading = "Our Promise to You",
     backgroundColor = "#ffffff",
-    textColor = "#323640",
-    accentColor = "#2CBF96",
+    textColor = "#1A1A1A",
+    accentColor = "#1A1A1A",
     borderColor = "#DBD7D1",
     children,
     ...rest
@@ -84,13 +84,13 @@ export const schema = createSchema({
           type: "color",
           name: "textColor",
           label: "Text",
-          defaultValue: "#323640",
+          defaultValue: "#1A1A1A",
         },
         {
           type: "color",
           name: "accentColor",
           label: "Accent",
-          defaultValue: "#2CBF96",
+          defaultValue: "#1A1A1A",
         },
         {
           type: "color",
@@ -104,8 +104,8 @@ export const schema = createSchema({
   presets: {
     heading: "Our Promise to You",
     backgroundColor: "#ffffff",
-    textColor: "#323640",
-    accentColor: "#2CBF96",
+    textColor: "#1A1A1A",
+    accentColor: "#1A1A1A",
     children: [
       {
         type: "guarantee-item",

@@ -79,8 +79,8 @@ export const defaultProduct: PageDefinition = {
       data: {
         heading: "Our Promise to You",
         backgroundColor: "#ffffff",
-        textColor: "#323640",
-        accentColor: "#2CBF96",
+        textColor: "#1A1A1A",
+        accentColor: "#1A1A1A",
         borderColor: "#DBD7D1",
       },
       children: [
@@ -106,8 +106,8 @@ export const defaultProduct: PageDefinition = {
         title: "1-Year Warranty",
         description:
           "Every piece is covered for one year from delivery against defects in materials and workmanship. If one turns up, we’ll repair or replace it. See our order policies for details.",
-        accentColor: "#2CBF96",
-        textColor: "#323640",
+        accentColor: "#1A1A1A",
+        textColor: "#1A1A1A",
       },
     },
     {
@@ -118,8 +118,8 @@ export const defaultProduct: PageDefinition = {
         title: "Inspect on Delivery",
         description:
           "Check your piece when it arrives and note any damage with the delivery team. Spot something after they leave? Email us photos within 72 hours and we’ll coordinate a repair or replacement.",
-        accentColor: "#2CBF96",
-        textColor: "#323640",
+        accentColor: "#1A1A1A",
+        textColor: "#1A1A1A",
       },
     },
     {
@@ -130,8 +130,8 @@ export const defaultProduct: PageDefinition = {
         title: "Built to Last Generations",
         description:
           "100% solid American hardwood with traditional joinery — mortise-and-tenon, dovetail, and doweled construction. Built to become an heirloom.",
-        accentColor: "#2CBF96",
-        textColor: "#323640",
+        accentColor: "#1A1A1A",
+        textColor: "#1A1A1A",
       },
     },
     {
@@ -142,8 +142,8 @@ export const defaultProduct: PageDefinition = {
         title: "White Glove Delivery Included",
         description:
           "Every furniture order ships blanket-wrapped and is delivered directly into your home with full assembly — no boxes, no guesswork.",
-        accentColor: "#2CBF96",
-        textColor: "#323640",
+        accentColor: "#1A1A1A",
+        textColor: "#1A1A1A",
       },
     },
     {
@@ -255,7 +255,7 @@ export const defaultProduct: PageDefinition = {
       type: "accordion-group",
       data: {
         accordionBackgroundColor: "#FAFAF9",
-        accordionTextColor: "#323640",
+        accordionTextColor: "#1A1A1A",
       },
       children: [
         {
@@ -315,9 +315,9 @@ export const defaultProduct: PageDefinition = {
         heading: "Built by Hand, Start to Finish",
         subheading:
           "Every piece follows a deliberate process — from selecting the lumber to the final hand-rubbed finish.",
-        backgroundColor: "#F2EBD5",
-        textColor: "#323640",
-        accentColor: "#2CBF96",
+        backgroundColor: "#E2E0DB",
+        textColor: "#1A1A1A",
+        accentColor: "#1A1A1A",
       },
       children: [
         {
@@ -343,8 +343,8 @@ export const defaultProduct: PageDefinition = {
         stepDescription:
           "We hand-select domestic hardwoods — cherry, walnut, white oak, and maple — grading each board for grain character and structural integrity.",
         iconType: "wood",
-        accentColor: "#2CBF96",
-        textColor: "#323640",
+        accentColor: "#1A1A1A",
+        textColor: "#1A1A1A",
       },
     },
     {
@@ -356,8 +356,8 @@ export const defaultProduct: PageDefinition = {
         stepDescription:
           "Amish artisans in Ohio use time-honored joinery techniques — mortise-and-tenon, dovetails, and doweled construction — no shortcuts, no particle board.",
         iconType: "tools",
-        accentColor: "#2CBF96",
-        textColor: "#323640",
+        accentColor: "#1A1A1A",
+        textColor: "#1A1A1A",
       },
     },
     {
@@ -369,8 +369,8 @@ export const defaultProduct: PageDefinition = {
         stepDescription:
           "Each surface is sanded through multiple grits by hand, then finished with catalyzed lacquer or hand-rubbed oil for lasting protection.",
         iconType: "finish",
-        accentColor: "#2CBF96",
-        textColor: "#323640",
+        accentColor: "#1A1A1A",
+        textColor: "#1A1A1A",
       },
     },
     {
@@ -382,8 +382,8 @@ export const defaultProduct: PageDefinition = {
         stepDescription:
           "Your piece is blanket-wrapped, shipped with care, and delivered directly into your home with full assembly — no boxes, no guesswork.",
         iconType: "delivery",
-        accentColor: "#2CBF96",
-        textColor: "#323640",
+        accentColor: "#1A1A1A",
+        textColor: "#1A1A1A",
       },
     },
     {

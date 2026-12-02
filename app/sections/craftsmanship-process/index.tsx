@@ -25,9 +25,9 @@ const CraftsmanshipProcess = ({
   const {
     heading = "Built by Hand, Start to Finish",
     subheading = "Every piece follows a deliberate process — from selecting the lumber to the final hand-rubbed finish.",
-    backgroundColor = "#F2EBD5",
-    textColor = "#323640",
-    accentColor = "#2CBF96",
+    backgroundColor = "#E2E0DB",
+    textColor = "#1A1A1A",
+    accentColor = "#1A1A1A",
     children,
     ...rest
   } = props;
@@ -94,19 +94,19 @@ export const schema = createSchema({
           type: "color",
           name: "backgroundColor",
           label: "Background",
-          defaultValue: "#F2EBD5",
+          defaultValue: "#E2E0DB",
         },
         {
           type: "color",
           name: "textColor",
           label: "Text",
-          defaultValue: "#323640",
+          defaultValue: "#1A1A1A",
         },
         {
           type: "color",
           name: "accentColor",
           label: "Accent (step numbers)",
-          defaultValue: "#2CBF96",
+          defaultValue: "#1A1A1A",
         },
       ],
     },
@@ -115,9 +115,9 @@ export const schema = createSchema({
     heading: "Built by Hand, Start to Finish",
     subheading:
       "Every piece follows a deliberate process — from selecting the lumber to the final hand-rubbed finish.",
-    backgroundColor: "#F2EBD5",
-    textColor: "#323640",
-    accentColor: "#2CBF96",
+    backgroundColor: "#E2E0DB",
+    textColor: "#1A1A1A",
+    accentColor: "#1A1A1A",
     children: [
       {
         type: "craftsmanship-step",

@@ -21,7 +21,7 @@ const CustomerGallery = ({
     heading = "In Your Home",
     subheading = "See how our customers style their ModernCre8ve pieces. Tag @moderncre8ve to be featured.",
     backgroundColor = "#ffffff",
-    textColor = "#323640",
+    textColor = "#1A1A1A",
     ctaText = "Share Your Space on Instagram",
     ctaUrl = "https://www.instagram.com/moderncre8ve",
     instagramHandle = "@moderncre8ve",
@@ -57,7 +57,7 @@ const CustomerGallery = ({
               href={ctaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 border border-current px-6 py-3 font-sans text-sm uppercase tracking-widest transition-colors hover:bg-[#323640] hover:text-white"
+              className="inline-flex items-center gap-2 border border-current px-6 py-3 font-sans text-sm uppercase tracking-widest transition-colors hover:bg-[#1A1A1A] hover:text-white"
               style={{ color: textColor }}
             >
               <svg
@@ -140,7 +140,7 @@ export const schema = createSchema({
           type: "color",
           name: "textColor",
           label: "Text",
-          defaultValue: "#323640",
+          defaultValue: "#1A1A1A",
         },
       ],
     },
@@ -150,7 +150,7 @@ export const schema = createSchema({
     subheading:
       "See how our customers style their ModernCre8ve pieces. Tag @moderncre8ve to be featured.",
     backgroundColor: "#ffffff",
-    textColor: "#323640",
+    textColor: "#1A1A1A",
     ctaText: "Share Your Space on Instagram",
     ctaUrl: "https://www.instagram.com/moderncre8ve",
     children: [

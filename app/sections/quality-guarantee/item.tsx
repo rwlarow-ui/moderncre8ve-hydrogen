@@ -17,8 +17,8 @@ const GuaranteeItem = ({
     iconType = "shield",
     title = "Guarantee",
     description = "Description of this guarantee.",
-    accentColor = "#2CBF96",
-    textColor = "#323640",
+    accentColor = "#1A1A1A",
+    textColor = "#1A1A1A",
     ...rest
   } = props;
 
@@ -142,13 +142,13 @@ export const schema = createSchema({
           type: "color",
           name: "accentColor",
           label: "Icon color",
-          defaultValue: "#2CBF96",
+          defaultValue: "#1A1A1A",
         },
         {
           type: "color",
           name: "textColor",
           label: "Text color",
-          defaultValue: "#323640",
+          defaultValue: "#1A1A1A",
         },
       ],
     },
@@ -158,7 +158,7 @@ export const schema = createSchema({
     title: "1-Year Warranty",
     description:
       "Every piece is covered for one year from delivery against defects in materials and workmanship. If one turns up, we’ll repair or replace it.",
-    accentColor: "#2CBF96",
-    textColor: "#323640",
+    accentColor: "#1A1A1A",
+    textColor: "#1A1A1A",
   },
 });
