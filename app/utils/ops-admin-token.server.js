@@ -489,7 +489,13 @@ export async function opsTokenKeepAlive(env, options = {}) {
   }
   const source = credential?.source ?? "none";
   if (!opsTokenStoreConfigured(env)) {
-    return { ok: true, source, problem: null };
+    // Not a failure (a static token needs no store), but with no token at
+    // all the log should say why a seeded one can't be seen.
+    return {
+      ok: true,
+      source,
+      problem: source === "none" ? "store_not_configured" : null,
+    };
   }
   let row;
   try {
@@ -502,11 +508,19 @@ export async function opsTokenKeepAlive(env, options = {}) {
     return {
       ok: missing,
       source,
-      problem: missing ? null : "store_unreachable",
+      problem: !missing
+        ? "store_unreachable"
+        : source === "none"
+          ? "sql_not_run"
+          : null,
     };
   }
   if (!row?.stored) {
-    return { ok: true, source, problem: null };
+    return {
+      ok: true,
+      source,
+      problem: source === "none" ? "nothing_seeded" : null,
+    };
   }
   if (row.last_error === "rejected") {
     return { ok: false, source, problem: "refresh_rejected" };

@@ -184,6 +184,12 @@ test("falls back to the static env token when nothing is stored", async () => {
   });
 
   // SQL not run yet: deploying alone changes nothing.
+  // With no token at all, the log names why a stored one can't be seen.
+  assert.deepEqual(await opsTokenKeepAlive({}), {
+    ok: true,
+    source: "none",
+    problem: "store_not_configured",
+  });
   const bare = await freshDb({ withSql: false });
   const logs = await captureLogs(() =>
     withFetch(world(bare).handler, async () => {
