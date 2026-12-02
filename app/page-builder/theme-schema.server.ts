@@ -625,7 +625,7 @@ export const themeSchema: ThemeSchema = {
             step: 2,
             unit: "px",
           },
-          defaultValue: 3,
+          defaultValue: 6,
         },
         {
           type: "select",
@@ -715,7 +715,7 @@ export const themeSchema: ThemeSchema = {
             step: 2,
             unit: "px",
           },
-          defaultValue: 3,
+          defaultValue: 6,
         },
         {
           type: "heading",

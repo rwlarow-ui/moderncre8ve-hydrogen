@@ -394,9 +394,9 @@
   :root {
     --shop-pay-button--width: 100%; /* Sets the width for the shop-pay-button web component */
     /* Corner radius for buttons and the Shop Pay button. 0 = fully square,
-       3px = slightly eased. Badges and product cards follow the
+       6px = softer (current choice). Badges and product cards follow the
        badgeBorderRadius / pcardBorderRadius theme settings. */
-    --radius-control: 3px;
+    --radius-control: 6px;
     --shop-pay-button-border-radius: var(--radius-control);
     --screen-height: 100vh;
 

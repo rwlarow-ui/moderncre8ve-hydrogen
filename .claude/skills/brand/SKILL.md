@@ -10,7 +10,7 @@ controls, light wood, and one orange used only for the thing you press.
 
 - **Typeface:** Schibsted Grotesk (variable, `@fontsource-variable/schibsted-grotesk`) for everything. `--font-sans` and `--font-serif` both point to it, so existing `font-serif` utilities keep working; hierarchy comes from size, weight and space, not a second face.
 - **Logo:** `public/logo.png` (grey wordmark, for light backgrounds), `public/logo-alt.png` (white, for the transparent header over imagery). See the logo-sizing note in CLAUDE.md → Troubleshooting.
-- **Corners:** `--radius-control` in `app/styles/app.css` (buttons, Shop Pay) plus the `badgeBorderRadius` and `pcardBorderRadius` theme settings. Currently 3px (slightly eased); set all three to 0 for fully square.
+- **Corners:** `--radius-control` in `app/styles/app.css` (buttons, Shop Pay) plus the `badgeBorderRadius` and `pcardBorderRadius` theme settings. Currently 6px (softer, chosen over 0 and 3px); set all three to 0 for fully square.
 
 ## Color Palette
 | Swatch | Hex | Usage |
