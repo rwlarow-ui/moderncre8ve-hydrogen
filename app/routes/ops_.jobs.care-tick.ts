@@ -1,3 +1,4 @@
+import { getOpsAdminToken } from "~/utils/ops-admin-token.server";
 import { jobSecretMatches, runCareTick } from "~/utils/ops-care.server";
 import { privateHeaders } from "~/utils/ops-store.server";
 import type { Route } from "./+types/ops_.jobs.care-tick";
@@ -18,6 +19,10 @@ export async function action({ request, context }: Route.ActionArgs) {
       headers: privateHeaders,
     });
   }
+  // Keep-alive for the stored expiring ops token (ADR-0011): refreshes it
+  // when due, so quiet weeks never let the 90-day refresh token lapse. Only
+  // the source label is returned, never the token.
+  const opsToken = await getOpsAdminToken(context.env).catch(() => null);
   const result = await runCareTick(context.env);
   return Response.json(
     {
@@ -32,6 +37,7 @@ export async function action({ request, context }: Route.ActionArgs) {
       planned: result.planned,
       waiting: result.waiting,
       problems: result.errors.length,
+      opsToken: opsToken?.source ?? "none",
     },
     { headers: privateHeaders },
   );

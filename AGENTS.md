@@ -40,7 +40,7 @@ Fonts, logo files and the color palette live in the `brand` skill (`.claude/skil
 
 ### Admin API Access
 - **Token:** `SHOPIFY_ADMIN_API_TOKEN` in `.env` (full admin write scopes — local scripts only; keep it out of Oxygen once the ops token is live)
-- **Ops hub token:** `OPS_ADMIN_API_TOKEN` — separate Dev Dashboard app with only `read_orders, read_all_orders, write_orders, read_customers, write_customers`; preferred over `SHOPIFY_ADMIN_API_TOKEN` by the hub and the ops MCP server. Mint with `node scripts/get-admin-token.mjs --ops <client_id> <client_secret>`, check with `node scripts/verify-ops-token.mjs`
+- **Ops hub token:** separate Dev Dashboard app with only `read_orders, read_all_orders, write_orders, read_customers, write_customers`; preferred over `SHOPIFY_ADMIN_API_TOKEN` by the hub and the ops MCP server. It's an **expiring** offline token (1-hour access + rotating 90-day refresh), stored encrypted in the Ops Supabase `ops_admin_tokens` row and refreshed by `app/utils/ops-admin-token.server.js`, which every ops reader goes through. Oxygen needs `OPS_SHOPIFY_CLIENT_ID` / `OPS_SHOPIFY_CLIENT_SECRET` to refresh it. The static `OPS_ADMIN_API_TOKEN` is only the fallback while no token is stored (ADR-0011). Mint and seed with `node scripts/get-admin-token.mjs --ops <client_id> <client_secret>` (needs the Ops Supabase settings in `.env`), check with `node scripts/verify-ops-token.mjs` and `/ops/status` → Ops token source. Switch-on order: `docs/ops-hub-setup.md` → Expiring ops Admin token
 - **App:** "Claude2" in Shopify Dev Dashboard (Client ID: `fd5964839bc3fb47703bafb47d25d3fc`)
 
 ### Google Analytics / GTM

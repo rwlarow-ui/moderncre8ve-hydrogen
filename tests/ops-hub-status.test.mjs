@@ -204,3 +204,52 @@ test("formatAgo", () => {
   assert.equal(formatAgo("2026-11-19T10:00:00Z", NOW), "yesterday");
   assert.equal(formatAgo("2026-11-10T10:00:00Z", NOW), "10 days ago");
 });
+
+test("ops token source row: stored and refreshing, or static env, with the next expiry", async () => {
+  const now = "2026-12-02T15:00:00.000Z";
+  const facts = (opsToken) => ({ now, sources: [], opsToken });
+  const row = (opsToken) =>
+    buildOpsStatus(facts(opsToken))
+      .areas.find((a) => a.id === "request-form")
+      .checks.find((c) => c.label === "Ops token source");
+  const base = {
+    envToken: true,
+    storeReady: true,
+    canRefresh: true,
+    stored: false,
+    expiresAt: null,
+    refreshExpiresAt: null,
+    lastRefreshAt: null,
+    refreshFailing: false,
+    refreshRejected: false,
+  };
+  assert.equal(row(base).ok, false);
+  assert.match(row(base).text, /Static OPS_ADMIN_API_TOKEN/);
+  const stored = {
+    ...base,
+    stored: true,
+    expiresAt: "2026-12-02T15:40:00.000Z",
+    refreshExpiresAt: "2027-03-02T14:40:00.000Z",
+  };
+  assert.equal(row(stored).ok, true);
+  assert.equal(
+    row(stored).text,
+    "Stored and refreshing. Access token expires 2026-12-02 15:40 UTC; refresh token valid until 2027-03-02.",
+  );
+  assert.match(
+    row({ ...stored, expiresAt: "2026-12-02T09:00:00.000Z" }).text,
+    /expired .* next request refreshes it/,
+  );
+  assert.equal(row({ ...stored, canRefresh: false }).ok, false);
+  assert.match(
+    row({ ...stored, refreshFailing: true, refreshRejected: true }).text,
+    /Re-mint and seed/,
+  );
+  assert.equal(row({ ...base, stored: null }).ok, null);
+  const robStep = (opsToken) =>
+    buildOpsStatus(facts(opsToken)).rob.find((s) =>
+      s.title.startsWith("Move the ops Shopify token"),
+    );
+  assert.equal(robStep(base).done, false);
+  assert.equal(robStep(stored).done, true);
+});

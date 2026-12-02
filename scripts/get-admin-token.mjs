@@ -12,10 +12,23 @@
  * Usage:
  *   node scripts/get-admin-token.mjs <client_id> <client_secret>
  *   node scripts/get-admin-token.mjs --ops <client_id> <client_secret>
+ *   node scripts/get-admin-token.mjs --ops --static <client_id> <client_secret>
  *
- * --ops requests only the scopes the ops hub needs and saves the token as
- * OPS_ADMIN_API_TOKEN, leaving SHOPIFY_ADMIN_API_TOKEN untouched. Use a
- * separate Dev Dashboard app for it so the broad token never ships to Oxygen.
+ * --ops requests only the scopes the ops hub needs, from the separate ops Dev
+ * Dashboard app, so the broad token never ships to Oxygen. It asks Shopify for
+ * an EXPIRING offline token (expiring=1: 1-hour access token + rotating 90-day
+ * refresh token) and seeds it, sealed, into the Ops Supabase row the hub
+ * refreshes (ADR-0011). It needs OPS_SUPABASE_URL, OPS_SUPABASE_SECRET_KEY and
+ * OPS_CONNECTION_ENCRYPTION_KEY in .env, and run scripts/sql/ops-admin-token.sql
+ * first. .env is not touched: the existing OPS_ADMIN_API_TOKEN stays as the
+ * fallback until "Admin API token expiry" is turned on for the ops app.
+ *
+ * --ops --static is the old behaviour (non-expiring token appended to .env as
+ * OPS_ADMIN_API_TOKEN). Rollback only: once token expiry is on, Shopify
+ * rejects non-expiring tokens.
+ *
+ * Without --ops (the full-scope Claude2 token) nothing changed: it saves a
+ * non-expiring SHOPIFY_ADMIN_API_TOKEN to .env.
  */
 
 import { execSync } from "node:child_process";
@@ -29,18 +42,26 @@ import {
 import { createServer } from "node:https";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  opsTokenStoreConfigured,
+  seedOpsAdminToken,
+} from "../app/utils/ops-admin-token.server.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ENV_PATH = resolve(__dirname, "..", ".env");
 const SHOP = "moderncre8ve.myshopify.com";
 const OPS_MODE = process.argv.includes("--ops");
+const STATIC_MODE = process.argv.includes("--static");
+const EXPIRING = OPS_MODE && !STATIC_MODE;
 const ENV_KEY = OPS_MODE ? "OPS_ADMIN_API_TOKEN" : "SHOPIFY_ADMIN_API_TOKEN";
 const SCOPES = OPS_MODE
   ? "read_orders,read_all_orders,write_orders,read_customers,write_customers"
   : "write_products,read_products,write_online_store_navigation,read_online_store_navigation,write_files,read_files";
 const REDIRECT_URI = "https://localhost:3000/callback";
 
-const positionalArgs = process.argv.slice(2).filter((arg) => arg !== "--ops");
+const positionalArgs = process.argv
+  .slice(2)
+  .filter((arg) => arg !== "--ops" && arg !== "--static");
 const clientId = positionalArgs[0];
 const clientSecret = positionalArgs[1];
 
@@ -52,6 +73,28 @@ if (!clientId || !clientSecret) {
     "Get these from Dev Dashboard → your app → Client credentials\n",
   );
   process.exit(1);
+}
+
+// The seed path reads the Ops database settings from .env (never printed).
+const localEnv = { ...readDotEnv(), ...process.env };
+if (EXPIRING && !opsTokenStoreConfigured(localEnv)) {
+  console.error(
+    "\n--ops stores an expiring token in the Ops database, so .env needs " +
+      "OPS_SUPABASE_URL, OPS_SUPABASE_SECRET_KEY and OPS_CONNECTION_ENCRYPTION_KEY " +
+      "(the same values as on Oxygen). Run scripts/sql/ops-admin-token.sql first.\n",
+  );
+  process.exit(1);
+}
+
+function readDotEnv() {
+  const out = {};
+  try {
+    for (const line of readFileSync(ENV_PATH, "utf8").split("\n")) {
+      const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
+      if (match) out[match[1]] = match[2].trim().replace(/^["']|["']$/g, "");
+    }
+  } catch {}
+  return out;
 }
 
 // Generate self-signed cert for HTTPS localhost
@@ -121,24 +164,70 @@ const server = createServer({ key, cert }, async (req, res) => {
   console.log(`\nReceived auth code from ${shop}. Exchanging for token...`);
 
   try {
-    const tokenRes = await fetch(`https://${shop}/admin/oauth/access_token`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        client_id: clientId,
-        client_secret: clientSecret,
-        code,
-      }),
-    });
+    // --ops: form-encoded with expiring=1, as in Shopify's docs, for an
+    // expiring offline token with a refresh token. This does not revoke the
+    // existing non-expiring token, so the Oxygen fallback keeps working
+    // meanwhile. The full-scope path sends the same request as before.
+    const tokenRes = await fetch(
+      `https://${shop}/admin/oauth/access_token`,
+      OPS_MODE
+        ? {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+              Accept: "application/json",
+            },
+            body: new URLSearchParams({
+              client_id: clientId,
+              client_secret: clientSecret,
+              code,
+              ...(EXPIRING ? { expiring: "1" } : {}),
+            }).toString(),
+          }
+        : {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              client_id: clientId,
+              client_secret: clientSecret,
+              code,
+            }),
+          },
+    );
 
     if (!tokenRes.ok) {
-      const text = await tokenRes.text();
-      throw new Error(`Token exchange failed (${tokenRes.status}): ${text}`);
+      const text = OPS_MODE ? "" : `: ${await tokenRes.text()}`;
+      throw new Error(`Token exchange failed (${tokenRes.status})${text}`);
     }
 
-    const { access_token, scope } = await tokenRes.json();
+    const tokenBody = await tokenRes.json();
+    const { access_token, scope } = tokenBody;
 
     console.log(`\nToken obtained! Granted scopes: ${scope}`);
+
+    if (EXPIRING) {
+      const seeded = await seedOpsAdminToken(
+        { ...localEnv, PUBLIC_STORE_DOMAIN: shop },
+        tokenBody,
+      );
+      console.log("Stored the expiring ops token in the Ops database.");
+      console.log(`  Access token expires:  ${seeded.expiresAt}`);
+      console.log(`  Refresh token expires: ${seeded.refreshExpiresAt}`);
+      console.log(
+        "\nNext: set OPS_SHOPIFY_CLIENT_ID and OPS_SHOPIFY_CLIENT_SECRET on Oxygen " +
+          "(this app's client credentials) if not already, then check " +
+          "/ops/status → Ops token source. .env was not changed.",
+      );
+      res.writeHead(200, { "Content-Type": "text/html" });
+      res.end(`
+      <html><body style="font-family:system-ui;text-align:center;padding:60px">
+        <h1>Expiring ops token stored</h1>
+        <p>Scopes: <code>${scope}</code></p>
+        <p>Check /ops/status, then you can close this tab.</p>
+      </body></html>
+    `);
+      return;
+    }
 
     // Check if already in .env
     if (existsSync(ENV_PATH)) {
@@ -183,6 +272,11 @@ server.listen(3000, () => {
   console.log("========================================\n");
   console.log(`Shop:   ${SHOP}`);
   console.log(`Scopes: ${SCOPES}`);
+  if (OPS_MODE) {
+    console.log(
+      `Token:  ${EXPIRING ? "expiring (stored in the Ops database)" : "non-expiring (--static, saved to .env)"}`,
+    );
+  }
   console.log(`\nOpening browser...\n`);
   console.log(`If it doesn't open, visit:\n${authUrl}\n`);
   console.log(

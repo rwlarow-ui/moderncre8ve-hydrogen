@@ -1,3 +1,7 @@
+import {
+  fetchWithOpsAdminToken,
+  getOpsAdminToken,
+} from "./ops-admin-token.server.js";
 import { LEAD_TIME_MAX_DAYS } from "./ops-lead-time.js";
 
 const ADMIN_API_VERSION = "2026-01";
@@ -364,30 +368,35 @@ export function buildOrderSearchQuery() {
   return `processed_at:>=${startDate.toISOString().slice(0, 10)}`;
 }
 
-function getConfig(config) {
-  const storeDomain = config.storeDomain || config.PUBLIC_STORE_DOMAIN;
-  // Prefer the dedicated, narrowly scoped ops token; fall back to the
-  // general admin token so existing environments keep working.
-  const adminToken =
-    config.opsAdminApiToken ||
-    config.OPS_ADMIN_API_TOKEN ||
-    config.adminApiToken ||
-    config.SHOPIFY_ADMIN_API_TOKEN;
+/**
+ * Prefers the dedicated, narrowly scoped ops token (stored and refreshing, or
+ * the static OPS_ADMIN_API_TOKEN); falls back to the general admin token so
+ * existing environments keep working. Only the ops token is ever refreshed.
+ */
+export async function resolveOpsAdminCredential(config) {
+  if (config.opsAdminApiToken) {
+    return { token: config.opsAdminApiToken, source: "explicit" };
+  }
+  const ops = await getOpsAdminToken(config);
+  if (ops) {
+    return ops;
+  }
+  const general = config.adminApiToken || config.SHOPIFY_ADMIN_API_TOKEN;
+  return general ? { token: general, source: "general" } : null;
+}
 
+async function getConfig(config) {
+  const storeDomain = config.storeDomain || config.PUBLIC_STORE_DOMAIN;
   if (!storeDomain) {
     throw new Error("PUBLIC_STORE_DOMAIN is not configured.");
   }
-
-  if (!adminToken) {
+  const credential = await resolveOpsAdminCredential(config);
+  if (!credential) {
     throw new Error(
       "OPS_ADMIN_API_TOKEN (or SHOPIFY_ADMIN_API_TOKEN) is not configured.",
     );
   }
-
-  return {
-    storeDomain,
-    adminToken,
-  };
+  return { storeDomain, credential };
 }
 
 function getOwnerId(ownerType, ownerId) {
@@ -401,16 +410,18 @@ function getOwnerId(ownerType, ownerId) {
 }
 
 export async function adminGraphql(config, query, variables = {}) {
-  const { adminToken, storeDomain } = getConfig(config);
+  const { credential, storeDomain } = await getConfig(config);
   const endpoint = `https://${storeDomain}/admin/api/${ADMIN_API_VERSION}/graphql.json`;
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Shopify-Access-Token": adminToken,
+  const response = await fetchWithOpsAdminToken(
+    config,
+    endpoint,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, variables }),
     },
-    body: JSON.stringify({ query, variables }),
-  });
+    { credential },
+  );
 
   if (!response.ok) {
     throw new Error(`Shopify Admin API request failed (${response.status}).`);
@@ -574,7 +585,7 @@ function uniqueSorted(values) {
 
 export async function listCurrentOrders(config, filters = {}) {
   const normalizedFilters = normalizeOpsFilters(filters);
-  const storeDomain = getConfig(config).storeDomain;
+  const storeDomain = config.storeDomain || config.PUBLIC_STORE_DOMAIN;
   const { orders: scanned, scanCapped } = await scanOrders(
     config,
     buildOrderSearchQuery(),
@@ -685,7 +696,7 @@ export async function getOrderDetail(config, orderId) {
     throw new Error("Order not found.");
   }
 
-  const storeDomain = getConfig(config).storeDomain;
+  const storeDomain = config.storeDomain || config.PUBLIC_STORE_DOMAIN;
   const order = mapOrderRow(data.order, storeDomain);
 
   return {
@@ -736,7 +747,7 @@ export async function getCustomerDetail(config, customerId) {
     throw new Error("Customer not found.");
   }
 
-  const storeDomain = getConfig(config).storeDomain;
+  const storeDomain = config.storeDomain || config.PUBLIC_STORE_DOMAIN;
 
   return {
     ...mapCustomerSummary(data.customer, storeDomain),

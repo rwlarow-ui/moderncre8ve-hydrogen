@@ -1,9 +1,16 @@
 #!/usr/bin/env node
 
 /**
- * Verifies the ops hub Admin token: reports which token is in use, checks it
+ * Verifies the ops hub Admin token: reports which token is in use (the stored,
+ * refreshing expiring token from the Ops database, the static
+ * OPS_ADMIN_API_TOKEN, or the SHOPIFY_ADMIN_API_TOKEN fallback), checks it
  * grants every scope the hub needs, lists any extra scopes it carries, and
- * makes one real orders read. Never prints the token.
+ * makes one real orders read. Never prints a token.
+ *
+ * A stored token is read and, when due, refreshed exactly as Oxygen does it
+ * (app/utils/ops-admin-token.server.js), so this needs OPS_SUPABASE_URL,
+ * OPS_SUPABASE_SECRET_KEY, OPS_CONNECTION_ENCRYPTION_KEY and, to refresh,
+ * OPS_SHOPIFY_CLIENT_ID / OPS_SHOPIFY_CLIENT_SECRET in .env.
  *
  * Usage: node scripts/verify-ops-token.mjs
  */
@@ -11,6 +18,10 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  getOpsAdminToken,
+  loadOpsAdminTokenStatus,
+} from "../app/utils/ops-admin-token.server.js";
 import { OPS_REQUIRED_SCOPES } from "../app/utils/ops-dashboard.server.js";
 
 const ENV_PATH = resolve(dirname(fileURLToPath(import.meta.url)), "..", ".env");
@@ -26,9 +37,13 @@ try {
 } catch {}
 
 const domain = process.env.PUBLIC_STORE_DOMAIN;
-const usingOpsToken = Boolean(process.env.OPS_ADMIN_API_TOKEN);
-const token =
-  process.env.OPS_ADMIN_API_TOKEN || process.env.SHOPIFY_ADMIN_API_TOKEN;
+const ops = await getOpsAdminToken(process.env);
+const credential =
+  ops ??
+  (process.env.SHOPIFY_ADMIN_API_TOKEN
+    ? { token: process.env.SHOPIFY_ADMIN_API_TOKEN, source: "general" }
+    : null);
+const token = credential?.token;
 
 if (!domain || !token) {
   console.error("PUBLIC_STORE_DOMAIN and an admin token are required.");
@@ -64,9 +79,24 @@ const granted = new Set(install.accessScopes.map((s) => s.handle));
 const missing = OPS_REQUIRED_SCOPES.filter((s) => !granted.has(s));
 const extra = [...granted].filter((s) => !OPS_REQUIRED_SCOPES.includes(s));
 
-console.log(
-  `Token in use: ${usingOpsToken ? "OPS_ADMIN_API_TOKEN" : "SHOPIFY_ADMIN_API_TOKEN (fallback)"}`,
-);
+const SOURCE_LABEL = {
+  stored: "stored expiring ops token (Ops database, refreshing)",
+  env: "OPS_ADMIN_API_TOKEN (static, non-expiring)",
+  general: "SHOPIFY_ADMIN_API_TOKEN (fallback)",
+};
+console.log(`Token in use: ${SOURCE_LABEL[credential.source]}`);
+const stored = await loadOpsAdminTokenStatus(process.env);
+if (stored.stored) {
+  console.log(
+    `Stored token: expires ${stored.expiresAt}; refresh token until ${stored.refreshExpiresAt ?? "unknown"}` +
+      `${stored.refreshFailing ? " — LAST REFRESH FAILED" : ""}` +
+      `${stored.canRefresh ? "" : " — can't refresh (OPS_SHOPIFY_CLIENT_ID/SECRET not set)"}`,
+  );
+} else if (stored.stored === null) {
+  console.log(
+    "Stored token: couldn't read (run scripts/sql/ops-admin-token.sql?)",
+  );
+}
 console.log(`App: ${install.app.title}`);
 console.log(`Scopes granted: ${granted.size}`);
 console.log(

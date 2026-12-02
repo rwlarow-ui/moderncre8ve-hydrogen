@@ -17,8 +17,14 @@ declare global {
     // declare additional Env parameter use in the fetch handler and Remix loader context here
     PUBLIC_GOOGLE_GTM_ID: string;
     SHOPIFY_ADMIN_API_TOKEN?: string;
-    /** Narrowly scoped token for the ops hub; preferred over SHOPIFY_ADMIN_API_TOKEN. */
+    /**
+     * Narrowly scoped static token for the ops hub; preferred over
+     * SHOPIFY_ADMIN_API_TOKEN. A stored expiring token (ADR-0011) wins over it.
+     */
     OPS_ADMIN_API_TOKEN?: string;
+    /** The ops Dev Dashboard app's client credentials, to refresh its expiring token (ADR-0011). */
+    OPS_SHOPIFY_CLIENT_ID?: string;
+    OPS_SHOPIFY_CLIENT_SECRET?: string;
     /** Production PO email (ADR-0001). Set as Oxygen env vars, never committed. */
     RESEND_API_KEY?: string;
     /** Verified Resend sender, e.g. "ModernCre8ve Orders <orders@moderncre8ve.com>". */

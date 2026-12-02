@@ -18,11 +18,21 @@ const serverInfo = {
 
 loadDotEnv();
 
-const config = {
-  PUBLIC_STORE_DOMAIN: process.env.PUBLIC_STORE_DOMAIN,
-  OPS_ADMIN_API_TOKEN: process.env.OPS_ADMIN_API_TOKEN,
-  SHOPIFY_ADMIN_API_TOKEN: process.env.SHOPIFY_ADMIN_API_TOKEN,
-};
+// The Ops database settings let this server use (and refresh) the stored
+// expiring ops token, exactly as Oxygen does (ADR-0011). Without them it
+// uses the static OPS_ADMIN_API_TOKEN, then SHOPIFY_ADMIN_API_TOKEN.
+const config = Object.fromEntries(
+  [
+    "PUBLIC_STORE_DOMAIN",
+    "OPS_ADMIN_API_TOKEN",
+    "SHOPIFY_ADMIN_API_TOKEN",
+    "OPS_SUPABASE_URL",
+    "OPS_SUPABASE_SECRET_KEY",
+    "OPS_CONNECTION_ENCRYPTION_KEY",
+    "OPS_SHOPIFY_CLIENT_ID",
+    "OPS_SHOPIFY_CLIENT_SECRET",
+  ].map((key) => [key, process.env[key]]),
+);
 
 let negotiatedProtocolVersion = "2024-11-05";
 let buffer = Buffer.alloc(0);

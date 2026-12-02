@@ -412,21 +412,86 @@ function poArea(f) {
   };
 }
 
+const utc = (iso) => `${iso.slice(0, 16).replace("T", " ")} UTC`;
+
+/**
+ * Where the ops Admin token comes from (ADR-0011). Only booleans and dates
+ * reach this function; see loadOpsAdminTokenStatus.
+ */
+export function opsTokenCheck(t, now) {
+  const label = "Ops token source";
+  if (!t) {
+    return check(label, undefined, "Couldn't check");
+  }
+  if (t.stored === null) {
+    return check(
+      label,
+      undefined,
+      "Couldn't read the stored token. Run scripts/sql/ops-admin-token.sql in the Ops database.",
+    );
+  }
+  if (t.stored) {
+    if (!t.canRefresh) {
+      return check(
+        label,
+        false,
+        "Stored, but it can't refresh: set OPS_SHOPIFY_CLIENT_ID and OPS_SHOPIFY_CLIENT_SECRET on Oxygen.",
+      );
+    }
+    if (t.refreshRejected) {
+      return check(
+        label,
+        false,
+        "Stored, but Shopify rejected its refresh token. Re-mint and seed with scripts/get-admin-token.mjs --ops.",
+      );
+    }
+    if (t.refreshFailing) {
+      return check(
+        label,
+        false,
+        "Stored, but the last refresh failed. It retries on the next request.",
+      );
+    }
+    const expiry = !t.expiresAt
+      ? "Expiry unknown"
+      : Date.parse(t.expiresAt) > Date.parse(now)
+        ? `Access token expires ${utc(t.expiresAt)}`
+        : `Access token expired ${utc(t.expiresAt)}; the next request refreshes it`;
+    const refresh = t.refreshExpiresAt
+      ? `; refresh token valid until ${t.refreshExpiresAt.slice(0, 10)}`
+      : "";
+    return check(label, true, `Stored and refreshing. ${expiry}${refresh}.`);
+  }
+  if (t.envToken) {
+    return check(
+      label,
+      false,
+      "Static OPS_ADMIN_API_TOKEN (never expires). Re-mint and seed it before turning on expiring tokens for the ops app.",
+    );
+  }
+  return check(label, false, "No ops token, so the forms can't save.");
+}
+
 function requestArea(f) {
   const r = f.requestForm;
+  // The forms only ever use the ops token, never SHOPIFY_ADMIN_API_TOKEN.
+  const formToken = f.opsToken
+    ? Boolean(f.opsToken.envToken || f.opsToken.stored)
+    : f.adminToken;
   const readable = r && !r.error;
   const recent =
     readable && r.lastRequestAt ? ageDays(r.lastRequestAt, f.now) <= 14 : false;
   return {
     id: "request-form",
     title: "Request this piece form",
-    stage: stageFrom([f.adminToken, f.requestEmail, recent]),
+    stage: stageFrom([formToken, f.requestEmail, recent]),
     checks: [
       check(
         "Shopify token for saving requests",
-        f.adminToken,
-        f.adminToken ? "Set on Oxygen" : "OPS_ADMIN_API_TOKEN not set",
+        formToken,
+        formToken ? "Set on Oxygen" : "OPS_ADMIN_API_TOKEN not set",
       ),
+      ...(f.opsToken ? [opsTokenCheck(f.opsToken, f.now)] : []),
       check(
         "Owner email for requests",
         f.requestEmail,
@@ -443,7 +508,7 @@ function requestArea(f) {
     next: nextFrom(
       [
         {
-          when: f.adminToken,
+          when: formToken,
           owner: "rob",
           text: "Set OPS_ADMIN_API_TOKEN on Oxygen.",
         },
@@ -628,6 +693,15 @@ function splitWork(f, areas) {
         by["request-form"].stage >= 4,
       text: "Blocking sales for the Warwick bed, Haven credenza and Vermonter bench. Check OPS_ADMIN_API_TOKEN and the request email settings on Oxygen, then send one test request.",
     },
+    ...(f.opsToken
+      ? [
+          {
+            title: "Move the ops Shopify token to expiring tokens",
+            done: opsTokenCheck(f.opsToken, f.now).ok,
+            text: "Run scripts/sql/ops-admin-token.sql, set OPS_SHOPIFY_CLIENT_ID and OPS_SHOPIFY_CLIENT_SECRET on Oxygen, re-mint and seed with scripts/get-admin-token.mjs --ops, and check the Ops token source row says Stored and refreshing. Only then turn on Admin API token expiry in the ops app's Dev Dashboard settings (docs/ops-hub-setup.md).",
+          },
+        ]
+      : []),
     {
       title: "Set up the PO email sender and dry run",
       done: Boolean(f.poEmail?.ok),
