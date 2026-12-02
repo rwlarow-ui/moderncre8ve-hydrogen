@@ -51,6 +51,7 @@ import { toBuildPackHtml } from "../app/utils/furniture-build-pack-sheets.js";
 import {
   applyConceptPatch,
   apronLayout,
+  bedLayout,
   COST_FIELDS,
   conceptErrors,
   conceptParts,
@@ -67,6 +68,7 @@ import {
   isBlocked,
   MATERIAL_FIELDS,
   materialSchedule,
+  overallSize,
   renderPrompt,
   seedFor,
 } from "../app/utils/furniture-studio.js";
@@ -130,7 +132,7 @@ function parameterProperties() {
 const parameterSchema = {
   type: "object",
   description:
-    "Any subset of the parameters of the concept's form, in mm (drawer counts are whole numbers). Cabinet and apron forms have different parameter sets; get_design_template lists both.",
+    "Any subset of the parameters of the concept's form, in mm (drawer counts are whole numbers). Each form (cabinet, apron, bed) has its own parameter set; get_design_template lists them.",
   properties: parameterProperties(),
   additionalProperties: false,
 };
@@ -163,7 +165,7 @@ const patchProperties = {
     type: "string",
     enum: FORM_KEYS,
     description:
-      "Template form: cabinet (left tower, right case, sled bases) or apron (slab-side desk with apron drawers). Switching form on an existing concept resets parameters to that form's seed values before applying any parameters given in the same call.",
+      "Template form: cabinet (left tower, right case, sled bases), apron (slab-side desk with apron drawers) or bed (platform bed with a wall-hung headboard panel and two floating nightstands). Switching form on an existing concept resets parameters to that form's seed values before applying any parameters given in the same call.",
   },
   name: { type: "string", maxLength: 140 },
   brief: { type: "string", maxLength: 4000, description: "Design intent" },
@@ -191,7 +193,7 @@ const TOOLS = [
   {
     name: "get_design_template",
     description:
-      "Describe the parametric furniture template and its two forms: cabinet (asymmetric vanity / desk: left drawer tower, right drawer case, bridge worktop, rear shelf, sled bases) and apron (slab-side desk: top on two full-height side panels, side-by-side drawers in an apron, open knee space). Returns each form's parameters with label and mm range and its seed concept, material and cost fields, the 10 prototype review gates, the design brief link and the export limits. Call this first.",
+      "Describe the parametric furniture template and its three forms: cabinet (asymmetric vanity / desk: left drawer tower, right drawer case, bridge worktop, rear shelf, sled bases), apron (slab-side desk: top on two full-height side panels, side-by-side drawers in an apron, open knee space) and bed (platform bed: rail box on splayed legs sized from the mattress, deck flush with the rails, wall-hung headboard panel carrying two one-drawer floating nightstands). Returns each form's parameters with label and mm range and its seed concept, material and cost fields, the 10 prototype review gates, the design brief link and the export limits. Call this first.",
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -209,7 +211,7 @@ const TOOLS = [
   {
     name: "save_concept",
     description:
-      "Create a concept or save the next immutable revision of one. Without id, starts from the seed of the given form (cabinet by default) or from fromId, and applies the given fields. With id, applies the fields to its latest revision; pass expectedRevision to refuse the save if someone else saved first. Rejected when values are out of range or the geometry collides (knee-room warnings are allowed). Design edits clear review checks.",
+      "Create a concept or save the next immutable revision of one. Without id, starts from the seed of the given form (cabinet by default) or from fromId, and applies the given fields. With id, applies the fields to its latest revision; pass expectedRevision to refuse the save if someone else saved first. Rejected when values are out of range or the geometry collides (advisory warnings are allowed: knee room, and a bed's nightstand-top and headboard heights). Design edits clear review checks.",
     inputSchema: {
       type: "object",
       properties: {
@@ -232,7 +234,7 @@ const TOOLS = [
   {
     name: "evaluate_concept",
     description:
-      "Dry-run a design change without saving: applies the fields to a saved concept (or the seed of the given form) and returns validation errors, design warnings, whether exports would be blocked, key derived dimensions (knee opening / clearance, drawer front sizes), part count and cost estimate.",
+      "Dry-run a design change without saving: applies the fields to a saved concept (or the seed of the given form) and returns validation errors, design warnings, whether exports would be blocked, key derived dimensions (knee opening / clearance, drawer front sizes; for a bed the frame size, mattress top and nightstand drawer), part count and cost estimate.",
     inputSchema: {
       type: "object",
       properties: { ...ref, ...patchProperties },
@@ -423,6 +425,27 @@ function summary(document) {
 
 function derived(document) {
   const p = document.parameters;
+  if (formOf(document) === "bed") {
+    const l = bedLayout(p);
+    return {
+      form: "bed",
+      frameMm: { width: round(l.width), length: round(l.length) },
+      overallMm: overallSize(document),
+      mattressTopMm: round(l.mattressTop),
+      underRailClearanceMm: round(l.railZ),
+      headboardNeededWidthMm: round(l.neededHeadboard),
+      nightstandDrawerFrontMm: {
+        width: round(l.openingW - 2 * p.gap),
+        height: round(l.openingH - 2 * p.gap),
+      },
+      nightstandDrawerBoxMm: {
+        width: round(l.boxW),
+        height: round(l.boxH),
+        depth: round(l.boxD),
+      },
+      partCount: conceptParts(document).length,
+    };
+  }
   if (formOf(document) === "apron") {
     const l = apronLayout(p);
     return {
@@ -458,7 +481,7 @@ const round = (n) => Math.round(n * 10) / 10;
 
 function baseDocument(args) {
   if (args.id) return readRevision(args.id, args.revision).document;
-  return seedFor(args.form === "apron" ? "apron" : "cabinet");
+  return seedFor(args.form ?? "cabinet");
 }
 
 /* ------------------------------ build pack ------------------------------- */
@@ -684,7 +707,7 @@ async function callTool(name, args) {
     case "get_design_template":
       return {
         template:
-          "Parametric vanity / desk with two forms. A concept without form is a cabinet.",
+          "Parametric furniture with three forms: cabinet and apron vanity / desks, and a platform bed. A concept without form is a cabinet.",
         units: "mm, USD",
         forms: Object.fromEntries(
           FORM_KEYS.map((form) => {
@@ -764,7 +787,7 @@ async function callTool(name, args) {
       } else {
         base = args.fromId
           ? readRevision(args.fromId).document
-          : seedFor(args.form === "apron" ? "apron" : "cabinet");
+          : seedFor(args.form ?? "cabinet");
         id = `${exportStem({ name: args.name || base.name })
           .replace(/-r0$/, "")
           .slice(0, 60)}-${randomUUID().slice(0, 8)}`;
