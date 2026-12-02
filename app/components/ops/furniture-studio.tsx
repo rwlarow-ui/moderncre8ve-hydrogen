@@ -26,6 +26,7 @@ import {
 } from "~/utils/furniture-build-pack-sheets";
 import {
   applyConceptPatch,
+  bedLayout,
   COST_FIELDS,
   cloneSeed,
   conceptErrors,
@@ -45,6 +46,7 @@ import {
   isBlocked,
   MATERIAL_FIELDS,
   materialSchedule,
+  overallSize,
   renderPrompt,
   seedFor,
 } from "~/utils/furniture-studio";
@@ -96,7 +98,7 @@ const usd = (n: number) =>
 
 export function Drawing({ concept, view }: { concept: Concept; view: View }) {
   const parts = conceptParts(concept);
-  const p = concept.parameters;
+  const size = overallSize(concept);
   const project = ([x, y, z]: number[]) =>
     view === "front"
       ? [x, -z]
@@ -134,7 +136,7 @@ export function Drawing({ concept, view }: { concept: Concept; view: View }) {
       className="h-auto w-full"
       viewBox={`${minX} ${minY} ${w} ${h}`}
       role="img"
-      aria-label={`${view} component study, ${p.width} millimeters wide`}
+      aria-label={`${view} component study, ${size.width} millimeters wide`}
     >
       <defs>
         <pattern id="cane" width="9" height="9" patternUnits="userSpaceOnUse">
@@ -172,11 +174,35 @@ export function Drawing({ concept, view }: { concept: Concept; view: View }) {
           );
         })}
       <text x={minX + 12} y={minY + h - 18} fill="#695d50" fontSize="19">
-        {view.toUpperCase()} · {p.width} W × {p.depth} D × {p.height} H mm ·
-        STUDY
+        {view.toUpperCase()} · {size.width} W × {size.depth} D × {size.height} H
+        mm · STUDY
       </text>
     </svg>
   );
+}
+
+/** The four headline dimensions (mm) shown under the drawing. */
+function dimensionReadout(
+  form: ReturnType<typeof formOf>,
+  p: Concept["parameters"],
+): [number, string][] {
+  if (form === "bed") {
+    const l = bedLayout(p);
+    return [
+      [Math.round(l.width), "Frame width"],
+      [Math.round(l.length), "Frame length"],
+      [Math.round(l.mattressTop), "Mattress top"],
+      [p.standTop, "Nightstand top"],
+    ];
+  }
+  return [
+    [p.width, "Width"],
+    [p.depth, "Depth"],
+    [p.height, "Worktop"],
+    form === "apron"
+      ? [p.height - p.top - p.apron, "Knee clearance"]
+      : [p.width - p.leftWidth - p.rightWidth, "Knee opening"],
+  ];
 }
 
 export function FurnitureStudio() {
@@ -225,10 +251,7 @@ export function FurnitureStudio() {
   const schedule = valid ? materialSchedule(draft) : null;
   const p = draft.parameters;
   const form = formOf(draft);
-  const knee: [number, string] =
-    form === "apron"
-      ? [p.height - p.top - p.apron, "Knee clearance"]
-      : [p.width - p.leftWidth - p.rightWidth, "Knee opening"];
+  const readout = dimensionReadout(form, p);
 
   /** Any design edit clears the review checks, as in the original studio. */
   const edit = (next: Concept) => setDraft({ ...next, checks: {} });
@@ -427,12 +450,7 @@ export function FurnitureStudio() {
                 </p>
               )}
               <dl className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
-                {[
-                  [p.width, "Width"],
-                  [p.depth, "Depth"],
-                  [p.height, "Worktop"],
-                  knee,
-                ].map(([value, label]) => (
+                {readout.map(([value, label]) => (
                   <div key={label} className="border-line-subtle border-l pl-3">
                     <dt className="text-body-subtle">{label} mm</dt>
                     <dd className="font-sans text-xl">{value}</dd>

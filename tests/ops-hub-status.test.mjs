@@ -253,3 +253,25 @@ test("ops token source row: stored and refreshing, or static env, with the next 
   assert.equal(robStep(base).done, false);
   assert.equal(robStep(stored).done, true);
 });
+
+test("the request form is in use without the optional owner email", () => {
+  const base = today();
+  const working = buildOpsStatus({
+    ...base,
+    requestEmail: false,
+    requestForm: { lastRequestAt: "2026-11-19T12:00:00Z" },
+  });
+  const area = working.areas.find((a) => a.id === "request-form");
+  assert.equal(area.stage, 4);
+  assert.match(area.next.text, /^Optional:/);
+  assert.equal(step(working.rob, "Get the Request this piece form").done, true);
+
+  const untested = buildOpsStatus(base);
+  const before = untested.areas.find((a) => a.id === "request-form");
+  assert.equal(before.stage, 2);
+  assert.match(before.next.text, /test request/);
+  assert.equal(
+    step(untested.rob, "Get the Request this piece form").done,
+    false,
+  );
+});

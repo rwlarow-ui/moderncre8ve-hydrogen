@@ -9,6 +9,8 @@ import {
   APRON_SEED,
   applyConceptPatch,
   apronLayout,
+  BED_SEED,
+  bedLayout,
   cloneSeed,
   conceptErrors,
   conceptParts,
@@ -16,6 +18,7 @@ import {
   designIssues,
   isBlocked,
   materialSchedule,
+  overallSize,
   renderPrompt,
   SEED_CONCEPT,
   toCadQuery,
@@ -252,6 +255,20 @@ test("apron cost, prompt and form switching", () => {
   const back = applyConceptPatch(switched, { form: "cabinet" });
   assert.deepEqual(back.parameters, SEED_CONCEPT.parameters);
 
+  // Cost allowances follow the form too; an explicit cost patch still wins.
+  assert.deepEqual(switched.costs, APRON_SEED.costs);
+  assert.equal(switched.costs.cane, 0);
+  assert.equal(
+    costEstimate(applyConceptPatch(SEED_CONCEPT, { form: "apron" })).total,
+    costEstimate(APRON_SEED).total,
+  );
+  assert.deepEqual(back.costs, SEED_CONCEPT.costs);
+  assert.equal(
+    applyConceptPatch(SEED_CONCEPT, { form: "apron", costs: { hours: 20 } })
+      .costs.hours,
+    20,
+  );
+
   const cabinetRanges = cloneSeed();
   cabinetRanges.form = "apron";
   assert.ok(
@@ -270,6 +287,115 @@ test("apron cost, prompt and form switching", () => {
       /Unknown form/,
     );
   }
+});
+
+/* ------------------------------- bed form ------------------------------- */
+
+test("bed seed is valid, sized from the mattress and parts don't collide", () => {
+  assert.deepEqual(conceptErrors(BED_SEED), []);
+  assert.deepEqual(designIssues(BED_SEED), []);
+  assert.equal(isBlocked(BED_SEED), false);
+  const p = BED_SEED.parameters;
+  const l = bedLayout(p);
+  assert.equal(l.width, p.mattressWidth + 2 * p.reveal);
+  assert.equal(l.length, p.mattressLength + p.reveal);
+  const parts = conceptParts(BED_SEED);
+  // 4 rails, spine, 2 cleats, 2 deck panels, 6 legs, panel, French cleat,
+  // 2 × (top, bottom, 2 sides, back, front, 2 box sides, 2 box ends, bottom)
+  assert.equal(parts.length, 39);
+  for (let i = 0; i < parts.length; i++)
+    for (let j = i + 1; j < parts.length; j++) {
+      const [a, b] = [parts[i], parts[j]];
+      if (a.material === "drawer" && b.material === "drawer") continue;
+      assert.ok(!overlap(a, b), `${a.label} overlaps ${b.label}`);
+    }
+  // Deck flush with the rail tops; legs reach the underside of the rails.
+  const deck = find(parts, "Left deck panel");
+  assert.equal(deck.z + deck.h, p.deckHeight);
+  assert.equal(find(parts, "Left side rail").z + p.railHeight, p.deckHeight);
+  assert.equal(find(parts, "Foot left leg").h, l.railZ);
+  // Nightstands hang on the panel face, outside the frame.
+  const stand = find(parts, "Left nightstand top");
+  assert.equal(stand.y + stand.d, l.length);
+  assert.equal(stand.x + stand.w, -p.standGap);
+  assert.equal(find(parts, "Headboard panel").y, l.length);
+  assert.deepEqual(overallSize(BED_SEED), {
+    width: p.headboardWidth,
+    depth: Math.round(l.length + p.panel + 20),
+    height: p.headboardHeight,
+  });
+  assert.equal(costEstimate(BED_SEED).drawers, 2);
+  assert.equal(toCsv(BED_SEED).split("\n").length, parts.length + 1);
+});
+
+test("bed checks: heights are advisory, collisions block", () => {
+  // The narrowest / shallowest nightstand in range still takes a drawer box.
+  const tight = applyConceptPatch(BED_SEED, {
+    parameters: {
+      standWidth: 300,
+      standDepth: 280,
+      case: 25,
+      slideAllowance: 60,
+    },
+  });
+  assert.ok(bedLayout(tight.parameters).boxW >= 150);
+  assert.ok(bedLayout(tight.parameters).boxD >= 200);
+
+  const low = applyConceptPatch(BED_SEED, {
+    parameters: { standTop: 420, headboardHeight: 900 },
+  });
+  assert.deepEqual(designIssues(low), [
+    "Nightstand top is 160 mm below the mattress top (study target within 100 mm).",
+  ]);
+  assert.equal(isBlocked(low), false);
+  const lowHead = applyConceptPatch(BED_SEED, {
+    parameters: { headboardHeight: 900, standTop: 600, mattressThickness: 400 },
+  });
+  assert.match(designIssues(lowHead).join(" "), /Headboard rises 200 mm/);
+  assert.equal(isBlocked(lowHead), false);
+
+  for (const [parameters, wording] of [
+    [{ headboardWidth: 2400 }, /overhang the headboard panel: .* 2684 mm/],
+    [{ headboardBottom: 400 }, /hang below the headboard panel/],
+    [{ deckHeight: 200, railHeight: 180 }, /within 50 mm of the floor/],
+    [{ standHeight: 120, case: 25 }, /too shallow for a drawer/],
+  ]) {
+    const d = applyConceptPatch(BED_SEED, { parameters });
+    assert.deepEqual(conceptErrors(d), [], JSON.stringify(parameters));
+    assert.match(designIssues(d).join(" "), wording);
+    assert.equal(isBlocked(d), true, JSON.stringify(parameters));
+  }
+});
+
+test("bed prompt and form switching", () => {
+  const prompt = renderPrompt(BED_SEED);
+  assert.match(prompt, /platform bed with floating nightstands/);
+  assert.match(prompt, /Exactly 2 floating nightstands/);
+  assert.match(prompt, /1604 mm wide and 2072 mm long/);
+  assert.doesNotMatch(prompt, /rattan|leather|sled/i);
+  assert.ok(prompt.length <= 1500);
+
+  const switched = applyConceptPatch(APRON_SEED, {
+    form: "bed",
+    parameters: { mattressWidth: 1930 },
+  });
+  assert.equal(switched.form, "bed");
+  assert.equal(switched.parameters.mattressWidth, 1930);
+  assert.equal(switched.parameters.deckHeight, BED_SEED.parameters.deckHeight);
+  assert.equal(switched.name, APRON_SEED.name);
+  assert.deepEqual(conceptErrors(switched), []);
+  assert.throws(
+    () => applyConceptPatch(BED_SEED, { parameters: { width: 1200 } }),
+    /Unknown parameter "width"/,
+  );
+  // A king mattress needs a wider headboard to carry the nightstands.
+  assert.match(designIssues(switched).join(" "), /overhang the headboard/);
+  assert.equal(
+    isBlocked(
+      applyConceptPatch(switched, { parameters: { headboardWidth: 3200 } }),
+    ),
+    false,
+  );
 });
 
 /* ------------------------------ MCP server ------------------------------ */
@@ -394,7 +520,37 @@ test("MCP server lists tools and saves, revises and exports a concept", async ()
     assert.deepEqual(Object.keys(template.structuredContent.forms), [
       "cabinet",
       "apron",
+      "bed",
     ]);
+    assert.equal(template.structuredContent.forms.bed.parameters.length, 22);
+
+    const bed = await s.call("save_concept", {
+      form: "bed",
+      name: "King bed",
+      parameters: { mattressWidth: 1930, headboardWidth: 3200 },
+    });
+    assert.ok(!bed.isError, bed.content[0].text);
+    assert.equal(bed.structuredContent.document.form, "bed");
+    assert.equal(bed.structuredContent.derived.form, "bed");
+    assert.deepEqual(bed.structuredContent.derived.frameMm, {
+      width: 2010,
+      length: 2072,
+    });
+    assert.equal(bed.structuredContent.derived.mattressTopMm, 580);
+    const overhang = await s.call("save_concept", {
+      id: bed.structuredContent.id,
+      parameters: { headboardWidth: 2600 },
+    });
+    assert.equal(overhang.isError, true);
+    assert.match(overhang.content[0].text, /overhang the headboard/);
+    const bedPrompt = await s.call("build_render_prompt", {
+      id: bed.structuredContent.id,
+    });
+    assert.match(bedPrompt.structuredContent.prompt, /floating nightstands/);
+    const noPack = await s.call("get_build_pack", {
+      id: bed.structuredContent.id,
+    });
+    assert.equal(noPack.isError, true);
 
     const apron = await s.call("save_concept", {
       form: "apron",

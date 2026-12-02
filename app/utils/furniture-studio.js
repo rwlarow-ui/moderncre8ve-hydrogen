@@ -13,9 +13,9 @@
  * movement, runner machining, loads and tolerances are unresolved.
  */
 
-/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"} ParamKey */
+/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"|"mattressWidth"|"mattressLength"|"mattressThickness"|"reveal"|"deckHeight"|"railHeight"|"deck"|"legInset"|"headboardWidth"|"headboardHeight"|"headboardBottom"|"panel"|"standWidth"|"standDepth"|"standHeight"|"standTop"|"standGap"|"case"} ParamKey */
 /** @typedef {Record<ParamKey, number>} Parameters */
-/** @typedef {"cabinet"|"apron"} Form */
+/** @typedef {"cabinet"|"apron"|"bed"} Form */
 /** @typedef {{oak:number; drawer:number; cane:number; leather:number; slide:number; other:number; finish:number; hours:number; rate:number; packaging:number; contingency:number}} Costs */
 /** @typedef {{form?:Form; name:string; brief:string; wood:string; finish:string; cane:string; leather:string; parameters:Parameters; checks:Record<string, boolean>; costs:Costs}} Concept */
 /** @typedef {{id:string; label:string; material:"oak"|"drawer"|"cane"|"leather"; x:number; y:number; z:number; w:number; d:number; h:number; note:string}} Part */
@@ -70,6 +70,40 @@ export const APRON_FIELDS = [
   ["slideAllowance", "Total runner width allowance", 20, 60],
 ];
 
+/**
+ * Platform bed with a wall-hung headboard panel and two floating nightstands
+ * (sketches in docs/furniture-studio/sketches/). The frame is a rail box on
+ * splayed legs, the deck sits flush with the rail tops and the mattress sits
+ * on it, pushed to the head end; the frame shows a reveal at the sides and
+ * foot. y = 0 is the foot, the headboard panel is at the head (wall) end and
+ * the nightstands hang on its face beside the frame, one drawer each.
+ * @type {ReadonlyArray<readonly [ParamKey, string, number, number]>}
+ */
+export const BED_FIELDS = [
+  ["mattressWidth", "Mattress width", 990, 1940],
+  ["mattressLength", "Mattress length", 1900, 2140],
+  ["mattressThickness", "Mattress thickness", 150, 400],
+  ["reveal", "Frame reveal beyond mattress (sides and foot)", 0, 120],
+  ["deckHeight", "Platform deck height", 200, 500],
+  ["railHeight", "Frame rail height", 100, 300],
+  ["rail", "Rail thickness", 18, 45],
+  ["deck", "Deck panel thickness", 12, 25],
+  ["leg", "Leg section", 40, 90],
+  ["legInset", "Leg inset from head and foot", 40, 400],
+  ["headboardWidth", "Headboard panel width", 1200, 3800],
+  ["headboardHeight", "Headboard top above floor", 900, 1500],
+  ["headboardBottom", "Headboard bottom above floor", 0, 400],
+  ["panel", "Headboard panel thickness", 18, 40],
+  ["standWidth", "Nightstand width", 300, 650],
+  ["standDepth", "Nightstand depth", 280, 450],
+  ["standHeight", "Nightstand box height", 120, 260],
+  ["standTop", "Nightstand top above floor", 400, 750],
+  ["standGap", "Gap between frame and nightstand", 0, 200],
+  ["case", "Nightstand case thickness", 18, 25],
+  ["gap", "Drawer front gap", 2, 5],
+  ["slideAllowance", "Total runner width allowance", 20, 60],
+];
+
 /** Template forms. A concept without `form` is a cabinet (older saves). */
 export const FORMS = /** @type {const} */ ({
   cabinet: {
@@ -86,13 +120,20 @@ export const FORMS = /** @type {const} */ ({
     fields: APRON_FIELDS,
     integerFields: ["drawers"],
   },
+  bed: {
+    label: "Platform bed with floating nightstands",
+    description:
+      "Rail-box platform on splayed legs, deck flush with the rails, wall-hung headboard panel carrying two one-drawer nightstands.",
+    fields: BED_FIELDS,
+    integerFields: /** @type {ParamKey[]} */ ([]),
+  },
 });
 
 export const FORM_KEYS = /** @type {Form[]} */ (Object.keys(FORMS));
 
 /** @param {{form?: unknown}} d @returns {Form} */
 export function formOf(d) {
-  return d?.form === "apron" ? "apron" : "cabinet";
+  return d?.form === "apron" || d?.form === "bed" ? d.form : "cabinet";
 }
 
 /** Parameter fields for a concept's form. @param {{form?: unknown}} d */
@@ -225,9 +266,61 @@ export const APRON_SEED = {
   },
 };
 
+/** @type {Concept} */
+export const BED_SEED = {
+  form: "bed",
+  name: "Oak platform bed with floating nightstands",
+  brief:
+    "Queen platform bed in the MODERNCRE8VE Japandi line. A low rail-box platform on splayed tapered legs, the deck flush with the rails and a slim reveal around the mattress. A wide wall-hung headboard panel runs past the bed and carries two floating one-drawer nightstands, handle-free with a finger grip under each front.",
+  wood: "Light natural white oak",
+  finish: "Matte clear finish — sample pending",
+  cane: "None",
+  leather: "None — handle-free fronts (finger grip under the front)",
+  parameters: {
+    mattressWidth: 1524,
+    mattressLength: 2032,
+    mattressThickness: 280,
+    reveal: 40,
+    deckHeight: 300,
+    railHeight: 180,
+    rail: 25,
+    deck: 18,
+    leg: 55,
+    legInset: 150,
+    headboardWidth: 2900,
+    headboardHeight: 1100,
+    headboardBottom: 150,
+    panel: 22,
+    standWidth: 480,
+    standDepth: 380,
+    standHeight: 160,
+    standTop: 560,
+    standGap: 60,
+    case: 18,
+    gap: 3,
+    slideAllowance: 26,
+  },
+  checks: {},
+  costs: {
+    oak: 780,
+    drawer: 60,
+    cane: 0,
+    leather: 0,
+    slide: 47.5,
+    other: 90,
+    finish: 120,
+    hours: 22,
+    rate: 65,
+    packaging: 220,
+    contingency: 15,
+  },
+};
+
+const SEEDS = { cabinet: SEED_CONCEPT, apron: APRON_SEED, bed: BED_SEED };
+
 /** @param {Form} form */
 export const seedFor = (form) =>
-  structuredClone(form === "apron" ? APRON_SEED : SEED_CONCEPT);
+  structuredClone(Object.hasOwn(SEEDS, form) ? SEEDS[form] : SEED_CONCEPT);
 
 export const EXPORT_NOTICE =
   "CONCEPT STUDY — NOT FOR MANUFACTURE. All dimensions mm. Joinery, runner machining, sculpted profiles, loads and tolerances require engineering and prototype validation.";
@@ -350,6 +443,7 @@ export function validConcept(value) {
  */
 export function designIssues(d) {
   if (formOf(d) === "apron") return apronIssues(d);
+  if (formOf(d) === "bed") return bedIssues(d);
   const p = d.parameters;
   const warnings = [];
   if (p.width <= p.leftWidth + p.rightWidth)
@@ -438,14 +532,100 @@ function apronIssues(d) {
   return warnings;
 }
 
+/** Mattress-top comfort band for a nightstand top (study target). */
+const BED_STAND_TOLERANCE = 100;
+/** Headboard showing above the mattress top (study target). */
+const BED_HEADBOARD_RISE = 250;
+
+/**
+ * Derived bed geometry shared by the checks, parts and summaries.
+ * @param {Parameters} p
+ */
+export function bedLayout(p) {
+  const width = p.mattressWidth + 2 * p.reveal;
+  const length = p.mattressLength + p.reveal;
+  const railZ = p.deckHeight - p.railHeight;
+  const innerW = width - 2 * p.rail;
+  const deckHalf = (innerW - p.rail) / 2;
+  const standZ = p.standTop - p.standHeight;
+  const openingW = p.standWidth - 2 * p.case;
+  const openingH = p.standHeight - 2 * p.case;
+  const standsX = [-p.standGap - p.standWidth, width + p.standGap];
+  return {
+    width,
+    length,
+    railZ,
+    innerW,
+    innerL: length - 2 * p.rail,
+    deckHalf,
+    mattressTop: p.deckHeight + p.mattressThickness,
+    headX: (width - p.headboardWidth) / 2,
+    standsX,
+    standZ,
+    standY: length - p.standDepth,
+    openingW,
+    openingH,
+    boxW: openingW - p.slideAllowance,
+    boxH: openingH - 25,
+    boxD: p.standDepth - 2 * p.case - 20,
+    /** Width the headboard panel needs to carry both nightstands. */
+    neededHeadboard: width + 2 * (p.standGap + p.standWidth),
+  };
+}
+
+/** @param {Concept} d */
+function bedIssues(d) {
+  const p = d.parameters;
+  const l = bedLayout(p);
+  const warnings = [];
+  if (p.headboardWidth < l.neededHeadboard)
+    warnings.push(
+      `Nightstands overhang the headboard panel: it needs to be at least ${Math.ceil(l.neededHeadboard)} mm wide. Widen the headboard, narrow the nightstands or close the gap.`,
+    );
+  if (l.standZ < p.headboardBottom + 50)
+    warnings.push(
+      "Nightstands hang below the headboard panel. Raise the nightstand top, reduce the box height or lower the panel.",
+    );
+  if (p.standTop > p.headboardHeight - 100)
+    warnings.push(
+      "Nightstands reach the top of the headboard panel. Lower the nightstand top or raise the headboard.",
+    );
+  if (l.railZ < 50)
+    warnings.push(
+      "Frame rails come within 50 mm of the floor. Lower the rail height or raise the deck.",
+    );
+  if (l.boxH < 50)
+    warnings.push(
+      "Nightstand box is too shallow for a drawer. Increase the box height or reduce the case thickness.",
+    );
+  const offset = Math.round(p.standTop - l.mattressTop);
+  if (Math.abs(offset) > BED_STAND_TOLERANCE)
+    warnings.push(
+      `Nightstand top is ${Math.abs(offset)} mm ${offset > 0 ? "above" : "below"} the mattress top (study target within ${BED_STAND_TOLERANCE} mm).`,
+    );
+  const rise = Math.round(p.headboardHeight - l.mattressTop);
+  if (rise < BED_HEADBOARD_RISE)
+    warnings.push(
+      `Headboard rises ${rise} mm above the mattress top (study target ${BED_HEADBOARD_RISE} mm or more).`,
+    );
+  return warnings;
+}
+
+/** Warnings that advise but don't block saving or exports. */
+const ADVISORY_PREFIXES = ["Knee", "Nightstand top", "Headboard rises"];
+
+/** @param {string} warning */
+export const isAdvisory = (warning) =>
+  ADVISORY_PREFIXES.some((prefix) => warning.startsWith(prefix));
+
 /**
  * True when exports should be withheld: invalid input or a geometry warning
- * other than the advisory knee-opening one.
+ * that isn't advisory (knee room, bed nightstand / headboard heights).
  * @param {unknown} d
  */
 export function isBlocked(d) {
   if (!validConcept(d)) return true;
-  return designIssues(d).some((w) => !w.startsWith("Knee"));
+  return designIssues(d).some((w) => !isAdvisory(w));
 }
 
 /**
@@ -494,6 +674,10 @@ export function conceptParts(d) {
   const add = partAdder(out);
   if (formOf(d) === "apron") {
     apronParts(p, add);
+    return out;
+  }
+  if (formOf(d) === "bed") {
+    bedParts(p, add);
     return out;
   }
   add(
@@ -815,6 +999,235 @@ function apronParts(p, add) {
   });
 }
 
+/**
+ * Bed components. y = 0 is the foot; the headboard panel stands behind the
+ * head rail against the wall, and the nightstands hang on its face.
+ * @param {Parameters} p
+ * @param {ReturnType<typeof partAdder>} add
+ */
+function bedParts(p, add) {
+  const l = bedLayout(p);
+  const W = l.width;
+  const L = l.length;
+  const deckZ = p.deckHeight - p.deck;
+  for (const [label, x] of [
+    ["Left side rail", 0],
+    ["Right side rail", W - p.rail],
+  ])
+    add(
+      label,
+      "oak",
+      x,
+      0,
+      l.railZ,
+      p.rail,
+      L,
+      p.railHeight,
+      "Corner joint (bed-rail fittings or bolts) and leg attachment unresolved",
+    );
+  for (const [label, y] of [
+    ["Foot rail", 0],
+    ["Head rail", L - p.rail],
+  ])
+    add(label, "oak", p.rail, y, l.railZ, l.innerW, p.rail, p.railHeight);
+  add(
+    "Centre spine",
+    "oak",
+    (W - p.rail) / 2,
+    p.rail,
+    l.railZ,
+    p.rail,
+    l.innerL,
+    p.railHeight - p.deck,
+    "Carries the deck seam; joint to the end rails unresolved",
+  );
+  for (const [label, x] of [
+    ["Left deck cleat", p.rail],
+    ["Right deck cleat", W - p.rail - 25],
+  ])
+    add(
+      label,
+      "oak",
+      x,
+      p.rail,
+      deckZ - 40,
+      25,
+      l.innerL,
+      40,
+      "Glued and screwed to the rail; deck rests on it",
+    );
+  for (const [label, x] of [
+    ["Left deck panel", p.rail],
+    ["Right deck panel", (W + p.rail) / 2],
+  ])
+    add(
+      label,
+      "oak",
+      x,
+      p.rail,
+      deckZ,
+      l.deckHalf,
+      l.innerL,
+      p.deck,
+      "Sheet panel flush with the rail tops; ventilation holes pending",
+    );
+  const legNote =
+    "Splayed, tapered leg study blank; angle, taper and mounting plate pending";
+  const legH = l.railZ;
+  for (const [label, y] of [
+    ["Foot", p.legInset],
+    ["Head", L - p.legInset - p.leg],
+  ])
+    for (const [side, x] of [
+      ["left", 0],
+      ["right", W - p.leg],
+    ])
+      add(`${label} ${side} leg`, "oak", x, y, 0, p.leg, p.leg, legH, legNote);
+  for (const [label, y] of [
+    ["Centre leg (foot)", L / 3 - p.leg / 2],
+    ["Centre leg (head)", (2 * L) / 3 - p.leg / 2],
+  ])
+    add(label, "oak", (W - p.leg) / 2, y, 0, p.leg, p.leg, legH, legNote);
+
+  const panelH = p.headboardHeight - p.headboardBottom;
+  add(
+    "Headboard panel",
+    "oak",
+    l.headX,
+    L,
+    p.headboardBottom,
+    p.headboardWidth,
+    p.panel,
+    panelH,
+    "Veneered sheet or solid panel; wall-hung, grain horizontal",
+  );
+  add(
+    "Headboard French cleat",
+    "oak",
+    l.headX + 100,
+    L + p.panel,
+    p.headboardHeight - 200,
+    p.headboardWidth - 200,
+    20,
+    80,
+    "Wall half fixed to studs; load rating for the nightstands unresolved",
+  );
+
+  l.standsX.forEach((sx, i) => {
+    const name = i === 0 ? "Left nightstand" : "Right nightstand";
+    const y0 = l.standY;
+    const z0 = l.standZ;
+    const sideH = p.standHeight - 2 * p.case;
+    for (const [part, z] of [
+      ["bottom", z0],
+      ["top", p.standTop - p.case],
+    ])
+      add(
+        `${name} ${part}`,
+        "oak",
+        sx,
+        y0,
+        z,
+        p.standWidth,
+        p.standDepth,
+        p.case,
+      );
+    for (const [part, x] of [
+      ["left side", sx],
+      ["right side", sx + p.standWidth - p.case],
+    ])
+      add(
+        `${name} ${part}`,
+        "oak",
+        x,
+        y0,
+        z0 + p.case,
+        p.case,
+        p.standDepth,
+        sideH,
+      );
+    add(
+      `${name} back`,
+      "oak",
+      sx + p.case,
+      L - p.case,
+      z0 + p.case,
+      l.openingW,
+      p.case,
+      sideH,
+      "Hangs on a cleat screwed through the headboard panel; fixing unresolved",
+    );
+    const front = `${name} drawer`;
+    add(
+      `${front} front`,
+      "oak",
+      sx + p.case + p.gap,
+      y0,
+      z0 + p.case + p.gap,
+      l.openingW - 2 * p.gap,
+      p.case,
+      l.openingH - 2 * p.gap,
+      "Slab front, handle-free; finger-grip profile under the front pending",
+    );
+    const boxX = sx + p.case + p.slideAllowance / 2;
+    const boxY = y0 + p.case + 5;
+    const boxZ = z0 + p.case + 10;
+    for (const bx of [boxX, boxX + l.boxW - 15])
+      add(
+        `${front} box side`,
+        "drawer",
+        bx,
+        boxY,
+        boxZ,
+        15,
+        l.boxD,
+        l.boxH,
+        "15 mm study box; slide notches and dovetails unresolved",
+      );
+    for (const by of [boxY, boxY + l.boxD - 15])
+      add(
+        `${front} box end`,
+        "drawer",
+        boxX + 15,
+        by,
+        boxZ,
+        l.boxW - 30,
+        15,
+        l.boxH,
+      );
+    add(
+      `${front} bottom`,
+      "drawer",
+      boxX,
+      boxY,
+      boxZ,
+      l.boxW,
+      l.boxD,
+      6,
+      "6 mm bottom study; groove allowance and load capacity unresolved",
+    );
+  });
+}
+
+/**
+ * Overall bounding box of the concept's parts (mm): every form has a size
+ * even when it isn't a parameter (the bed's comes from mattress + reveal).
+ * @param {Concept} d
+ */
+export function overallSize(d) {
+  const parts = conceptParts(d);
+  const span = (lo, size) => {
+    const min = Math.min(...parts.map((x) => x[lo]));
+    const max = Math.max(...parts.map((x) => x[lo] + x[size]));
+    return Math.round(max - min);
+  };
+  return {
+    width: span("x", "w"),
+    depth: span("y", "d"),
+    height: span("z", "h"),
+  };
+}
+
 /** Cubic millimetres in one board foot (144 in³). */
 const MM3_PER_BOARD_FOOT = 2359737.216;
 
@@ -850,10 +1263,13 @@ export function materialSchedule(d) {
  */
 export function costEstimate(d) {
   const c = d.costs;
+  const form = formOf(d);
   const drawers =
-    formOf(d) === "apron"
+    form === "apron"
       ? d.parameters.drawers
-      : d.parameters.leftDrawers + d.parameters.rightDrawers;
+      : form === "bed"
+        ? 2
+        : d.parameters.leftDrawers + d.parameters.rightDrawers;
   const materials =
     c.oak +
     c.drawer +
@@ -886,6 +1302,13 @@ const briefLead = (d) =>
  */
 export function renderPrompt(d) {
   const p = d.parameters;
+  if (formOf(d) === "bed") {
+    const l = bedLayout(p);
+    return `Photorealistic interior product visualization of a premium MODERNCRE8VE platform bed with floating nightstands. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Low rail-box platform ${Math.round(l.width)} mm wide and ${Math.round(l.length)} mm long, deck ${p.deckHeight} mm above the floor, on six slim splayed tapered legs; the mattress sits on the platform with a ${p.reveal} mm wood reveal at the sides and foot, plain white bedding. Behind it a single wide wood headboard panel ${p.headboardWidth} mm wide hangs on the wall from ${p.headboardBottom} mm to ${p.headboardHeight} mm above the floor. Exactly 2 floating nightstands, one each side, mounted on the headboard panel with no legs, each ${p.standWidth} mm wide with exactly 1 handle-free drawer. Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed and both nightstands in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
+      0,
+      1500,
+    );
+  }
   if (formOf(d) === "apron") {
     const l = apronLayout(p);
     const [first, ...rest] = l.openings;
@@ -1059,9 +1482,12 @@ export function applyConceptPatch(base, patch = {}) {
   if (patch.form !== undefined && patch.form !== formOf(next)) {
     if (!FORM_KEYS.includes(patch.form))
       throw new Error(`Unknown form "${patch.form}".`);
-    // A form has its own parameter set: start from that form's seed values.
+    // A form has its own parameters and cost allowances (an apron has no cane
+    // or leather): start from that form's seed values, then apply the patch.
+    const seed = seedFor(patch.form);
     next.form = patch.form;
-    next.parameters = seedFor(patch.form).parameters;
+    next.parameters = seed.parameters;
+    next.costs = seed.costs;
     designChanged = true;
   }
   for (const key of TEXT_KEYS) {
