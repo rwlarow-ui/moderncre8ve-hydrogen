@@ -17,6 +17,7 @@ import {
   cutListRows,
   frac16,
   MM_PER_IN,
+  parseLength,
   toAssemblyJson,
   toCutListCsv,
   toGlb,
@@ -64,6 +65,7 @@ import {
 
 type Concept = ReturnType<typeof cloneSeed>;
 type Part = ReturnType<typeof conceptParts>[number];
+type ParamKey = Parameters<typeof unitOf>[0];
 /** Stored draft / JSON export shape (untrusted until conceptErrors passes). */
 type ConceptFile = { document?: Concept; revision?: number };
 type Tab = "design" | "materials" | "render" | "release" | "build";
@@ -101,6 +103,55 @@ const usd = (n: number) =>
     currency: "USD",
     maximumFractionDigits: 0,
   });
+
+/**
+ * A length parameter typed in inches (owner rule: shop-facing numbers are
+ * imperial). Shows the nearest 1/16 and accepts "2 3/16", "2-3/16", "2.1875",
+ * "60"" or "1524 mm"; the model value stays exact mm, so an untouched field
+ * never moves by the 1/16 rounding.
+ */
+function InchInput({
+  mm: value,
+  invalid,
+  onChange,
+}: {
+  mm: number;
+  invalid: boolean;
+  onChange: (mm: number) => void;
+}) {
+  const [text, setText] = useState<string | null>(null);
+  const shown = Number.isFinite(value) ? `${inches(value)}"` : "";
+  const bad = text !== null && parseLength(text) === null;
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      className={cn(opsInputClass, (invalid || bad) && "border-red-600")}
+      aria-invalid={invalid || bad}
+      value={text ?? shown}
+      onFocus={() => setText(shown)}
+      onChange={(e) => {
+        setText(e.target.value);
+        const next = parseLength(e.target.value);
+        if (next !== null) onChange(next);
+      }}
+      onBlur={() => setText(null)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+      }}
+    />
+  );
+}
+
+/** Model range errors ("… must be 990–1940.", mm) restated in inches. */
+function inchError(error: string) {
+  const m = error.match(/^(.*) \((\w+)\) must be ([\d.]+)\u2013([\d.]+)\.$/);
+  if (!m) return error;
+  const [, label, key, lo, hi] = m;
+  if (unitOf(key as ParamKey) !== "mm")
+    return `${label} must be ${lo}–${hi}${key === "legSplay" ? "°" : ""}.`;
+  return `${label} must be ${inches(Number(lo))}–${inches(Number(hi))} in (${lo}–${hi} mm).`;
+}
 
 export function Drawing({ concept, view }: { concept: Concept; view: View }) {
   const parts = conceptParts(concept);
@@ -374,7 +425,7 @@ export function FurnitureStudio() {
         <OpsNotice ok={false}>
           <ul className="list-disc pl-4">
             {errors.map((x) => (
-              <li key={x}>{x}</li>
+              <li key={x}>{inchError(x)}</li>
             ))}
           </ul>
         </OpsNotice>
@@ -479,11 +530,33 @@ export function FurnitureStudio() {
           <OpsCard>
             <OpsSectionHeading
               title="Shape the prototype"
-              description="Millimetres. Study inputs; the original image was not measured."
+              description={
+                'Inches: type 2 3/16, 2-3/16 or 2.1875 (or "55 mm"). Shown to the nearest 1/16; study inputs, the original image was not measured.'
+              }
             />
             <div className="grid gap-3 p-5">
               {fieldsFor(draft).map(([key, label, min, max]) => {
                 const integer = integerFieldsFor(draft).includes(key);
+                const v = p[key];
+                if (!integer && unitOf(key) === "mm")
+                  return (
+                    <OpsField
+                      key={key}
+                      label={label}
+                      hint={`${inches(min)}–${inches(max)} in · now ${Number.isFinite(v) ? `${Math.round(v * 10) / 10} mm` : "—"}`}
+                    >
+                      <InchInput
+                        mm={v}
+                        invalid={!(v >= min && v <= max)}
+                        onChange={(next) =>
+                          edit({
+                            ...draft,
+                            parameters: { ...p, [key]: next },
+                          })
+                        }
+                      />
+                    </OpsField>
+                  );
                 return (
                   <OpsField
                     key={key}

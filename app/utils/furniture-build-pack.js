@@ -86,6 +86,34 @@ export function frac16(inches) {
   return `${sign}${whole ? `${whole} ` : ""}${num}/${den}`;
 }
 
+/**
+ * Parses a length typed in the shop's way and returns mm, or null when it
+ * isn't one: inches as "60", "2.1875", "2 3/16", "2-3/16", "3/4", with an
+ * optional in / " mark, or mm as "1524 mm" / "55mm".
+ * @param {string} text
+ * @returns {number | null}
+ */
+export function parseLength(text) {
+  const t = String(text).trim().toLowerCase();
+  const mm = t.match(/^(\d+(?:\.\d*)?|\.\d+)\s*mm$/);
+  if (mm) return Number(mm[1]);
+  const m = t.match(
+    /^(?:(\d+(?:\.\d*)?|\.\d+)(?:(?:\s+|\s*-\s*)(\d+)\s*\/\s*(\d+))?|(\d+)\s*\/\s*(\d+))\s*(?:in|inch|inches|"|″)?$/,
+  );
+  if (!m) return null;
+  const frac = (n, dd) => {
+    const den = Number(dd);
+    return den ? Number(n) / den : Number.NaN;
+  };
+  const inches = m[4]
+    ? frac(m[4], m[5])
+    : Number(m[1]) + (m[2] ? frac(m[2], m[3]) : 0);
+  if (m[2] && frac(m[2], m[3]) >= 1) return null;
+  return Number.isFinite(inches)
+    ? Number((inches * MM_PER_IN).toFixed(6))
+    : null;
+}
+
 /** "15.428 (15 7/16)" */
 export const fmtIn = (inches) => `${in3(inches)} (${frac16(inches)})`;
 

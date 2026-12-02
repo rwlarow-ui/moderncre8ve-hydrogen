@@ -19,6 +19,11 @@ drawings and render prompts quote inches, and summaries put the metric value
 next to it, e.g. `63 1/8 in (1604 mm)`. The parametric model and the CAD
 study exports stay in mm.
 
+The `/ops/design` length inputs take inches as well: `2 3/16`, `2-3/16` or
+`2.1875` (a trailing `in` or `"` is fine), or `55 mm` for metric. They are
+stored as exact mm, so saved concepts, the MCP tools and the exports are
+unchanged. Counts and angles keep plain number inputs.
+
 ## Status
 
 | Form | Sketches | In the studio |
