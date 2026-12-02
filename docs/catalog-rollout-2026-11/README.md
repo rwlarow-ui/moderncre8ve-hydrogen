@@ -2,6 +2,8 @@
 
 ## Current state
 
+> **Status on 2026-12-02 (live Shopify read):** 13 of the 64 products are Active (the 4 protected products plus the 9 items from the five published batches) and 51 are Draft. Nothing in scope has changed in Shopify since 2026-11-22. `register.json` still records every entry as `held`, no approvals, and no signed batch reviews, so it lags what is live; the draft reviews are in `release-reviews-draft-2026-11-19.json` (Vista, Bosco and wax pass; Warwick and `2026-11-12-wave1-b2` still fail as of the 2026-11-24 re-check) and are signed only by the owner. The 21-day window below ended 2026-11-30. The storefront fixes this README calls "not deployed" are on `main` (merged in #183), so they are live, along with the held-URL 404 (#195, #196) and the request-only cart guard (#197). The paragraphs below are the original November plan.
+
 The supplied PDF defines the scope: 60 inactive products, plus four protected active products. Shopify was read on November 5, 2026. The snapshots contain all 64 products and all 668 variants, including pagination beyond 50 variants for Corcovado, Compagno and Mar Vista.
 
 **Completed:** catalog reconciliation; four release waves and a consolidation track; owner-requested wax priority; content-only corrections applied to 40 drafts; independent post-write verification; local storefront fixes; readiness and batch checks.
