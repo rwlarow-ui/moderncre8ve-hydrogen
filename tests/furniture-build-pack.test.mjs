@@ -1,0 +1,642 @@
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import {
+  assemblyBounds,
+  buildAssembly,
+  buildPack,
+  buildPackUnavailable,
+  cncDxfFiles,
+  cutListRows,
+  DXF_LAYERS,
+  drawerFit,
+  frac16,
+  nestSheets,
+  parseDxf,
+  readGlbJson,
+  toAssemblyJson,
+  toCutListCsv,
+  toGlb,
+} from "../app/utils/furniture-build-pack.js";
+import {
+  buildPackPages,
+  layoutLeaders,
+  toBuildPackHtml,
+  viewsLayout,
+} from "../app/utils/furniture-build-pack-sheets.js";
+import {
+  APRON_SEED,
+  applyConceptPatch,
+  SEED_CONCEPT,
+} from "../app/utils/furniture-studio.js";
+
+/**
+ * Synthetic reference concept (no customer data): 42 × 17 in, 3/4 in ply top,
+ * sides and rails, 760 mm high, 120 mm apron, 2 drawers, lead share 60.
+ */
+const REF = applyConceptPatch(APRON_SEED, {
+  name: "Reference 42 in vanity",
+  parameters: {
+    width: 1066.8,
+    depth: 431.8,
+    height: 760,
+    top: 19.05,
+    side: 19.05,
+    rail: 19.05,
+    overhang: 15,
+    apron: 120,
+    drawers: 2,
+    leadShare: 60,
+    gap: 3,
+    slideAllowance: 25.4,
+  },
+});
+
+const near = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol;
+const row = (rows, letter) => rows.find((r) => r.letter === letter);
+const size = (r) => `${r.lengthFrac} × ${r.widthFrac}`;
+
+test("frac16 rounds to the nearest 1/16 and reduces", () => {
+  assert.equal(frac16(15.428), "15 7/16");
+  assert.equal(frac16(3), "3");
+  assert.equal(frac16(0.5), "1/2");
+  assert.equal(frac16(0.909), "15/16");
+  assert.equal(frac16(29.171), "29 3/16");
+  assert.equal(frac16(13.99), "14");
+  assert.equal(frac16(0.75), "3/4");
+});
+
+test("reference drawer boxes and slide fit", () => {
+  assert.deepEqual(buildPackUnavailable(REF), []);
+  const fit = drawerFit(REF);
+  assert.deepEqual(
+    fit.drawers.map((b) => [frac16(b.openingWidth), frac16(b.boxWidth)]),
+    [
+      ["15 7/16", "14 7/16"],
+      ["23 1/8", "22 1/8"],
+    ],
+  );
+  for (const b of fit.drawers) {
+    assert.ok(near(b.openingWidth - b.boxWidth, 1), "box = opening − 1");
+    assert.equal(b.boxDepth, 14);
+    assert.equal(b.boxHeight, 3);
+  }
+  assert.equal(fit.slide, 14);
+  assert.equal(frac16(fit.spareDepth), "15/16");
+  assert.ok(near(fit.insideDepth, (431.8 - 15 - 2 * 19.05) / 25.4));
+  assert.equal(fit.issues.length, 0);
+});
+
+test("reference cut list: carcass A–H then drawer parts J–N", () => {
+  const rows = cutListRows(buildPack(REF));
+  assert.deepEqual(
+    rows.map((r) => r.letter).join(""),
+    "ABCDEFGHJKLMN",
+    "I is skipped",
+  );
+  const expected = {
+    A: ["42 × 17", 1],
+    B: ["39 5/16 × 16 7/16", 1],
+    C: ["29 3/16 × 16 7/16", 1],
+    D: ["29 3/16 × 16 7/16", 1],
+    E: ["39 5/16 × 4", 1],
+    F: ["15 3/16 × 3 3/4", 1],
+    G: ["22 7/8 × 3 3/4", 1],
+    H: ["15 11/16 × 4", 1],
+    J: ["14 × 3", 4],
+    K: ["13 7/16 × 3", 2],
+    L: ["21 1/8 × 3", 2],
+    M: ["13 7/8 × 13 7/16", 1],
+    N: ["21 9/16 × 13 7/16", 1],
+  };
+  for (const [letter, [dims, qty]] of Object.entries(expected)) {
+    const r = row(rows, letter);
+    assert.equal(size(r), dims, letter);
+    assert.equal(r.qty, qty, `${letter} qty`);
+  }
+  for (const letter of "ABCDEFGH") {
+    assert.equal(row(rows, letter).material, "3/4 in plywood");
+    assert.equal(row(rows, letter).sheet, "3/4 ply #1");
+  }
+  for (const letter of "JKL") {
+    assert.equal(row(rows, letter).material, "1/2 in solid wood");
+    assert.equal(row(rows, letter).sheet, "Solid stock");
+  }
+  for (const letter of "MN") {
+    assert.equal(row(rows, letter).material, "1/4 in luan");
+    assert.equal(row(rows, letter).sheet, "1/4 luan #1");
+  }
+  const a = row(rows, "A");
+  assert.equal(a.lengthIn, 42);
+  assert.equal(a.lengthMm, 1066.8);
+  assert.equal(a.thicknessFrac, "3/4");
+  assert.equal(row(rows, "C").grain, "Vertical");
+  assert.equal(row(rows, "M").lengthIn, 13.865);
+});
+
+const overlaps = (a, b) =>
+  a.x < b.x + b.length - 1e-9 &&
+  b.x < a.x + a.length - 1e-9 &&
+  a.y < b.y + b.width - 1e-9 &&
+  b.y < a.y + a.width - 1e-9;
+
+function assertNestSound(sheet, spec) {
+  for (const pl of sheet.placements) {
+    assert.ok(pl.x >= spec.margin - 1e-9 && pl.y >= spec.margin - 1e-9);
+    assert.ok(pl.x + pl.length <= spec.length - spec.margin + 1e-9, pl.letter);
+    assert.ok(pl.y + pl.width <= spec.width - spec.margin + 1e-9, pl.letter);
+  }
+  const ps = sheet.placements;
+  for (let i = 0; i < ps.length; i++)
+    for (let j = i + 1; j < ps.length; j++) {
+      // Grow one part by the kerf: neighbours must still not touch.
+      const grown = {
+        x: ps[i].x - spec.kerf + 1e-6,
+        y: ps[i].y - spec.kerf + 1e-6,
+        length: ps[i].length + 2 * spec.kerf - 2e-6,
+        width: ps[i].width + 2 * spec.kerf - 2e-6,
+      };
+      assert.ok(
+        !overlaps(grown, ps[j]),
+        `${ps[i].letter} and ${ps[j].letter} closer than the kerf`,
+      );
+    }
+}
+
+test("reference ply nest: A–H on one sheet, crosscuts at 42 and 29 3/16", () => {
+  const pack = buildPack(REF);
+  const ply = pack.sheetGroups.find((g) => g.stockKey === "ply-3/4");
+  assert.equal(ply.sheets.length, 1);
+  const sheet = ply.sheets[0];
+  assert.deepEqual(sheet.placements.map((p) => p.letter).sort(), [
+    ..."ABCDEFGH",
+  ]);
+  assert.deepEqual(
+    sheet.strips.map((s) => frac16(s.length)),
+    ["42", "29 3/16"],
+  );
+  assertNestSound(sheet, ply.spec);
+  assert.deepEqual(ply.spec, {
+    length: 96,
+    width: 48,
+    margin: 0.5,
+    kerf: 0.375,
+  });
+  // With the 1/2 in margin and 3/8 in kerf the offcuts are:
+  assert.deepEqual(
+    sheet.offcuts.map((o) => `${frac16(o.length)} × ${frac16(o.width)}`),
+    ["23 9/16 × 48", "29 3/16 × 13 15/16"],
+  );
+  assert.match(sheet.cuts[1], /Crosscut 1 \(full width\): 42 in/);
+  assert.match(sheet.cuts[2], /Crosscut 2 \(full width\): 29 3\/16 in/);
+
+  // The hand-run pack (no margin, 1/8 in bit, sizes rounded to 1/16 first)
+  // reported offcuts of 24 9/16 × 48 and 29 3/16 × 14 7/8: same settings
+  // here land within 1/16.
+  const hand = nestSheets(
+    pack.parts.filter((p) => p.stock === "ply"),
+    { length: 96, width: 48, margin: 0, kerf: 0.125 },
+  ).sheets[0];
+  const [end, strip2] = [
+    hand.offcuts.find((o) => o.where === "End of sheet"),
+    hand.offcuts.find((o) => o.where === "Strip 2"),
+  ];
+  assert.equal(frac16(end.length), "24 9/16");
+  assert.equal(end.width, 48);
+  assert.equal(frac16(strip2.length), "29 3/16");
+  assert.ok(Math.abs(strip2.width - (14 + 7 / 8)) <= 1 / 16, strip2.width);
+});
+
+test("luan bottoms nest on their own 24 × 48 piece", () => {
+  const pack = buildPack(REF);
+  const luan = pack.sheetGroups.find((g) => g.stockKey === "luan");
+  assert.equal(luan.spec.length, 48);
+  assert.equal(luan.spec.width, 24);
+  assert.equal(luan.sheets.length, 1);
+  assert.deepEqual(luan.sheets[0].placements.map((p) => p.letter).sort(), [
+    "M",
+    "N",
+  ]);
+  assertNestSound(luan.sheets[0], luan.spec);
+  assert.deepEqual(
+    pack.sheets.map((s) => s.label),
+    ["3/4 ply #1", "1/4 luan #1"],
+  );
+});
+
+test("nester opens more sheets when parts don't fit one", () => {
+  const items = [
+    { letter: "A", name: "Big", qty: 3, length: 60, width: 30 },
+    { letter: "B", name: "Small", qty: 4, length: 20, width: 10 },
+  ];
+  const spec = { length: 96, width: 48, margin: 0.5, kerf: 0.375 };
+  const nest = nestSheets(items, spec);
+  assert.equal(nest.sheets.length, 3);
+  for (const s of nest.sheets) assertNestSound(s, spec);
+  assert.equal(
+    nest.sheets.reduce((n, s) => n + s.placements.length, 0),
+    7,
+  );
+  const oversize = nestSheets(
+    [{ letter: "X", name: "Huge", qty: 1, length: 100, width: 10 }],
+    spec,
+  );
+  assert.equal(oversize.oversize.length, 1);
+  assert.equal(oversize.sheets.length, 0);
+});
+
+test("cut list CSV has a row per letter with inches and mm", () => {
+  const csv = toCutListCsv(REF).split("\n");
+  assert.equal(csv.length, 14);
+  assert.match(csv[0], /^"Letter","Part","Qty","Length in","Length \(1\/16\)"/);
+  assert.equal(
+    csv[1],
+    '"A","Top","1","42","42","17","17","3/4","1066.8","431.8","19.1","3/4 in plywood","Along width","3/4 ply #1"',
+  );
+});
+
+test("CNC DXF round-trips: R12, inches, net rectangles per layer", () => {
+  const pack = buildPack(REF);
+  const files = cncDxfFiles(REF);
+  assert.deepEqual(
+    files.map((f) => f.name),
+    ["ply-3-4-sheet-1.dxf", "luan-sheet-1.dxf"],
+  );
+  for (const [i, file] of files.entries()) {
+    const sheet = pack.sheets[i];
+    const spec = pack.sheetGroups[i].spec;
+    const dxf = parseDxf(file.text);
+    assert.equal(dxf.header.$ACADVER, "AC1009");
+    assert.equal(dxf.header.$INSUNITS, "1");
+    const outline = dxf.polylines.filter((p) => p.layer === DXF_LAYERS.sheet);
+    assert.equal(outline.length, 1);
+    assert.deepEqual(outline[0].bounds, {
+      x: 0,
+      y: 0,
+      length: spec.length,
+      width: spec.width,
+    });
+    const cuts = dxf.polylines.filter((p) => p.layer === DXF_LAYERS.cut);
+    assert.equal(cuts.length, sheet.placements.length);
+    for (const pl of sheet.placements) {
+      const match = cuts.find(
+        (c) =>
+          near(c.bounds.x, pl.x, 1e-3) &&
+          near(c.bounds.y, pl.y, 1e-3) &&
+          near(c.bounds.length, pl.length, 1e-3) &&
+          near(c.bounds.width, pl.width, 1e-3),
+      );
+      assert.ok(match, `net rectangle for ${pl.letter}`);
+      assert.ok(match.closed);
+      assert.equal(match.points.length, 4);
+    }
+    const labels = dxf.texts.filter((t) => t.layer === DXF_LAYERS.labels);
+    for (const pl of sheet.placements)
+      assert.ok(labels.some((t) => t.text.startsWith(`${pl.letter} `)));
+  }
+  const ply = parseDxf(files[0].text).polylines.filter(
+    (p) => p.layer === DXF_LAYERS.cut,
+  );
+  // Top A: 42 along X (the 96 in sheet length, face grain) × 17.
+  assert.ok(
+    ply.some((c) => near(c.bounds.length, 42) && near(c.bounds.width, 17)),
+  );
+  assert.match(files[0].text, /\n0\nEOF\n$/);
+});
+
+test("assembly: 18 wood parts + 4 purchased slides inside 42 × 17 × 760", () => {
+  const boxes = buildAssembly(REF);
+  assert.equal(boxes.length, 22);
+  const slides = boxes.filter((b) => b.name.endsWith("_purchased"));
+  assert.equal(slides.length, 4);
+  assert.equal(boxes.length - slides.length, 18);
+  const b = assemblyBounds(boxes);
+  assert.ok(
+    near(b.size[0], 1066.8) && near(b.size[1], 431.8) && near(b.size[2], 760),
+  );
+  assert.equal(new Set(boxes.map((x) => x.name)).size, 22, "unique names");
+  // Carcass and slides never intersect; box parts only meet in the bottom grooves.
+  const solid = (x) => x.material !== "luan";
+  const hit = (p, q) =>
+    p.x < q.x + q.w - 1e-6 &&
+    q.x < p.x + p.w - 1e-6 &&
+    p.y < q.y + q.d - 1e-6 &&
+    q.y < p.y + p.d - 1e-6 &&
+    p.z < q.z + q.h - 1e-6 &&
+    q.z < p.z + p.h - 1e-6;
+  for (let i = 0; i < boxes.length; i++)
+    for (let j = i + 1; j < boxes.length; j++)
+      if (solid(boxes[i]) && solid(boxes[j]))
+        assert.ok(
+          !hit(boxes[i], boxes[j]),
+          `${boxes[i].name} × ${boxes[j].name}`,
+        );
+  const json = JSON.parse(toAssemblyJson(REF));
+  assert.equal(json.units, "mm");
+  assert.equal(json.boxes.length, 22);
+  assert.deepEqual(Object.keys(json.boxes[0]), [
+    "name",
+    "letter",
+    "material",
+    "x",
+    "y",
+    "z",
+    "w",
+    "d",
+    "h",
+  ]);
+});
+
+test("GLB is valid glTF 2.0 with one named node per box", () => {
+  const boxes = buildAssembly(REF);
+  const glb = toGlb(boxes, REF.name);
+  const view = new DataView(glb.buffer, glb.byteOffset, glb.byteLength);
+  assert.equal(view.getUint32(0, true), 0x46546c67);
+  assert.equal(view.getUint32(4, true), 2);
+  assert.equal(view.getUint32(8, true), glb.byteLength);
+  assert.equal(glb.byteLength % 4, 0);
+  const gltf = readGlbJson(glb);
+  assert.equal(gltf.asset.version, "2.0");
+  assert.equal(gltf.nodes.length, 22);
+  assert.equal(
+    gltf.nodes.filter((n) => n.name.endsWith("_purchased")).length,
+    4,
+  );
+  // Bounds in metres, Y up: width × height × depth.
+  const lo = [0, 1, 2].map((k) =>
+    Math.min(...gltf.nodes.map((n) => n.translation[k])),
+  );
+  const hi = [0, 1, 2].map((k) =>
+    Math.max(...gltf.nodes.map((n) => n.translation[k] + n.scale[k])),
+  );
+  assert.ok(near(hi[0] - lo[0], 1.0668, 1e-9));
+  assert.ok(near(hi[1] - lo[1], 0.76, 1e-9));
+  assert.ok(near(hi[2] - lo[2], 0.4318, 1e-9));
+  const binLength = view.getUint32(20 + view.getUint32(12, true), true);
+  assert.equal(binLength, gltf.buffers[0].byteLength);
+});
+
+const segmentsCross = ([a, b], [c, d]) => {
+  const o = (p, q, r) =>
+    Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+  return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+};
+
+test("printable pages: one per sheet, shared view scale, leaders don't cross", () => {
+  const pages = buildPackPages(REF);
+  assert.deepEqual(
+    pages.map((p) => p.title.split(" ")[0]),
+    ["Concept", "Sheet", "Sheet", "Views", "Drawer", "Drawer"],
+  );
+  for (const p of pages) {
+    assert.match(
+      p.svg,
+      /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="0 0 1050 800"/,
+    );
+    assert.doesNotMatch(p.svg, /NaN|undefined|Infinity/);
+    assert.doesNotMatch(p.svg, /(href|src)="https?:/, "no external assets");
+  }
+  const html = toBuildPackHtml(REF, { revision: 3 });
+  assert.match(html, /@page \{ size: letter landscape/);
+  assert.equal(html.match(/<section class="bp-page">/g).length, pages.length);
+  assert.match(pages[0].svg, /15 11\/16/);
+
+  const views = viewsLayout(REF, buildAssembly(REF));
+  assert.equal(new Set(views.map((v) => v.scale)).size, 1, "one shared scale");
+  for (const v of views) {
+    assert.ok(v.leaders.length >= 2, v.kind);
+    const segs = v.leaders.map((l) => [
+      [l.points[0], l.points[1]],
+      [l.points[1], l.points[2]],
+    ]);
+    for (let i = 0; i < segs.length; i++)
+      for (let j = i + 1; j < segs.length; j++)
+        for (const s of segs[i])
+          for (const t of segs[j])
+            assert.ok(
+              !segmentsCross(s, t),
+              `${v.kind}: leaders ${v.leaders[i].letter} and ${v.leaders[j].letter} cross`,
+            );
+  }
+  const letters = views
+    .find((v) => v.kind === "front")
+    .leaders.map((l) => l.letter);
+  for (const l of "ABCDFGH")
+    assert.ok(letters.includes(l), `front labels ${l}`);
+});
+
+test("leader layout stays ordered for crowded anchors", () => {
+  const anchors = Array.from({ length: 12 }, (_, i) => ({
+    letter: String.fromCharCode(65 + i),
+    x: 100 + ((i * 37) % 200),
+    y: 100 + ((i * 53) % 90),
+  }));
+  const leaders = layoutLeaders(anchors, { x0: 90, x1: 310, y0: 90, y1: 200 });
+  for (let i = 0; i < leaders.length; i++)
+    for (let j = i + 1; j < leaders.length; j++)
+      for (const s of [0, 1])
+        for (const t of [0, 1])
+          assert.ok(
+            !segmentsCross(
+              [leaders[i].points[s], leaders[i].points[s + 1]],
+              [leaders[j].points[t], leaders[j].points[t + 1]],
+            ),
+          );
+});
+
+test("other apron shapes: 1 and 3 drawers, the seed's non-ply thicknesses", () => {
+  const three = applyConceptPatch(REF, {
+    parameters: { width: 1400, drawers: 3, leadShare: 40 },
+  });
+  const rows = cutListRows(buildPack(three));
+  assert.equal(
+    rows.map((r) => r.letter).join(""),
+    "ABCDEFGHJKLMNPQRS",
+    "3 fronts, 2 dividers, sides, 3 ends, 3 bottoms; I and O skipped",
+  );
+  assert.equal(row(rows, "L").qty, 6, "sides: 2 per box");
+  assert.equal(buildAssembly(three).length, 8 + 2 + 15 + 6);
+
+  const one = applyConceptPatch(REF, { parameters: { drawers: 1 } });
+  assert.equal(
+    cutListRows(buildPack(one))
+      .map((r) => r.letter)
+      .join(""),
+    "ABCDEFGHJ",
+  );
+
+  const seed = buildPack(APRON_SEED);
+  assert.match(seed.notes.join(" "), /Shop standard is 3\/4 in ply/);
+  assert.ok(seed.sheets.length >= 2, "one ply group per thickness");
+  assert.equal(buildPackPages(APRON_SEED).length >= 6, true);
+});
+
+test("cabinet form and colliding geometry have no build pack", () => {
+  assert.match(
+    buildPackUnavailable(SEED_CONCEPT).join(" "),
+    /not available for this form/,
+  );
+  assert.throws(() => buildPack(SEED_CONCEPT), /apron form only/);
+  const cramped = applyConceptPatch(REF, {
+    parameters: { width: 800, drawers: 3, leadShare: 80 },
+  });
+  assert.match(buildPackUnavailable(cramped).join(" "), /Fix the concept/);
+  // Out of the editable ranges, but drawerFit still explains itself.
+  const shallow = { ...REF, parameters: { ...REF.parameters, depth: 300 } };
+  assert.equal(drawerFit(shallow).slide, null);
+  assert.match(
+    drawerFit(shallow).issues.join(" "),
+    /shorter than the shortest standard slide \(10 in\)/,
+  );
+});
+
+/* ------------------------------ MCP server ------------------------------ */
+
+const serverPath = fileURLToPath(
+  new URL("../scripts/furniture-studio-mcp.mjs", import.meta.url),
+);
+
+function startServer(dir, env = {}) {
+  const child = spawn(process.execPath, [serverPath], {
+    env: { ...process.env, FURNITURE_STUDIO_DIR: dir, ...env },
+    stdio: ["pipe", "pipe", "inherit"],
+  });
+  let buffer = "";
+  const waiting = new Map();
+  child.stdout.on("data", (chunk) => {
+    buffer += chunk;
+    let i = buffer.indexOf("\n");
+    while (i !== -1) {
+      const msg = JSON.parse(buffer.slice(0, i));
+      buffer = buffer.slice(i + 1);
+      waiting.get(msg.id)?.(msg);
+      waiting.delete(msg.id);
+      i = buffer.indexOf("\n");
+    }
+  });
+  let nextId = 1;
+  const call = (name, args = {}) =>
+    new Promise((resolve) => {
+      const id = nextId++;
+      waiting.set(id, (msg) => resolve(msg.result));
+      child.stdin.write(
+        `${JSON.stringify({
+          jsonrpc: "2.0",
+          id,
+          method: "tools/call",
+          params: { name, arguments: args },
+        })}\n`,
+      );
+    });
+  return { child, call };
+}
+
+async function saveReference(s) {
+  const saved = await s.call("save_concept", {
+    form: "apron",
+    name: REF.name,
+    parameters: REF.parameters,
+  });
+  assert.ok(!saved.isError, saved.content[0].text);
+  return saved.structuredContent.id;
+}
+
+test("MCP build pack tools write the pack under exports/<id>/r<N>/build-pack", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "furniture-build-pack-"));
+  // A python that can't exist, so the STEP path is the "install" message.
+  const s = startServer(dir, {
+    FURNITURE_STUDIO_PYTHON: join(dir, "no-python"),
+  });
+  try {
+    const seed = await s.call("get_build_pack");
+    assert.ok(!seed.isError, seed.content[0].text);
+    assert.equal(seed.structuredContent.source, "apron seed");
+
+    const id = await saveReference(s);
+    const pack = (await s.call("get_build_pack", { id })).structuredContent;
+    const base = join(dir, "exports", id, "r1", "build-pack");
+    assert.equal(pack.slide.lengthIn, 14);
+    assert.equal(pack.slide.spareDepth, "15/16");
+    assert.deepEqual(pack.sheets[0].crosscutsIn, ["42", "29 3/16"]);
+    assert.equal(pack.cutList.length, 13);
+    assert.equal(pack.drawers[1].boxIn, "22 1/8 W × 14 D × 3 H");
+    for (const f of pack.files) {
+      assert.ok(f.path.startsWith(base), f.path);
+      assert.ok(existsSync(f.path));
+    }
+    assert.match(
+      readFileSync(pack.files.find((f) => f.kind === "cut-sheet").path, "utf8"),
+      /^<!DOCTYPE html>/,
+    );
+
+    const dxf = (await s.call("export_cnc_dxf", { id })).structuredContent;
+    assert.equal(dxf.files.length, 2);
+    const parsed = parseDxf(readFileSync(dxf.files[0].path, "utf8"));
+    assert.equal(
+      parsed.polylines.filter((p) => p.layer === "CUT_PROFILE_OUTSIDE").length,
+      8,
+    );
+
+    const model = await s.call("export_3d", { id });
+    assert.ok(!model.isError, model.content[0].text);
+    const out = model.structuredContent;
+    assert.equal(out.solids, 22);
+    assert.equal(out.purchased, 4);
+    assert.deepEqual(
+      out.files.map((f) => f.format),
+      ["json", "glb"],
+    );
+    assert.equal(out.cad.available, false);
+    assert.match(out.cad.message, /pip install cadquery/);
+    assert.equal(readGlbJson(readFileSync(out.files[1].path)).nodes.length, 22);
+
+    const cabinet = await s.call("save_concept", { name: "Cabinet" });
+    const refused = await s.call("export_cnc_dxf", {
+      id: cabinet.structuredContent.id,
+    });
+    assert.equal(refused.isError, true);
+    assert.match(refused.content[0].text, /not available for this form/);
+  } finally {
+    s.child.kill();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// STEP / STL only where a Python with CadQuery is around (not in CI by default):
+// FURNITURE_STUDIO_PYTHON=/path/to/venv/bin/python npm run test:furniture
+const python = process.env.FURNITURE_STUDIO_PYTHON || "python3";
+const hasCadQuery =
+  spawnSync(python, ["-c", "import cadquery"], { stdio: "ignore" }).status ===
+  0;
+
+test(
+  "MCP export_3d writes STEP AP214 + STL through CadQuery",
+  { skip: hasCadQuery ? false : `${python} has no CadQuery` },
+  async () => {
+    const dir = mkdtempSync(join(tmpdir(), "furniture-build-pack-step-"));
+    const s = startServer(dir, { FURNITURE_STUDIO_PYTHON: python });
+    try {
+      const id = await saveReference(s);
+      const model = await s.call("export_3d", { id });
+      assert.ok(!model.isError, model.content[0].text);
+      const { cad, files } = model.structuredContent;
+      assert.equal(cad.available, true);
+      assert.equal(cad.result.solids, 22);
+      assert.deepEqual(cad.result.boundingBoxMm, [1066.8, 431.8, 760]);
+      const step = readFileSync(
+        files.find((f) => f.format === "step").path,
+        "utf8",
+      );
+      assert.match(step, /^ISO-10303-21;/);
+      assert.match(step, /AUTOMOTIVE_DESIGN/, "AP214");
+      assert.ok(existsSync(files.find((f) => f.format === "stl").path));
+    } finally {
+      s.child.kill();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+);

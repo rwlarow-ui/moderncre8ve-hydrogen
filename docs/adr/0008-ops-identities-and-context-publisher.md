@@ -1,6 +1,6 @@
 # ADR-0008: Individual Ops identities and a Claude context publisher
 
-**Status:** Implementation prepared; provider setup and production acceptance pending.
+**Status:** Implemented and deployed (production Supabase project and Google sign-in live; Haven's address fixed 2026-11-15). Pending: the `OPS_INDIVIDUAL_LOGIN_ENABLED` cutover after both accounts are verified, which retires the shared password. Live progress is on `/ops/status`.
 **Date:** 2026-11-12
 **Decider:** Rob LaRow
 

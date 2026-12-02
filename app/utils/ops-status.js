@@ -626,7 +626,7 @@ function splitWork(f, areas) {
       done:
         checkOf(by["request-form"], "Last saved request") &&
         by["request-form"].stage >= 4,
-      text: "Blocking sales for the Warwick, Haven bed and Vermonter. Check OPS_ADMIN_API_TOKEN and the request email settings on Oxygen, then send one test request.",
+      text: "Blocking sales for the Warwick bed, Haven credenza and Vermonter bench. Check OPS_ADMIN_API_TOKEN and the request email settings on Oxygen, then send one test request.",
     },
     {
       title: "Set up the PO email sender and dry run",

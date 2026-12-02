@@ -83,3 +83,57 @@ test("other collections retain Shopify SEO precedence and brand normalization", 
   assert.equal(seo.title, "Scandinavian Furniture");
   assert.equal(seo.description, data.seo.description);
 });
+
+test("an empty collection is noindexed and drops its FAQPage", () => {
+  const empty = collection("mid-century-modern-dining-tables", null);
+  const seo = seoPayload.collection({
+    collection: empty,
+    url: "https://moderncre8ve.com/collections/mid-century-modern-dining-tables",
+  });
+  assert.equal(seo.robots.noIndex, true);
+  assert.equal(seo.robots.noFollow, false);
+  assert.ok(!seo.jsonLd.some((item) => item["@type"] === "FAQPage"));
+});
+
+test("a collection with live products stays indexable and keeps its FAQPage", () => {
+  const live = {
+    ...collection("mid-century-modern-dining-tables", null),
+    products: {
+      nodes: [{ handle: "scandinavian-dining-table-extendable-dining-table" }],
+    },
+  };
+  const seo = seoPayload.collection({
+    collection: live,
+    url: "https://moderncre8ve.com/collections/mid-century-modern-dining-tables",
+  });
+  assert.equal(seo.robots.noIndex, false);
+  assert.ok(seo.jsonLd.some((item) => item["@type"] === "FAQPage"));
+});
+
+test("the FAQ page carries FAQPage markup built from its accordion items", () => {
+  const seo = seoPayload.page({
+    page: {
+      title: "FAQ",
+      handle: "faq",
+      seo: { title: "FAQ", description: "" },
+    },
+    url: "https://moderncre8ve.com/pages/faq",
+  });
+  const faqPage = seo.jsonLd.find((item) => item["@type"] === "FAQPage");
+  assert.ok(faqPage, "FAQPage present");
+  assert.equal(faqPage.mainEntity.length, 16);
+  assert.equal(
+    faqPage.mainEntity[0].name,
+    "What payment methods do you accept?",
+  );
+  assert.ok(faqPage.mainEntity.every((q) => q.acceptedAnswer.text.length > 0));
+  const other = seoPayload.page({
+    page: {
+      title: "About",
+      handle: "about",
+      seo: { title: "About", description: "" },
+    },
+    url: "https://moderncre8ve.com/pages/about",
+  });
+  assert.ok(!other.jsonLd.some((item) => item["@type"] === "FAQPage"));
+});
