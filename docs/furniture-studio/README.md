@@ -1,0 +1,66 @@
+# Furniture Studio — design sketches
+
+Owner sketches for future Furniture Studio forms (`/ops/design`, the
+`furniture-studio` MCP server, model in `app/utils/furniture-studio.js`).
+Shared 2026-12-02. They are concept sketches, not measured drawings: the only
+dimension on any of them is the faceted cabinet's 64 in height (revised from 60 in) and
+the 8 in gap note on sketch 09.
+
+The originals came with five `.leo` files (`Angular_DesK2`, `Atomic_credenza`,
+`Atomic_table`, `austin_yoshi`, `bar_cart_quattro`). They are raster drawing
+files: their readable content is 96 px undo-history thumbnails, with no vector
+strokes or dimensions, so they are not kept here. `Atomic_table` (round top on
+a tripod base) has no JPG yet.
+
+## Status
+
+| Form | Sketches | In the studio |
+|------|----------|---------------|
+| Platform bed with floating nightstands | 12, 13 (also 09, 14, 11) | **Yes** — `bed` form. Build pack (nested ply, CNC DXF, cut sheet) not yet |
+| Angular desk (splayed A-legs, slotted backboard, cup-hole drawer) | 01, 03, 04 | No — closest is the `apron` form |
+| Dresser / vanity under mirror and sconces | 06, 07, 08 | No — closest is the `cabinet` form |
+| Atomic credenza (angled door reveals, splayed Y legs) | 02 | No |
+| Wing-back dining chair | 17, 19, 20 | No |
+| Plywood lounge chair (CNC side profiles) | 18 | No |
+| Faceted-front cabinet, 64 in | 16 | No |
+| Bench / table base with Y ends; frame profiles | 15, 10 | No |
+| Folding bar cart X-base study | 05 | No |
+
+## Index
+
+| # | File | What it shows |
+|---|------|---------------|
+| 01 | `sketches/01-angular-desk-drawer-detail.jpg` | Desk on splayed legs with a slotted backboard; drawer detail with two cup holes |
+| 02 | `sketches/02-atomic-credenza-2018-07-15.jpg` | Long low credenza, angled door reveals (cyan), splayed Y legs — dated 7.15.18 |
+| 03 | `sketches/03-angular-desk-side-elevation.jpg` | Desk side elevation: raked leg, drawer box, diagonal braces |
+| 04 | `sketches/04-angular-desk-side-elevation-stool.jpg` | Same, with drawer bands and a stool for knee clearance |
+| 05 | `sketches/05-bar-cart-folding-x-base-study.jpg` | Three-step folding X-base study with bottle storage |
+| 06 | `sketches/06-dresser-vanity-mirror-sconces.jpg` | 2 + 3 drawer chest under a mirror and sconces, rounded-slot plinth |
+| 07 | `sketches/07-dresser-vanity-three-bases.jpg` | Three base options: plinth, tapered case, curved splayed legs |
+| 08 | `sketches/08-dresser-vanity-tapered-case.jpg` | Tapered-case option in detail |
+| 09 | `sketches/09-platform-bed-tilted-headboard-notes.jpg` | Bed: tilted ply/solid headboard on posts, 8 in gap, turned tapered legs, angle-iron and corner supports |
+| 10 | `sketches/10-frame-profiles-hourglass-and-trapezoid.jpg` | Two frame / end profiles: hourglass with Y junctions, rounded trapezoid |
+| 11 | `sketches/11-daybed-slatted-back-elevations.jpg` | Bed / daybed side elevations with a reclined slatted back |
+| 12 | `sketches/12-platform-bed-floating-nightstands-a.jpg` | Wall headboard panel carrying floating nightstands; platform on splayed legs |
+| 13 | `sketches/13-platform-bed-floating-nightstands-b.jpg` | Same, cleaner line |
+| 14 | `sketches/14-platform-bed-triangle-back-supports.jpg` | Platform bed with triangular back supports |
+| 15 | `sketches/15-bench-base-y-ends.jpg` | Bench / table base with Y-shaped ends |
+| 16 | `sketches/16-faceted-front-cabinet-64in.jpg` | Tall cabinet with a faceted front, 64 in (was 60 in) |
+| 17 | `sketches/17-dining-chair-wing-back.jpg` | Dining chair, curved wing back on a single splat |
+| 18 | `sketches/18-lounge-chair-cnc-side-profiles.jpg` | Five plywood lounge-chair side profiles on a grid |
+| 19 | `sketches/19-dining-chair-back-variants-a.jpg` | Four back variants |
+| 20 | `sketches/20-dining-chair-back-variants-b.jpg` | Same four, cleaner |
+
+## The `bed` form (from 12 / 13)
+
+Mattress size plus a reveal sets the frame; the rail box sits on six splayed
+legs (corners inset from head and foot, two under the centre spine), and the deck
+is two sheet panels flush with the rail tops. A wall-hung headboard panel on a
+French cleat runs past the bed and carries a one-drawer floating nightstand
+each side. Blocking checks: the panel must be wide enough for both
+nightstands, the nightstands must hang within the panel, the rails must clear
+the floor, and the drawer box must fit. Advisory: nightstand top within 100 mm
+of the mattress top, headboard at least 250 mm above it.
+
+Not modelled yet: leg splay and taper (rectangular blanks), the tilted
+headboard of sketch 09, and the bed build pack.
