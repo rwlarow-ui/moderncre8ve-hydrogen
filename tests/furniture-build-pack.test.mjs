@@ -475,6 +475,40 @@ test("other apron shapes: 1 and 3 drawers, the seed's non-ply thicknesses", () =
   assert.equal(buildPackPages(APRON_SEED).length >= 6, true);
 });
 
+test("ply stock groups by exact thickness, not the rounded fraction", () => {
+  // 20 mm and 21 mm both round to 13/16 in; they are different sheets.
+  assert.equal(frac16(20 / 25.4), frac16(21 / 25.4));
+  const metric = applyConceptPatch(REF, {
+    parameters: { top: 20, side: 20, rail: 21 },
+  });
+  const pack = buildPack(metric);
+  const ply = pack.sheetGroups.filter((g) => g.stockKey.startsWith("ply-"));
+  assert.deepEqual(ply.map((g) => g.stockKey).sort(), ["ply-20mm", "ply-21mm"]);
+  for (const g of ply) {
+    const t = g.stockKey === "ply-20mm" ? 20 : 21;
+    for (const sheet of g.sheets)
+      for (const pl of sheet.placements) {
+        const part = pack.parts.find((x) => x.letter === pl.letter);
+        assert.ok(near(part.thickness * 25.4, t), `${pl.letter} on ${t} mm`);
+      }
+  }
+  const labels = pack.sheets.map((s) => s.label);
+  assert.equal(new Set(labels).size, labels.length, "sheet labels unique");
+  assert.ok(labels.includes("20 mm ply #1") && labels.includes("21 mm ply #1"));
+  const names = cncDxfFiles(metric).map((f) => f.name);
+  assert.equal(new Set(names).size, names.length, "DXF names unique");
+  assert.ok(names.includes("ply-20mm-sheet-1.dxf"));
+  assert.match(pack.notes.join(" "), /also uses 20 mm ply, 21 mm ply/);
+
+  // Exact sixteenths keep their inch names.
+  const ref = buildPack(REF);
+  assert.deepEqual(
+    ref.sheetGroups.map((g) => g.stockKey),
+    ["ply-3/4", "luan"],
+  );
+  assert.ok(!ref.notes.some((n) => /Shop standard/.test(n)));
+});
+
 test("cabinet form and colliding geometry have no build pack", () => {
   assert.match(
     buildPackUnavailable(SEED_CONCEPT).join(" "),
