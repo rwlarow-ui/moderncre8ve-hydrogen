@@ -499,9 +499,11 @@ function collectionJsonLd({
     },
   ];
 
-  // Inject FAQPage schema if FAQs exist for this collection
+  // Inject FAQPage schema if FAQs exist for this collection. An empty
+  // collection (every product held or drafted) gets none: an FAQ about a
+  // category with nothing to buy reads as a dead store (tech-debt #15).
   const faqs = collectionFaqs[collectionData.handle];
-  if (faqs?.length) {
+  if (faqs?.length && !isEmptyCollection(collectionData)) {
     (jsonLdItems as any[]).push({
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -519,6 +521,15 @@ function collectionJsonLd({
   return jsonLdItems;
 }
 
+/**
+ * True when the collection has no live products on this page of results.
+ * Drafts never reach the Storefront API, so during the catalog hold a
+ * category can be empty; it is noindexed until a product returns.
+ */
+function isEmptyCollection(collectionData: CollectionRequiredFields) {
+  return (collectionData.products?.nodes?.length ?? 0) === 0;
+}
+
 function collection({
   collection: collectionData,
   url,
@@ -527,6 +538,10 @@ function collection({
   url: Request["url"];
 }): SeoConfig {
   return {
+    robots: {
+      noIndex: isEmptyCollection(collectionData),
+      noFollow: false,
+    },
     title: truncateTitle(
       collectionSeoOverrides[collectionData.handle]?.title ||
         stripBrandSuffix(collectionData?.seo?.title) ||
