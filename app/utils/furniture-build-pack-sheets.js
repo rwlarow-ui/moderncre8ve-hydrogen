@@ -12,6 +12,7 @@
 
 import {
   assemblyBounds,
+  BUILD_PACK_NOTICE,
   BUILD_PACK_SPEC,
   buildAssembly,
   buildPack,
@@ -24,7 +25,6 @@ import {
 import {
   bedLayout,
   bedLegs,
-  EXPORT_NOTICE,
   formOf,
   partVertices,
 } from "./furniture-studio.js";
@@ -128,6 +128,21 @@ function wrap(s, width) {
 
 /* ------------------------------ page 1: summary ---------------------------- */
 
+/*
+ * Units (owner, 2026-12): every shop number is in inches; the summary quotes
+ * the metric value next to it. Drawings and the cut sheet pages are inches.
+ */
+
+/** "15 7/16 in (392 mm)" from inches. */
+const inMm = (inches) =>
+  `${frac16(inches)} in (${Math.round(inches * MM_PER_IN)} mm)`;
+/** "15 7/16 × 23 in (392 × 584 mm)" from inches. */
+const inMmX = (...values) =>
+  `${values.map(frac16).join(" × ")} in (${values.map((v) => Math.round(v * MM_PER_IN)).join(" × ")} mm)`;
+/** Linear run: "286 in (7.3 m)". */
+const runInM = (inches) =>
+  `${Math.ceil(inches)} in (${((inches * MM_PER_IN) / 1000).toFixed(1)} m)`;
+
 /** Summary facts for a bed: frame, sheet goods, solid stock, drawers. */
 function bedFacts(d, pack) {
   const p = d.parameters;
@@ -135,16 +150,18 @@ function bedFacts(d, pack) {
   const o = pack.overall;
   const fit = pack.fit;
   const S = BUILD_PACK_SPEC;
-  const inch = (mm) => frac16(mm / MM_PER_IN);
-  const mmOf = (inches) => Math.round(inches * MM_PER_IN);
   return [
     [
       "Overall",
-      `${frac16(o.width)} W × ${frac16(o.depth)} L × ${frac16(o.height)} H in (${mmOf(o.width)} × ${mmOf(o.depth)} × ${mmOf(o.height)} mm), headboard to foot`,
+      `${inMmX(o.width, o.depth, o.height)} W × L × H, headboard to foot`,
     ],
     [
       "Frame",
-      `${inch(l.width)} × ${inch(l.length)} in for a ${p.mattressWidth} × ${p.mattressLength} mm mattress · deck ${inch(p.deckHeight)} in up · mattress top ~${inch(l.mattressTop)} in`,
+      `${inMmX(toIn(l.width), toIn(l.length))} for a ${inMmX(toIn(p.mattressWidth), toIn(p.mattressLength))} mattress`,
+    ],
+    [
+      "Heights",
+      `deck ${inMm(toIn(p.deckHeight))} · mattress top ~${inMm(toIn(l.mattressTop))} · nightstand top ${inMm(toIn(p.standTop))}`,
     ],
     ["Wood / finish", `${d.wood} · ${d.finish}`],
     [
@@ -160,13 +177,13 @@ function bedFacts(d, pack) {
         .filter((x) => !x.letters.every((q) => boxLetters(pack).has(q)))
         .map(
           (x) =>
-            `${x.letters.join("")} ${frac16(x.thickness)} × ${frac16(x.width)}: ${Math.ceil(x.linear)} in`,
+            `${x.letters.join("")} ${frac16(x.thickness)} × ${frac16(x.width)}: ${runInM(x.linear)}`,
         )
         .join(" · "),
     ],
     [
       "Drawer boxes",
-      `${frac16(S.boxSide)} in solid sides / ends, ${frac16(S.bottomThickness)} in luan bottoms; ${Math.ceil(pack.solidStock.filter((x) => x.letters.every((q) => boxLetters(pack).has(q))).reduce((a, x) => a + x.linear, 0))} in of ${frac16(S.boxSide)} × ${frac16(fit.boxHeight)} net`,
+      `${frac16(S.boxSide)} in solid sides / ends, ${frac16(S.bottomThickness)} in luan bottoms; ${runInM(pack.solidStock.filter((x) => x.letters.every((q) => boxLetters(pack).has(q))).reduce((a, x) => a + x.linear, 0))} of ${frac16(S.boxSide)} × ${frac16(fit.boxHeight)} net`,
     ],
     [
       "Slides",
@@ -174,14 +191,14 @@ function bedFacts(d, pack) {
     ],
     [
       "Inside depth",
-      `${in3(fit.insideDepth)} (${frac16(fit.insideDepth)}) → ${fit.slide} in slide, ${frac16(fit.spareDepth)} in spare`,
+      `${in3(fit.insideDepth)} in (${frac16(fit.insideDepth)}, ${Math.round(fit.insideDepth * MM_PER_IN)} mm) → ${fit.slide} in (${Math.round(fit.slide * MM_PER_IN)} mm) slide, ${inMm(fit.spareDepth)} spare`,
     ],
     ["Sheets", pack.sheets.map((s) => s.label).join(", ")],
     [
       "Legs",
       p.legSplay
-        ? `4 corner legs splayed ${p.legSplay}° outward, 2 straight centre legs; all taper ${frac16(toIn(p.leg))} → ${frac16(toIn(p.legFoot))} square`
-        : `6 straight legs${p.legFoot < p.leg ? `, taper ${frac16(toIn(p.leg))} → ${frac16(toIn(p.legFoot))} square` : ", no taper"}`,
+        ? `4 corner legs splayed ${p.legSplay}° outward, 2 straight centre legs; all taper ${inMm(toIn(p.leg))} → ${inMm(toIn(p.legFoot))} square`
+        : `6 straight legs${p.legFoot < p.leg ? `, taper ${inMm(toIn(p.leg))} → ${inMm(toIn(p.legFoot))} square` : `, ${inMm(toIn(p.leg))} square, no taper`}`,
     ],
     [
       "Add waste",
@@ -203,11 +220,7 @@ function summaryPage(d, pack) {
     pack.form === "bed"
       ? bedFacts(d, pack)
       : [
-          [
-            "Overall",
-            `${frac16(o.width)} W × ${frac16(o.depth)} D × ${frac16(o.height)} H in`,
-          ],
-          ["", `${p.width} × ${p.depth} × ${p.height} mm`],
+          ["Overall", `${inMmX(o.width, o.depth, o.height)} W × D × H`],
           ["Wood / finish", `${d.wood} · ${d.finish}`],
           [
             "Carcass",
@@ -226,7 +239,7 @@ function summaryPage(d, pack) {
           ],
           [
             "Inside depth",
-            `${in3(fit.insideDepth)} (${frac16(fit.insideDepth)}) → ${fit.slide} in slide, ${frac16(fit.spareDepth)} in spare`,
+            `${in3(fit.insideDepth)} in (${frac16(fit.insideDepth)}, ${Math.round(fit.insideDepth * MM_PER_IN)} mm) → ${fit.slide} in (${Math.round(fit.slide * MM_PER_IN)} mm) slide, ${inMm(fit.spareDepth)} spare`,
           ],
           [
             "Knee clearance",
@@ -238,7 +251,7 @@ function summaryPage(d, pack) {
           ["Sheets", pack.sheets.map((s) => s.label).join(", ")],
           [
             "Solid stock",
-            `${frac16(BUILD_PACK_SPEC.boxSide)} × ${frac16(fit.boxHeight)} in, ${Math.ceil(pack.solidLinearInches)} in net run (add waste)`,
+            `${frac16(BUILD_PACK_SPEC.boxSide)} × ${frac16(fit.boxHeight)} in, ${runInM(pack.solidLinearInches)} net run (add waste)`,
           ],
         ];
   let y = 100;
@@ -250,7 +263,7 @@ function summaryPage(d, pack) {
       y += 17;
     }
   }
-  const notes = [...pack.notes, ...wrap(EXPORT_NOTICE, 170)];
+  const notes = [...pack.notes, ...wrap(BUILD_PACK_NOTICE, 170)];
   for (const n of notes) {
     body += text(24, y + 4, n, { size: 10, fill: MUTED });
     y += 15;
@@ -979,7 +992,7 @@ function viewsPage(d, boxes) {
   body += text(
     24,
     92,
-    `All three views at one scale: 1 in on paper = ${Math.round(100 / front.scale)} mm (about 1:${Math.round(100 / front.scale / MM_PER_IN)} printed at 100%). Letters match the cut list.`,
+    `All three views at one scale: 1 in on paper = ${frac16(100 / front.scale / MM_PER_IN)} in (about 1:${Math.round(100 / front.scale / MM_PER_IN)} printed at 100%). Letters match the cut list.`,
     { size: 10, fill: MUTED },
   );
   return body;

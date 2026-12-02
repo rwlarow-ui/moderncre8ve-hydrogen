@@ -12,6 +12,13 @@ files: their readable content is 96 px undo-history thumbnails, with no vector
 strokes or dimensions, so they are not kept here. `Atomic_table` (round top on
 a tripod base) has no JPG yet.
 
+## Units
+
+Shop-facing output is imperial (owner, 2026-12): build packs, cut sheets,
+drawings and render prompts quote inches, and summaries put the metric value
+next to it, e.g. `63 1/8 in (1604 mm)`. The parametric model and the CAD
+study exports stay in mm.
+
 ## Status
 
 | Form | Sketches | In the studio |

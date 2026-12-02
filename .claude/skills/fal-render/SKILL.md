@@ -38,6 +38,8 @@ If fal tools are missing or return 401, ask the user to run `/mcp`, choose **fal
 
    Renders don't lock geometry. A good-looking image with the wrong drawer count is a failed render.
 
+   Quote dimensions to the user in inches (owner rule): `build_render_prompt` already writes inches, and `get_cut_list` / `get_concept` are in mm, so convert, with mm in brackets only in a summary.
+
 ## Rules
 - Renders are **concept visualization only**: never present them as product photos, and never upload them to Shopify, the storefront or marketing channels without the user saying so.
 - Don't send customer names, order data or anything from the ops-dashboard MCP to fal. Only the design prompt and, if the user supplies one, a reference image.
