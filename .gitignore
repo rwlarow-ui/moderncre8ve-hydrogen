@@ -35,3 +35,12 @@ design-system/dist/
 # Local-only supplier/order records (contacts, payment and shipment identifiers).
 # Cloud sessions get a redacted pointer in docs/cloud-environment.md instead.
 docs/xin-yean-order-memory-2026-11.md
+
+# Local scratch: product thumbnail download scripts and their output
+/.thumbs-dl.sh
+/.thumbs-dl-nov.sh
+/.thumbs-tmp/
+
+# Files carried over from the old Desktop clone (2026-11-22). Includes
+# old-folder.env, which holds live tokens: never commit.
+/_from-old-folder/
