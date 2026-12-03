@@ -21,6 +21,8 @@ Docs: https://code.claude.com/docs/en/cloud-environments
 
 ## Environment settings
 
+This section is the intended setup. The live environment differs: see "Actual state, checked 2026-12-03" below before relying on it.
+
 **Name:** `moderncre8ve-hydrogen`
 
 **Network access:** Limited, with "Allow package managers" on. Allowed domains:
@@ -36,7 +38,7 @@ checkout.moderncre8ve.com
 *.o2.myshopify.dev
 ```
 
-**Setup script.** It runs as root on Ubuntu 24.04 with Node 22 on PATH, each time a container is built fresh, and starts in the directory that holds the checkout (not inside it). Saved on the environment 2026-12-03; before that the environment had none, so `node_modules` did not exist when the MCP servers started and ops-dashboard (which imports `jose`) failed with "Connection closed":
+**Setup script.** It runs as root on Ubuntu 24.04 with Node 22 on PATH, each time a container is built fresh, and starts in the directory that holds the checkout (not inside it). Saved on the environment 2026-12-03; before that the environment had none. Likely cause of ops-dashboard failing with "Connection closed" at session start: it imports `jose`, and `node_modules` did not exist yet when the MCP servers launched. Inferred, not observed, and the script is unproven until a fresh session starts on the environment (tech debt step 33):
 
 ```bash
 #!/bin/bash
@@ -84,7 +86,7 @@ The live environment has drifted from the settings above. Checked from a cloud s
 - **Twelve variables marked "No" above are set:** `SHOPIFY_ADMIN_API_TOKEN`, `SHOPIFY_CLI_PARTNERS_TOKEN`, `OPS_SUPABASE_URL`, `OPS_SUPABASE_SECRET_KEY`, `OPS_GOOGLE_CLIENT_ID`, `OPS_GOOGLE_CLIENT_SECRET`, `OPS_APP_URL`, `OPS_INDIVIDUAL_LOGIN_ENABLED`, `PUBLIC_GOOGLE_GTM_ID` (the live ID), `MOKKER_API_KEY`, `WEAVERSE_PROJECT_ID`, `PRIVATE_STOREFRONT_API_TOKEN`. Both Admin tokens, both Storefront tokens and the Supabase key authenticate. Whether they stay is an owner decision: tech debt #21.
 - **They reach the process environment, not `.env`.** `scripts/cloud-session-start.sh` writes only its `KEYS`. So `node scripts/...` and the MCP servers see them, while the dev server (which reads `.env`) does not: it still loads no GA4 and has no Ops database settings.
 - **Not set:** `OPS_CONNECTION_ENCRYPTION_KEY`, `OPS_SHOPIFY_CLIENT_ID`, `OPS_SHOPIFY_CLIENT_SECRET`, `OPS_JOB_SECRET`. Without the first, the stored expiring ops token cannot be decrypted here, so the cloud MCP still runs on the static `OPS_ADMIN_API_TOKEN`.
-- The static ops token's scopes are `read_orders, write_orders, read_customers, write_customers`. It has no `read_all_orders`, so orders older than 60 days are not readable with it.
+- The static ops token's scopes are `read_orders, write_orders, read_customers, write_customers`. It has no `read_all_orders`, so orders older than 60 days are not readable with it (confirmed: a query for orders before 2026-08-01 returns none with this token and returns orders with the full Admin token). ADR-0011 lists `read_all_orders` for the ops app, so the static token predates that scope or it was never granted.
 
 ## Outbound requests from Node
 
