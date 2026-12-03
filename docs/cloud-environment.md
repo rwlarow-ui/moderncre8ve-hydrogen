@@ -36,13 +36,16 @@ checkout.moderncre8ve.com
 *.o2.myshopify.dev
 ```
 
-**Setup script.** It runs as root on Ubuntu 24.04 with Node 22 on PATH, and the result is cached for about 7 days:
+**Setup script.** It runs as root on Ubuntu 24.04 with Node 22 on PATH, each time a container is built fresh, and starts in the directory that holds the checkout (not inside it). Saved on the environment 2026-12-03; before that the environment had none, so `node_modules` did not exist when the MCP servers started and ops-dashboard (which imports `jose`) failed with "Connection closed":
 
 ```bash
 #!/bin/bash
+# Install the storefront's dependencies before Claude starts, so the
+# ops-dashboard MCP server (needs node_modules) can connect.
 # Best effort: the SessionStart hook repeats these steps if this fails.
-[ -f package.json ] && npm ci --no-audit --no-fund || true
-[ -f package.json ] && npx react-router typegen || true
+if [ -d moderncre8ve-hydrogen ]; then
+  (cd moderncre8ve-hydrogen && npm ci --no-audit --no-fund && npx react-router typegen) || true
+fi
 ```
 
 **Environment variables.** Anyone who uses the environment can read these values.
@@ -72,6 +75,20 @@ cd ~/Developer/my-hydrogen-storefront && { echo "SESSION_SECRET=$(openssl rand -
 ```
 
 `OPS_ADMIN_API_TOKEN` is not in the local `.env` yet. Mint it first in your own terminal with `node scripts/get-admin-token.mjs --ops --static <client_id> <client_secret>`, which runs an OAuth flow and appends the token to `.env` (without `--static` the script seeds the expiring token into the Ops database and leaves `.env` alone). Check it with `node scripts/verify-ops-token.mjs`, then run the copy command.
+
+## Actual state, checked 2026-12-03
+
+The live environment has drifted from the settings above. Checked from a cloud session with read-only calls; no value was printed.
+
+- **Network access is Unrestricted**, not Limited, so the allowed-domains list above is not in force. (Earlier the same day it was Limited without `moderncre8ve.myshopify.com`, which made every Admin and Storefront API call fail with a proxy 403.)
+- **Twelve variables marked "No" above are set:** `SHOPIFY_ADMIN_API_TOKEN`, `SHOPIFY_CLI_PARTNERS_TOKEN`, `OPS_SUPABASE_URL`, `OPS_SUPABASE_SECRET_KEY`, `OPS_GOOGLE_CLIENT_ID`, `OPS_GOOGLE_CLIENT_SECRET`, `OPS_APP_URL`, `OPS_INDIVIDUAL_LOGIN_ENABLED`, `PUBLIC_GOOGLE_GTM_ID` (the live ID), `MOKKER_API_KEY`, `WEAVERSE_PROJECT_ID`, `PRIVATE_STOREFRONT_API_TOKEN`. Both Admin tokens, both Storefront tokens and the Supabase key authenticate. Whether they stay is an owner decision: tech debt #21.
+- **They reach the process environment, not `.env`.** `scripts/cloud-session-start.sh` writes only its `KEYS`. So `node scripts/...` and the MCP servers see them, while the dev server (which reads `.env`) does not: it still loads no GA4 and has no Ops database settings.
+- **Not set:** `OPS_CONNECTION_ENCRYPTION_KEY`, `OPS_SHOPIFY_CLIENT_ID`, `OPS_SHOPIFY_CLIENT_SECRET`, `OPS_JOB_SECRET`. Without the first, the stored expiring ops token cannot be decrypted here, so the cloud MCP still runs on the static `OPS_ADMIN_API_TOKEN`.
+- The static ops token's scopes are `read_orders, write_orders, read_customers, write_customers`. It has no `read_all_orders`, so orders older than 60 days are not readable with it.
+
+## Outbound requests from Node
+
+Cloud sessions reach the internet only through a proxy (`HTTPS_PROXY`). Node's `fetch` ignores it unless `NODE_USE_ENV_PROXY=1` is set. `.mcp.json` sets that for ops-dashboard and the healthcheck script sets it for itself; for any other script that calls Shopify, prefix it: `NODE_USE_ENV_PROXY=1 node scripts/...`. The variable does nothing where no proxy is set, so it is safe on the Mac.
 
 ## Side effects to know
 
