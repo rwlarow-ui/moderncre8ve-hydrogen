@@ -35,4 +35,3 @@ fully portable.
 - Fonts load via Google Fonts `@import`; swap to the repo's self-hosted Jost/Spectral.
 - Re-host the six images as real assets rather than inline base64.
 - Wire the CTA to the newsletter (Shopify Customer API, per CLAUDE.md).
-- Drop the dashed internal provenance note before anything public ships.
