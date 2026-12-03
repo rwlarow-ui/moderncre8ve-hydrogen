@@ -21,22 +21,11 @@ Docs: https://code.claude.com/docs/en/cloud-environments
 
 ## Environment settings
 
-This section is the intended setup. The live environment differs: see "Actual state, checked 2026-12-03" below before relying on it.
+Owner decision 2026-12-03: the environment carries the full set of credentials and unrestricted network on purpose, so cloud sessions can do what the Mac can. It is a personal environment (only the owner's sessions use it). Treat every cloud session as holding production write access.
 
 **Name:** `moderncre8ve-hydrogen`
 
-**Network access:** Limited, with "Allow package managers" on. Allowed domains:
-
-```
-moderncre8ve.myshopify.com
-*.myshopify.com
-shopify.com
-*.shopify.com
-cdn.shopify.com
-moderncre8ve.com
-checkout.moderncre8ve.com
-*.o2.myshopify.dev
-```
+**Network access:** Unrestricted. (Until 2026-12-03 it was Limited with an allowlist; without `moderncre8ve.myshopify.com` on it every Admin and Storefront API call failed with a proxy 403.)
 
 **Setup script.** It runs as root on Ubuntu 24.04 with Node 22 on PATH, each time a container is built fresh, and starts in the directory that holds the checkout (not inside it). Saved on the environment 2026-12-03; before that the environment had none. Likely cause of ops-dashboard failing with "Connection closed" at session start: it imports `jose`, and `node_modules` did not exist yet when the MCP servers launched. Inferred, not observed, and the script is unproven until a fresh session starts on the environment (tech debt step 33):
 
@@ -60,32 +49,31 @@ fi
 | `CUSTOM_COLLECTION_BANNER_METAFIELD` | Yes | Config, not secret |
 | `OPS_ADMIN_API_TOKEN` | Yes | Scoped static ops token (orders and customers only), used by the ops-dashboard MCP and ops/trade code. Stops working once the ops app's "Admin API token expiry" is turned on (ADR-0011): after that the cloud MCP needs the stored expiring token, which lives in the production Ops database |
 | `OPS_DASHBOARD_PASSWORD` | New value, optional | Only needed for `/ops` login on the cloud dev server. Don't reuse the production password |
-| `SHOPIFY_ADMIN_API_TOKEN` | **No** | Full admin write access. Keep it on the Mac only. Without it, production-PO sending (`production-po.server.js`) and admin-token scripts in `scripts/` fail in the cloud; the ops dashboard uses `OPS_ADMIN_API_TOKEN` |
-| `SHOPIFY_CLI_PARTNERS_TOKEN` | **No** | Deploy access. Deploys go through Oxygen CI |
-| `OPS_SUPABASE_*`, `OPS_GOOGLE_*`, `OPS_APP_URL`, `OPS_INDIVIDUAL_LOGIN_ENABLED` | **No** | Production ops hub secrets and login |
-| `PUBLIC_GOOGLE_GTM_ID` | **No** | Would send dev traffic to the live GA4 property. When it's unset, the dev server simply loads no GA4 |
-| `MOKKER_API_KEY`, `WEAVERSE_PROJECT_ID`, `PRIVATE_STOREFRONT_API_TOKEN` | **No** | Unused or dead |
+| `SHOPIFY_ADMIN_API_TOKEN` | Yes (process env only) | Full admin write access, for admin scripts in `scripts/` run from the cloud. A script run here changes the live store |
+| `SHOPIFY_CLI_PARTNERS_TOKEN` | Yes (process env only) | Deploy access. Deploys still go through Oxygen CI; don't deploy from a session |
+| `OPS_SUPABASE_URL`, `OPS_SUPABASE_SECRET_KEY`, `OPS_GOOGLE_CLIENT_ID`, `OPS_GOOGLE_CLIENT_SECRET`, `OPS_APP_URL`, `OPS_INDIVIDUAL_LOGIN_ENABLED` | Yes (process env only) | Production ops hub settings. This is the production Ops database, not a copy |
+| `PUBLIC_GOOGLE_GTM_ID` | Yes (process env only) | The live GA4 ID. **Keep it out of `KEYS`:** in `.env` it would send cloud dev-server traffic to the live GA4 property |
+| `PRIVATE_STOREFRONT_API_TOKEN`, `MOKKER_API_KEY`, `WEAVERSE_PROJECT_ID` | Yes (process env only) | Unused by current code; harmless, can be removed |
+| `OPS_CONNECTION_ENCRYPTION_KEY`, `OPS_SHOPIFY_CLIENT_ID`, `OPS_SHOPIFY_CLIENT_SECRET` | **Not set yet** | Needed for the ops MCP to read and refresh the stored expiring ops token (tech debt step 30). Until then it runs on the static `OPS_ADMIN_API_TOKEN` |
+| `OPS_JOB_SECRET` | Not set | Only the hourly care-tick on Oxygen needs it |
 
-When you add a key to the table, also add it to `KEYS` in `scripts/cloud-session-start.sh`.
+"Process env only" means the variable is visible to `node scripts/...` and the MCP servers but is not written to `.env`, so the dev server does not see it. `scripts/cloud-session-start.sh` writes only its `KEYS` (the first six rows). Add a key to `KEYS` only when the cloud dev server needs it.
 
 ### Copying the values
 
-Run this on the Mac, from the live clone. It puts the approved keys on the clipboard with fresh cloud-only `SESSION_SECRET` and `OPS_DASHBOARD_PASSWORD` values, and no value is printed to the terminal. Paste the clipboard into the environment's variables box:
+Run this on the Mac, from the live clone. It puts the `.env` keys (the first six rows) on the clipboard with fresh cloud-only `SESSION_SECRET` and `OPS_DASHBOARD_PASSWORD` values, and no value is printed to the terminal. Paste the clipboard into the environment's variables box:
 
 ```bash
 cd ~/Developer/my-hydrogen-storefront && { echo "SESSION_SECRET=$(openssl rand -hex 32)"; echo "OPS_DASHBOARD_PASSWORD=$(openssl rand -base64 18)"; grep -E '^(PUBLIC_STORE_DOMAIN|PUBLIC_STOREFRONT_API_TOKEN|PUBLIC_STOREFRONT_ID|PUBLIC_CHECKOUT_DOMAIN|PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID|PUBLIC_CUSTOMER_ACCOUNT_API_URL|SHOP_ID|CUSTOM_COLLECTION_BANNER_METAFIELD|OPS_ADMIN_API_TOKEN)=' .env; } | pbcopy
 ```
 
-`OPS_ADMIN_API_TOKEN` is not in the local `.env` yet. Mint it first in your own terminal with `node scripts/get-admin-token.mjs --ops --static <client_id> <client_secret>`, which runs an OAuth flow and appends the token to `.env` (without `--static` the script seeds the expiring token into the Ops database and leaves `.env` alone). Check it with `node scripts/verify-ops-token.mjs`, then run the copy command.
+`OPS_ADMIN_API_TOKEN` is not in the local `.env` yet. Mint it first in your own terminal with `node scripts/get-admin-token.mjs --ops --static <client_id> <client_secret>`, which runs an OAuth flow and appends the token to `.env` (without `--static` the script seeds the expiring token into the Ops database and leaves `.env` alone). Check it with `node scripts/verify-ops-token.mjs`, then run the copy command. The process-env-only keys were added to the environment by hand.
 
-## Actual state, checked 2026-12-03
+## Verified 2026-12-03
 
-The live environment has drifted from the settings above. Checked from a cloud session with read-only calls; no value was printed.
+Checked from a cloud session with read-only calls; no value was printed.
 
-- **Network access is Unrestricted**, not Limited, so the allowed-domains list above is not in force. (Earlier the same day it was Limited without `moderncre8ve.myshopify.com`, which made every Admin and Storefront API call fail with a proxy 403.)
-- **Twelve variables marked "No" above are set:** `SHOPIFY_ADMIN_API_TOKEN`, `SHOPIFY_CLI_PARTNERS_TOKEN`, `OPS_SUPABASE_URL`, `OPS_SUPABASE_SECRET_KEY`, `OPS_GOOGLE_CLIENT_ID`, `OPS_GOOGLE_CLIENT_SECRET`, `OPS_APP_URL`, `OPS_INDIVIDUAL_LOGIN_ENABLED`, `PUBLIC_GOOGLE_GTM_ID` (the live ID), `MOKKER_API_KEY`, `WEAVERSE_PROJECT_ID`, `PRIVATE_STOREFRONT_API_TOKEN`. Both Admin tokens, both Storefront tokens and the Supabase key authenticate. Whether they stay is an owner decision: tech debt #21.
-- **They reach the process environment, not `.env`.** `scripts/cloud-session-start.sh` writes only its `KEYS`. So `node scripts/...` and the MCP servers see them, while the dev server (which reads `.env`) does not: it still loads no GA4 and has no Ops database settings.
-- **Not set:** `OPS_CONNECTION_ENCRYPTION_KEY`, `OPS_SHOPIFY_CLIENT_ID`, `OPS_SHOPIFY_CLIENT_SECRET`, `OPS_JOB_SECRET`. Without the first, the stored expiring ops token cannot be decrypted here, so the cloud MCP still runs on the static `OPS_ADMIN_API_TOKEN`.
+- Both Admin tokens, both Storefront tokens and the Ops Supabase key authenticate. `PUBLIC_GOOGLE_GTM_ID` equals the live ID.
 - The static ops token's scopes are `read_orders, write_orders, read_customers, write_customers`. It has no `read_all_orders`, so orders older than 60 days are not readable with it (confirmed: a query for orders before 2026-08-01 returns none with this token and returns orders with the full Admin token). ADR-0011 lists `read_all_orders` for the ops app, so the static token predates that scope or it was never granted.
 
 ## Outbound requests from Node
@@ -96,3 +84,4 @@ Cloud sessions reach the internet only through a proxy (`HTTPS_PROXY`). Node's `
 
 - The Oxygen workflow runs on every push, so each branch a cloud session pushes builds an Oxygen preview deployment.
 - The ops-dashboard MCP writes to the **live** store (notes and tags) even from the cloud.
+- With `SHOPIFY_ADMIN_API_TOKEN` in the process environment, any admin script run in a cloud session writes to the live store too. Read what a script does before running it.
