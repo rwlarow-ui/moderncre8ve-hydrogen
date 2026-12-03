@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T13:12:16.356Z",
+  "generatedAt": "2026-12-03T15:43:39.852Z",
   "canonicalOrigin": "https://moderncre8ve.com",
   "notes": [
     "Canonical production crawl target is https://moderncre8ve.com.",
@@ -133,7 +133,8 @@
           "severity": "medium",
           "visible_live": true,
           "evidence": [
-            "Handle `copy-of-santa-monica-bench-modern-walnut-bench` still contains a copy-of prefix."
+            "Handle `copy-of-santa-monica-bench-modern-walnut-bench` still contains a copy-of prefix.",
+            "Storefront product \"The Santa Monica Bench - Modern Walnut Bench\" exists with description length 1794."
           ],
           "content_source": "Published product route",
           "recommended_fix": "Confirm the published handle is intentional. If not, create a clean canonical handle and redirect the old URL.",
@@ -303,7 +304,8 @@
           "severity": "medium",
           "visible_live": false,
           "evidence": [
-            "Page handle `custom-kitchen-cabinets-cleveland` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts."
+            "Page handle `custom-kitchen-cabinets-cleveland` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts.",
+            "Storefront page \"Cleveland Custom Cabinets | Tailored to Your Style and Space\" exists with body length 865."
           ],
           "content_source": "Shopify page record without a page definition of its own; renders the default page template.",
           "recommended_fix": "Either add a page definition for this handle or confirm the default page template is intended.",
@@ -369,7 +371,8 @@
           "severity": "medium",
           "visible_live": false,
           "evidence": [
-            "Page handle `terms-of-service` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts."
+            "Page handle `terms-of-service` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts.",
+            "Storefront page \"Terms of Service\" exists with body length 22044."
           ],
           "content_source": "Shopify page record without a page definition of its own; renders the default page template.",
           "recommended_fix": "Either add a page definition for this handle or confirm the default page template is intended.",
@@ -396,7 +399,8 @@
           "severity": "medium",
           "visible_live": false,
           "evidence": [
-            "Page handle `privacy-policy` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts."
+            "Page handle `privacy-policy` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts.",
+            "Storefront page \"Privacy Policy\" exists with body length 60295."
           ],
           "content_source": "Shopify page record without a page definition of its own; renders the default page template.",
           "recommended_fix": "Either add a page definition for this handle or confirm the default page template is intended.",
@@ -461,7 +465,10 @@
           "issue_type": "suspicious_handle_or_slug",
           "severity": "low",
           "visible_live": true,
-          "evidence": ["Handle `trade-1` looks like a duplicate page slug."],
+          "evidence": [
+            "Handle `trade-1` looks like a duplicate page slug.",
+            "Storefront page \"TRADE\" exists with body length 0."
+          ],
           "content_source": "Mapped page definition: app/page-builder/pages/trade; published page route",
           "recommended_fix": "Confirm the published handle is intentional. If not, create a clean canonical handle and redirect the old URL.",
           "owner": "Content / Page builder"
@@ -487,7 +494,8 @@
           "severity": "medium",
           "visible_live": false,
           "evidence": [
-            "Page handle `cleveland-workshop-showroom` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts."
+            "Page handle `cleveland-workshop-showroom` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts.",
+            "Storefront page \"Visit Our Cleveland Workshop & Showroom\" exists with body length 2761."
           ],
           "content_source": "Shopify page record without a page definition of its own; renders the default page template.",
           "recommended_fix": "Either add a page definition for this handle or confirm the default page template is intended.",
@@ -1297,7 +1305,8 @@
       "severity": "medium",
       "visible_live": false,
       "evidence": [
-        "Page handle `cleveland-workshop-showroom` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts."
+        "Page handle `cleveland-workshop-showroom` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts.",
+        "Storefront page \"Visit Our Cleveland Workshop & Showroom\" exists with body length 2761."
       ],
       "content_source": "Shopify page record without a page definition of its own; renders the default page template.",
       "recommended_fix": "Either add a page definition for this handle or confirm the default page template is intended.",
@@ -1310,7 +1319,8 @@
       "severity": "medium",
       "visible_live": false,
       "evidence": [
-        "Page handle `custom-kitchen-cabinets-cleveland` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts."
+        "Page handle `custom-kitchen-cabinets-cleveland` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts.",
+        "Storefront page \"Cleveland Custom Cabinets | Tailored to Your Style and Space\" exists with body length 865."
       ],
       "content_source": "Shopify page record without a page definition of its own; renders the default page template.",
       "recommended_fix": "Either add a page definition for this handle or confirm the default page template is intended.",
@@ -1323,7 +1333,8 @@
       "severity": "medium",
       "visible_live": false,
       "evidence": [
-        "Page handle `privacy-policy` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts."
+        "Page handle `privacy-policy` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts.",
+        "Storefront page \"Privacy Policy\" exists with body length 60295."
       ],
       "content_source": "Shopify page record without a page definition of its own; renders the default page template.",
       "recommended_fix": "Either add a page definition for this handle or confirm the default page template is intended.",
@@ -1336,7 +1347,8 @@
       "severity": "medium",
       "visible_live": false,
       "evidence": [
-        "Page handle `terms-of-service` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts."
+        "Page handle `terms-of-service` is present in the live sitemap but not mapped in app/page-builder/pages/index.ts.",
+        "Storefront page \"Terms of Service\" exists with body length 22044."
       ],
       "content_source": "Shopify page record without a page definition of its own; renders the default page template.",
       "recommended_fix": "Either add a page definition for this handle or confirm the default page template is intended.",
@@ -1349,7 +1361,8 @@
       "severity": "medium",
       "visible_live": true,
       "evidence": [
-        "Handle `copy-of-santa-monica-bench-modern-walnut-bench` still contains a copy-of prefix."
+        "Handle `copy-of-santa-monica-bench-modern-walnut-bench` still contains a copy-of prefix.",
+        "Storefront product \"The Santa Monica Bench - Modern Walnut Bench\" exists with description length 1794."
       ],
       "content_source": "Published product route",
       "recommended_fix": "Confirm the published handle is intentional. If not, create a clean canonical handle and redirect the old URL.",
@@ -1423,7 +1436,10 @@
       "issue_type": "suspicious_handle_or_slug",
       "severity": "low",
       "visible_live": true,
-      "evidence": ["Handle `trade-1` looks like a duplicate page slug."],
+      "evidence": [
+        "Handle `trade-1` looks like a duplicate page slug.",
+        "Storefront page \"TRADE\" exists with body length 0."
+      ],
       "content_source": "Mapped page definition: app/page-builder/pages/trade; published page route",
       "recommended_fix": "Confirm the published handle is intentional. If not, create a clean canonical handle and redirect the old URL.",
       "owner": "Content / Page builder"

@@ -3,7 +3,8 @@
     "ops-dashboard": {
       "type": "stdio",
       "command": "node",
-      "args": ["scripts/ops-dashboard-mcp.mjs"]
+      "args": ["scripts/ops-dashboard-mcp.mjs"],
+      "env": { "NODE_USE_ENV_PROXY": "1" }
     },
     "furniture-studio": {
       "type": "stdio",

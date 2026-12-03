@@ -16,7 +16,7 @@ Handcrafted modern furniture (mid-century, Scandinavian, Japandi) — moderncre8
 ### Links
 | Resource | URL |
 |----------|-----|
-| Oxygen (live) | https://moderncre8ve-v2-6aebe5cb62e16d9300dd.o2.myshopify.dev |
+| Live site | https://moderncre8ve.com (the old `moderncre8ve-v2-6aebe5cb62e16d9300dd.o2.myshopify.dev` environment URL has returned 404 since at least 2026-12-03 — don't use it for checks) |
 | Shopify Admin | https://admin.shopify.com/store/moderncre8ve/hydrogen/1000097972 |
 
 ### Store Knowledge
