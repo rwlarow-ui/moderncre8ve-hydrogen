@@ -39,4 +39,3 @@ fully portable.
 - Take colours from the theme settings / CSS custom properties, not the hex values here.
 - Re-host the six images as real assets rather than inline base64.
 - Wire the CTA to the newsletter (Shopify Customer API, per CLAUDE.md).
-- Drop the dashed internal provenance note before anything public ships.
