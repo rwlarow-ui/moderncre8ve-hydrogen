@@ -10,8 +10,8 @@
 // Default tier is "static". Exit code 1 when any check is FAIL.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 // Behind an HTTP(S) proxy (e.g. claude.ai cloud sessions), Node's built-in
@@ -387,7 +387,8 @@ if (wants("static")) {
 if (wants("env")) {
   const T = "env";
   // Read-only against Shopify. debug:admin-auth is excluded on purpose: it prints a token prefix.
-  // audit:content writes a local report under reports/.
+  // audit:content normally writes tracked files under reports/; here its
+  // reports go to a temp directory so the check leaves the tree clean.
   const allow = ["check:collections", "audit:content"];
   // Extra args per script. piper-fox / piper-fox-co are deliberately unpublished
   // (all-draft products; CHANGELOG 2026-10-08, ADR-0003 item 7). Drop this once
@@ -397,6 +398,11 @@ if (wants("env")) {
   };
   // Env names a script cannot run without. audit:content has none: without
   // credentials it still crawls the live site and skips only the Shopify checks.
+  const envVars = {
+    "audit:content": () => ({
+      CONTENT_AUDIT_REPORTS_DIR: mkdtempSync(join(tmpdir(), "content-audit-")),
+    }),
+  };
   const envNeeds = {
     "check:collections": [
       "PUBLIC_STORE_DOMAIN",
@@ -415,12 +421,14 @@ if (wants("env")) {
     } else if (missing.length) {
       add("SKIP", T, name, `needs .env values: ${missing.join(", ")}`);
     } else {
-      const r = npmRun(name, undefined, extra);
+      const vars = envVars[name]?.();
+      const r = npmRun(name, vars, extra);
+      const where = vars?.CONTENT_AUDIT_REPORTS_DIR;
       add(
         r.code === 0 ? "PASS" : "FAIL",
         T,
         name,
-        r.code === 0 ? "ok" : tail(r.out),
+        r.code === 0 ? (where ? `ok (report in ${where})` : "ok") : tail(r.out),
         `npm run ${name}${extra.length ? ` -- ${extra.join(" ")}` : ""}`,
       );
     }
