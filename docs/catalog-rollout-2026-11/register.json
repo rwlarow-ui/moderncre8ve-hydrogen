@@ -33,28 +33,48 @@
       "handles": ["scandinavian-dining-table-extendable-dining-table"],
       "publishedAt": "2026-11-09T17:15:19Z",
       "notes": "Owner (Rob) asked to release the Vista table now, ahead of the recorded approvals. Status UNLISTED -> ACTIVE; it was already published to MODERNCRE8VE. Prices, variants and inventory settings unchanged. Bosco and Warwick beds were held at the time for price review; both were released later on 2026-11-09 (batches 2026-11-09-bosco, 2026-11-09-warwick).",
-      "review": null
+      "review": {
+        "passed": false,
+        "reviewedBy": "Codex",
+        "reviewedAt": "2026-11-26T16:30:35.578Z",
+        "evidence": "The zero-stock untracked Vista configuration reached checkout at $5,025. Ten publications and the FSC claim remain open. Consented GA4 and the unavailable-variant case remain open. See release-review-2026-11-26.md and each product verification."
+      }
     },
     {
       "id": "2026-11-09-bosco",
       "handles": ["bosco-walnut-mid-century-modern-bed-handmade"],
       "publishedAt": "2026-11-09T20:59:17Z",
       "notes": "Released by the owner ahead of the recorded approvals, after repricing under ADR-0007. Status DRAFT -> ACTIVE. Published to MODERNCRE8VE and also to other sales channels (Shop, Google AI Mode and Gemini, Meta AI, Microsoft Copilot, Embedded JS Buy SDK), not MODERNCRE8VE only as the rollout rule asks. Inventory tracking turned off 2026-11-09 (made to order).",
-      "review": null
+      "review": {
+        "passed": false,
+        "reviewedBy": "Codex",
+        "reviewedAt": "2026-11-26T16:30:35.578Z",
+        "evidence": "Twin/Walnut reached checkout at $4,600. Ten publications and fulfillment approval remain open. Consented GA4 and the unavailable-variant case remain open. See release-review-2026-11-26.md and each product verification."
+      }
     },
     {
       "id": "2026-11-09-warwick",
       "handles": ["scandinavian-solid-hardwood-bed-frame"],
       "publishedAt": "2026-11-09T22:35:31Z",
       "notes": "Released by the owner ahead of the recorded approvals, after repricing under ADR-0007. Status DRAFT -> ACTIVE. Published to MODERNCRE8VE and also to other sales channels (Shop, Google AI Mode and Gemini, Meta AI, Microsoft Copilot, Embedded JS Buy SDK), not MODERNCRE8VE only as the rollout rule asks. Inventory tracking turned off 2026-11-09 (made to order). Tagged request-only (PR #156): the page shows \"Request this piece\" instead of the cart. Excluded from Google & YouTube on 2026-11-10. Now 12 variants (Queen, King, Cali King x walnut, maple, oak, cherry; no drawer versions). The request form failed on 2026-11-12 (no OPS_ADMIN_API_TOKEN on Oxygen production).",
-      "review": null
+      "review": {
+        "passed": false,
+        "reviewedBy": "Codex",
+        "reviewedAt": "2026-11-26T16:30:35.578Z",
+        "evidence": "The Warwick request form opened for Queen/Maple at $3,925. Shopify reports 12 saleable variants across nine publications. Request delivery and the prior cross-channel checkout finding remain open. Consented GA4 and the unavailable-variant case remain open. See release-review-2026-11-26.md and each product verification."
+      }
     },
     {
       "id": "2026-11-10-wax",
       "handles": ["lareauxs-furniture-wax"],
       "publishedAt": "2026-11-10T21:48:02Z",
       "notes": "Released by the owner ahead of the recorded approvals, as Lareaux's Furniture Cure All (renamed in PR #158). Status DRAFT -> ACTIVE. $24.97, 8 oz, inventory tracked (6 on hand; held stock, the exception to the made-to-order rule). Published to MODERNCRE8VE and also to other sales channels (Shop, Google AI Mode and Gemini, Meta AI, Microsoft Copilot, Embedded JS Buy SDK), not MODERNCRE8VE only as the rollout rule asks. Tech debt #18 facts (shipping rate, coverage, application frequency, food-contact claim) not yet confirmed.",
-      "review": null
+      "review": {
+        "passed": false,
+        "reviewedBy": "Codex",
+        "reviewedAt": "2026-11-26T16:30:35.578Z",
+        "evidence": "The wax-only cart reached checkout at $24.97 after the delivery-details deferral. The furniture logistics gate, conflicting shipping copy, third publication and standard-ground shipment verification remain open. Consented GA4 and the unavailable-variant case remain open. See release-review-2026-11-26.md and each product verification."
+      }
     },
     {
       "id": "2026-11-12-wave1-b2",
@@ -67,7 +87,12 @@
       ],
       "publishedAt": "2026-11-12T14:47:01Z",
       "notes": "Owner (Rob) asked to activate five products on 2026-11-12, ahead of recorded approvals and before the 2026-11-09-vista review was recorded. Status DRAFT -> ACTIVE; published to MODERNCRE8VE (gid://shopify/Publication/291307159851). Setting ACTIVE through the Admin API also published Haven, Vista chairs, Seymour and Vermonter to the other sales channels (Shop, Google, Meta, TikTok, Microsoft Copilot, Buy Button and others), contrary to the plan; the owner trimmed the Santa Monica bench back to Online Store + MODERNCRE8VE at 2026-11-12T17:57Z, the other four were still on those channels at 2026-11-12T21:50Z. Prices, variants, inventory quantities and inventory policy unchanged. Copy cleaned before release at the owner's request: removed free-shipping lines (Haven, Santa Monica bench), sustainability claims (Vermonter, Santa Monica bench), the 6-12 week lead-time block (Santa Monica bench) and description H1s (Vista chairs, Santa Monica bench); corrected listed sizes to match variants (Vermonter 52/60/72/84 in; Santa Monica bench 48/56/64/72 x 14 x 18 in); new SEO titles/metas for Haven, Vermonter, Vista chairs and Santa Monica bench. Haven and Vermonter (0 stock, inventory tracked, policy DENY) tagged request-only. Seymour released unchanged at the owner's direction; the owner confirmed it is Ohio/Amish-made on 2026-11-12 and the code was updated in #164 (live page now emits countryOfOrigin US). Its cut-off SEO description was replaced the same day. Verified 2026-11-12: all five return 200 and appear in /sitemap.xml. publishedAt corrected 2026-11-12 from 15:05Z to the last status change in Shopify product events (14:46:58Z-14:47:01Z). Owner asked to trim the other four to the same two channels as the bench; the Shopify connector blocks unpublishing, so that is left to the owner in Admin.",
-      "review": null
+      "review": {
+        "passed": false,
+        "reviewedBy": "Codex",
+        "reviewedAt": "2026-11-26T16:30:35.578Z",
+        "evidence": "Vista chairs, Seymour and Santa Monica bench reached checkout. Haven and Vermonter request forms opened. Shopify reports every Haven and Vermonter variant saleable across ten publications each. Request delivery and the prior cross-channel checkout finding remain open. Vista chairs and Seymour also exceed two publications. Consented GA4 and the unavailable-variant case remain open. See release-review-2026-11-26.md and each product verification."
+      }
     }
   ],
   "entries": [
@@ -98,9 +123,16 @@
         "requestedBy": "Store owner"
       },
       "verification": {
-        "checkedAt": "2026-11-09",
+        "checkedAt": "2026-11-26T16:30:35.578Z",
+        "checkedBy": "Codex",
         "partial": true,
-        "evidence": "Live PDP returns 200 with title and add-to-cart; Product JSON-LD shows InStock. Mobile, cart/checkout handoff, analytics and search discovery not yet checked."
+        "url": "https://moderncre8ve.com/products/scandinavian-dining-table-extendable-dining-table",
+        "evidence": "Desktop and iPhone 13 viewports returned HTTP 200 with a self-canonical, indexable URL and a loaded primary image. Found in mid-century-modern-dining-tables, /search?q=Vista and /sitemap/products/1.xml. 36 variant URLs matched Shopify price and option controls. Shopify reports ACTIVE on 10 publications including MODERNCRE8VE, with 36/36 available for sale at $3,550–$8,175. Product JSON-LD availability is InStock. Guest cart $5,025 and checkout HTTP 302. The FSC claim needs substantiation. See release-review-2026-11-26.md.",
+        "pending": [
+          "Consented GA4 view_item, add_to_cart and begin_checkout delivery and payload validation",
+          "Shopify-backed unavailable-variant control",
+          "Owner approvals for pricing/margin, fulfillment, specifications, origin, inventory, content, imagery and merchandising"
+        ]
       },
       "priority": 1
     },
@@ -131,9 +163,16 @@
         "requestedBy": "Store owner"
       },
       "verification": {
-        "checkedAt": "2026-11-12",
+        "checkedAt": "2026-11-26T16:30:35.578Z",
+        "checkedBy": "Codex",
         "partial": true,
-        "evidence": "Live PDP returns 200. Mobile, cart/checkout handoff (request form for Warwick), analytics and search discovery not yet checked."
+        "url": "https://moderncre8ve.com/products/bosco-walnut-mid-century-modern-bed-handmade",
+        "evidence": "Desktop and iPhone 13 viewports returned HTTP 200 with a self-canonical, indexable URL and a loaded primary image. Found in modern-bed-frames, /search?q=Bosco and /sitemap/products/1.xml. 20 variant URLs matched Shopify price and option controls. Shopify reports ACTIVE on 10 publications including MODERNCRE8VE, with 20/20 available for sale at $3,350–$5,350. Product JSON-LD availability is InStock. Guest cart $4,600 and checkout HTTP 302. Barkman quotes for Twin and California King remain pending under ADR-0007. See release-review-2026-11-26.md.",
+        "pending": [
+          "Consented GA4 view_item, add_to_cart and begin_checkout delivery and payload validation",
+          "Shopify-backed unavailable-variant control",
+          "Owner approvals for pricing/margin, fulfillment, specifications, origin, inventory, content, imagery and merchandising"
+        ]
       },
       "priority": 2
     },
@@ -164,9 +203,17 @@
         "requestedBy": "Store owner"
       },
       "verification": {
-        "checkedAt": "2026-11-12",
+        "checkedAt": "2026-11-26T16:30:35.578Z",
+        "checkedBy": "Codex",
         "partial": true,
-        "evidence": "Live PDP returns 200. Mobile, cart/checkout handoff (request form for Warwick), analytics and search discovery not yet checked."
+        "url": "https://moderncre8ve.com/products/lareauxs-furniture-wax",
+        "evidence": "Desktop and iPhone 13 viewports returned HTTP 200 with a self-canonical, indexable URL and a loaded primary image. Found in housewares, /search?q=Lareaux and /sitemap/products/1.xml. 1 variant URL matched Shopify price and option controls. Shopify reports ACTIVE on 3 publications including MODERNCRE8VE, with 1/1 available for sale at $24.97. Product JSON-LD availability is InStock. Guest cart $24.97 and checkout HTTP 302. The lead-time box says 3–5 business days and the description says 3–7. The Shipping panel mentions white-glove assembly, and the wax-only cart requires furniture delivery details. The standard-ground shipping rate and estimate remain pending. See release-review-2026-11-26.md.",
+        "pending": [
+          "Consented GA4 view_item, add_to_cart and begin_checkout delivery and payload validation",
+          "Shopify-backed unavailable-variant control",
+          "Owner approvals for pricing/margin, fulfillment, specifications, origin, inventory, content, imagery and merchandising",
+          "Standard-ground shipping rate and estimate"
+        ]
       },
       "priority": 3
     },
@@ -197,9 +244,18 @@
         "requestedBy": "Store owner"
       },
       "verification": {
-        "checkedAt": "2026-11-12",
+        "checkedAt": "2026-11-26T16:30:35.578Z",
+        "checkedBy": "Codex",
         "partial": true,
-        "evidence": "Live PDP returns 200. Mobile, cart/checkout handoff (request form for Warwick), analytics and search discovery not yet checked."
+        "url": "https://moderncre8ve.com/products/scandinavian-solid-hardwood-bed-frame",
+        "evidence": "Desktop and iPhone 13 viewports returned HTTP 200 with a self-canonical, indexable URL and a loaded primary image. Found in modern-bed-frames, /search?q=Warwick and /sitemap/products/1.xml. 12 variant URLs matched Shopify price and option controls. Shopify reports ACTIVE on 9 publications including MODERNCRE8VE, with 12/12 available for sale at $3,450–$5,350. Product JSON-LD availability is omitted. Request form opened for Queen / Maple at $3,925. The specification panel lists walnut and storage options. Shopify has four wood choices and no storage variants. The FSC claim needs substantiation. See release-review-2026-11-26.md.",
+        "pending": [
+          "Consented GA4 view_item, add_to_cart and begin_checkout delivery and payload validation",
+          "Shopify-backed unavailable-variant control",
+          "Owner approvals for pricing/margin, fulfillment, specifications, origin, inventory, content, imagery and merchandising",
+          "End-to-end request submission and owner notification",
+          "Cross-channel checkout enforcement (prior bypass remains open)"
+        ]
       },
       "priority": 4
     },
@@ -231,9 +287,18 @@
         "batch": "2026-11-12-wave1-b2"
       },
       "verification": {
-        "checkedAt": "2026-11-12",
+        "checkedAt": "2026-11-26T16:30:35.578Z",
+        "checkedBy": "Codex",
         "partial": true,
-        "evidence": "Live PDP returns 200 with new title; tagged request-only, shows the Request this piece form; Product JSON-LD shows OutOfStock (0 stock, policy DENY); in /sitemap.xml and /llms-full.txt. Mobile, cart/checkout handoff, request-form submission, analytics and search discovery not yet checked."
+        "url": "https://moderncre8ve.com/products/the-haven-a-mid-century-modern-credenza",
+        "evidence": "Desktop and iPhone 13 viewports returned HTTP 200 with a self-canonical, indexable URL and a loaded primary image. Found in mid-century-modern-credenza, /search?q=Haven and /sitemap/products/1.xml. 1 variant URL matched Shopify price and option controls. Shopify reports ACTIVE on 10 publications including MODERNCRE8VE, with 1/1 available for sale at $4,500. Product JSON-LD availability is omitted. Request form opened at $4,500. Shopify marks the untracked zero-stock variant available for sale while Hydrogen presents a request-only flow. See release-review-2026-11-26.md.",
+        "pending": [
+          "Consented GA4 view_item, add_to_cart and begin_checkout delivery and payload validation",
+          "Shopify-backed unavailable-variant control",
+          "Owner approvals for pricing/margin, fulfillment, specifications, origin, inventory, content, imagery and merchandising",
+          "End-to-end request submission and owner notification",
+          "Cross-channel checkout enforcement (prior bypass remains open)"
+        ]
       },
       "priority": 5
     },
@@ -265,9 +330,17 @@
         "batch": "2026-11-12-wave1-b2"
       },
       "verification": {
-        "checkedAt": "2026-11-12",
+        "checkedAt": "2026-11-26T16:30:35.578Z",
+        "checkedBy": "Codex",
         "partial": true,
-        "evidence": "Live PDP returns 200 with new title and add-to-cart; Product JSON-LD shows InStock for 4 variants; in /sitemap.xml and /llms-full.txt. Mobile, cart/checkout handoff, request-form submission, analytics and search discovery not yet checked."
+        "url": "https://moderncre8ve.com/products/the-vista-modern-dining-chair",
+        "evidence": "Desktop and iPhone 13 viewports returned HTTP 200 with a self-canonical, indexable URL and a loaded primary image. Found in modern-dining-chairs, /search?q=Vista and /sitemap/products/1.xml. 5 variant URLs matched Shopify price and option controls. Shopify reports ACTIVE on 10 publications including MODERNCRE8VE, with 5/5 available for sale at $249–$349. Product JSON-LD availability is InStock. Guest cart $349 and checkout HTTP 302. FSC and sets-of-2/4/6 copy need confirmation. At least one untracked variant reports −8 in Shopify. See release-review-2026-11-26.md.",
+        "pending": [
+          "Consented GA4 view_item, add_to_cart and begin_checkout delivery and payload validation",
+          "Shopify-backed unavailable-variant control",
+          "Owner approvals for pricing/margin, fulfillment, specifications, origin, inventory, content, imagery and merchandising",
+          "Completeness and accuracy of specifications in product copy"
+        ]
       },
       "priority": 6
     },
@@ -299,9 +372,17 @@
         "batch": "2026-11-12-wave1-b2"
       },
       "verification": {
-        "checkedAt": "2026-11-12",
+        "checkedAt": "2026-11-26T16:30:35.578Z",
+        "checkedBy": "Codex",
         "partial": true,
-        "evidence": "Live PDP returns 200 with add-to-cart; Product JSON-LD shows InStock; countryOfOrigin US after #164; in /sitemap.xml and /llms-full.txt. Mobile, cart/checkout handoff, request-form submission, analytics and search discovery not yet checked."
+        "url": "https://moderncre8ve.com/products/the-seymour-modern-dining-chair",
+        "evidence": "Desktop and iPhone 13 viewports returned HTTP 200 with a self-canonical, indexable URL and a loaded primary image. Found in modern-dining-chairs, /search?q=Seymour and /sitemap/products/1.xml. 3 variant URLs matched Shopify price and option controls. Shopify reports ACTIVE on 9 publications including MODERNCRE8VE, with 3/3 available for sale at $299. Product JSON-LD availability is InStock. Guest cart $299 and checkout HTTP 302. Found in Modern Dining Chairs and storefront search. Shopify does not assign it to the all-products collection. See release-review-2026-11-26.md.",
+        "pending": [
+          "Consented GA4 view_item, add_to_cart and begin_checkout delivery and payload validation",
+          "Shopify-backed unavailable-variant control",
+          "Owner approvals for pricing/margin, fulfillment, specifications, origin, inventory, content, imagery and merchandising",
+          "Completeness and accuracy of specifications in product copy"
+        ]
       },
       "priority": 7
     },
@@ -333,9 +414,18 @@
         "batch": "2026-11-12-wave1-b2"
       },
       "verification": {
-        "checkedAt": "2026-11-12",
+        "checkedAt": "2026-11-26T16:30:35.578Z",
+        "checkedBy": "Codex",
         "partial": true,
-        "evidence": "Live PDP returns 200 with new title; tagged request-only, shows the Request this piece form; in /sitemap.xml and /llms-full.txt. Mobile, cart/checkout handoff, request-form submission, analytics and search discovery not yet checked."
+        "url": "https://moderncre8ve.com/products/contemporary-dining-bench-vermonter",
+        "evidence": "Desktop and iPhone 13 viewports returned HTTP 200 with a self-canonical, indexable URL and a loaded primary image. Found in benches, /search?q=Vermonter and /sitemap/products/1.xml. 16 variant URLs matched Shopify price and option controls. Shopify reports ACTIVE on 10 publications including MODERNCRE8VE, with 16/16 available for sale at $1,300–$2,100. Product JSON-LD availability is omitted. Request form opened for 52 x 14 x 18 / Walnut at $1,300. The FSC claim needs substantiation. Shopify marks all 16 untracked zero-stock variants available for sale while Hydrogen presents a request-only flow. See release-review-2026-11-26.md.",
+        "pending": [
+          "Consented GA4 view_item, add_to_cart and begin_checkout delivery and payload validation",
+          "Shopify-backed unavailable-variant control",
+          "Owner approvals for pricing/margin, fulfillment, specifications, origin, inventory, content, imagery and merchandising",
+          "End-to-end request submission and owner notification",
+          "Cross-channel checkout enforcement (prior bypass remains open)"
+        ]
       },
       "priority": 8
     },
@@ -367,9 +457,17 @@
         "batch": "2026-11-12-wave1-b2"
       },
       "verification": {
-        "checkedAt": "2026-11-12",
+        "checkedAt": "2026-11-26T16:30:35.578Z",
+        "checkedBy": "Codex",
         "partial": true,
-        "evidence": "Live PDP returns 200 with add-to-cart; Product JSON-LD shows InStock; in /sitemap.xml and /llms-full.txt. Mobile, cart/checkout handoff, request-form submission, analytics and search discovery not yet checked."
+        "url": "https://moderncre8ve.com/products/copy-of-santa-monica-bench-modern-walnut-bench",
+        "evidence": "Desktop and iPhone 13 viewports returned HTTP 200 with a self-canonical, indexable URL and a loaded primary image. Found in benches, /search?q=Santa%20Monica and /sitemap/products/1.xml. 8 variant URLs matched Shopify price and option controls. Shopify reports ACTIVE on 2 publications including MODERNCRE8VE, with 8/8 available for sale at $1,200–$1,800. Product JSON-LD availability is InStock. Guest cart $1,200 and checkout HTTP 302. The FSC claim and untracked CONTINUE policy need owner confirmation. Publication matches the owner’s two-channel direction recorded in the batch. See release-review-2026-11-26.md.",
+        "pending": [
+          "Consented GA4 view_item, add_to_cart and begin_checkout delivery and payload validation",
+          "Shopify-backed unavailable-variant control",
+          "Owner approvals for pricing/margin, fulfillment, specifications, origin, inventory, content, imagery and merchandising",
+          "Completeness and accuracy of specifications in product copy"
+        ]
       },
       "priority": 9
     },
@@ -1650,5 +1748,5 @@
     }
   ],
   "closedDates": [],
-  "currentSnapshot": "snapshot-2026-11-20T14-28-55.589Z.json"
+  "currentSnapshot": "snapshot-2026-11-26T16-20-26.000Z.json"
 }

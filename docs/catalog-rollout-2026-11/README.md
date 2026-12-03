@@ -4,11 +4,11 @@
 
 > **Status on 2026-12-02 (live Shopify read):** 13 of the 64 products are Active (the 4 protected products plus the 9 items from the five published batches) and 51 are Draft. Nothing in scope has changed in Shopify since 2026-11-22. `register.json` still records every entry as `held`, no approvals, and no signed batch reviews, so it lags what is live; the draft reviews are in `release-reviews-draft-2026-11-19.json` (Vista, Bosco and wax pass; Warwick and `2026-11-12-wave1-b2` still fail as of the 2026-11-24 re-check) and are signed only by the owner. The 21-day window below ended 2026-11-30. The storefront fixes this README calls "not deployed" are on `main` (merged in #183), so they are live, along with the held-URL 404 (#195, #196) and the request-only cart guard (#197). The paragraphs below are the original November plan.
 
-The supplied PDF defines the scope: 60 inactive products, plus four protected active products. Shopify was read on November 5, 2026. The snapshots contain all 64 products and all 668 variants, including pagination beyond 50 variants for Corcovado, Compagno and Mar Vista.
+The supplied PDF defines the scope: 60 inactive products, plus four protected active products. The November 26 Shopify read covered all 64 products and 668 variants. It found nine released and four protected products active, and 51 drafts. See the [November 26 acceptance review](release-review-2026-11-26.md) for live results and remaining checks.
 
 **Completed:** catalog reconciliation; four release waves and a consolidation track; owner-requested wax priority; content-only corrections applied to 40 drafts; independent post-write verification; local storefront fixes; readiness and batch checks.
 
-**Pending:** current price/margin and production/supplier approval, remaining item-specific content/specification work, publication, storefront acceptance checks and verified consolidation. All 60 items currently have disposition `held`, a responsible owner role, blocker and November 6 review date. No item is marked launched or consolidated. The rollout kicked off on 2026-11-09: `startDate` is `2026-11-09` (commit 47bbd8d), and five batches have been published since, all ahead of their recorded approvals: `2026-11-09-vista` (the Vista oval table), `2026-11-09-bosco` (the Bosco bed), `2026-11-09-warwick` (the Warwick bed, request-only), `2026-11-10-wax` (Lareaux's Furniture Cure All) and `2026-11-12-wave1-b2` (Haven, Vista chairs, Seymour, Vermonter, Santa Monica bench).
+**Pending:** current price/margin and production/supplier approval, remaining item-specific content/specification work, publication of the remaining drafts, open storefront acceptance checks and verified consolidation. All 60 items retain their held disposition, owner, blocker and recorded review date. The November 26 review marked all five batches as did not pass, so the next-batch gate remains closed. The rollout kicked off on 2026-11-09: `startDate` is `2026-11-09` (commit 47bbd8d), and five batches have been published since, all ahead of their recorded approvals: `2026-11-09-vista` (the Vista oval table), `2026-11-09-bosco` (the Bosco bed), `2026-11-09-warwick` (the Warwick bed, request-only), `2026-11-10-wax` (Lareaux's Furniture Cure All) and `2026-11-12-wave1-b2` (Haven, Vista chairs, Seymour, Vermonter, Santa Monica bench).
 
 Wave 1 order is **Vista table, Bosco bed, Lareaux's wax (third), Warwick bed, Haven credenza, Vista chairs, Seymour chair, Vermonter bench, Santa Monica bench**. The other wave assignments follow the approved plan.
 
@@ -29,7 +29,8 @@ Publishing is limited to five items per batch, with a next-business-day review b
 - `register.json`: editable operational record, exact IDs/handles, release order, approval evidence, blockers, owners, review dates and batch history. Edit this file, not the generated CSV.
 - `register.csv`: current 60-row view, including publication, all variant prices, content findings and readiness blockers. Prices in this view are **observed**, not approved.
 - `baseline.json`: immutable pre-change rollback snapshot. Keep it unchanged.
-- `post-content-2026-11-05.json`: independently fetched state after the 40 content corrections. It is the initial `currentSnapshot` in the register.
+- `post-content-2026-11-05.json`: independently fetched state after the 40 content corrections. It was the initial snapshot in the register.
+- `snapshot-2026-11-26T16-20-26.000Z.json`: current read-only snapshot, used by the register and CSV.
 - `content-corrections.json`: exact input fields, reasons and pre-change fingerprints for the 40 applied updates. `content-update-receipts.json` records successful results and independent verification.
 
 Run the offline register audit/export:
@@ -90,4 +91,4 @@ Mechanical fixes do not constitute a full copy or production approval. The curre
 
 At day 21, every row must be launched with evidence, consolidated with a verified destination, or held with a specific blocker, responsible person and next review date. The target is 60 reconciled source items, not 60 published pages. No future automation or scheduled publication has been created.
 
-Validation performed: 38 relevant tests initially passed, followed by an additional passing post-write snapshot test (39 total). TypeScript typecheck, production build, Biome on changed source files and GraphQL schema validation also passed. No products were released, so post-release mobile, cart, checkout, analytics and next-day acceptance checks remain pending.
+Validation performed: 38 relevant tests initially passed, followed by an additional passing post-write snapshot test (39 total). TypeScript typecheck, production build, Biome on changed source files and GraphQL schema validation also passed. The [November 26 acceptance review](release-review-2026-11-26.md) records completed post-release desktop/mobile, discovery and guest cart checks alongside the outstanding acceptance items.
