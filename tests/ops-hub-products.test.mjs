@@ -136,6 +136,21 @@ test("getProductDetail rejects missing input and unknown products", async () => 
     getProductDetail(config, { productId: "abc" }),
     /Invalid product id/,
   );
+  // No digits are picked out of a malformed id, and another resource's GID
+  // is refused before any request is made.
+  await withFetch({ product: node }, async (calls) => {
+    for (const productId of [
+      "abc-12",
+      "gid://shopify/Order/42",
+      "gid://shopify/Product/42/extra",
+    ]) {
+      await assert.rejects(
+        getProductDetail(config, { productId }),
+        /Invalid product id/,
+      );
+    }
+    assert.equal(calls.length, 0);
+  });
   await withFetch({ product: null }, async () => {
     await assert.rejects(
       getProductDetail(config, { productId: "7" }),

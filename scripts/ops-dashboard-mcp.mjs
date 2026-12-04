@@ -265,7 +265,7 @@ async function handleMessage(payload) {
         {
           name: "get_production_po",
           description:
-            "Read-only. Fetch one production purchase order by its PO id (metaobject legacy ID or GID), or the PO for an order by orderId. Returns null for an order with no PO.",
+            "Read-only. Fetch one production purchase order by its PO id (metaobject legacy ID or GID), or the PO for an order by orderId. Both answer { po }: po is null for an order with no PO, and an unknown poId is an error.",
           inputSchema: {
             type: "object",
             properties: {
@@ -353,8 +353,9 @@ async function callTool(name, args) {
       return { ...result, total: result.pos.length };
     }
     case "get_production_po":
+      // Both lookups answer { po }, so a caller reads one shape.
       if (args.poId) {
-        return await getProductionPo(await poConfig(), args.poId);
+        return { po: await getProductionPo(await poConfig(), args.poId) };
       }
       assertRequired(args.orderId, "poId or orderId");
       return {
