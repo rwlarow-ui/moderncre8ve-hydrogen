@@ -8,7 +8,11 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
-const REPORTS_DIR = resolve(ROOT, "reports");
+// CONTENT_AUDIT_REPORTS_DIR sends the reports somewhere else, so a run that
+// only wants the pass/fail result (the healthcheck) leaves tracked files alone.
+const REPORTS_DIR = process.env.CONTENT_AUDIT_REPORTS_DIR
+  ? resolve(process.env.CONTENT_AUDIT_REPORTS_DIR)
+  : resolve(ROOT, "reports");
 const PAGE_MAP_PATH = resolve(ROOT, "app/page-builder/pages/index.ts");
 const PAGES_DIR = resolve(ROOT, "app/page-builder/pages");
 const ENV_PATH = resolve(ROOT, ".env");
