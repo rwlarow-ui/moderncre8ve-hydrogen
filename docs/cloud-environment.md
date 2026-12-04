@@ -47,7 +47,7 @@ fi
 | `PUBLIC_STORE_DOMAIN`, `PUBLIC_STOREFRONT_API_TOKEN`, `PUBLIC_STOREFRONT_ID`, `PUBLIC_CHECKOUT_DOMAIN`, `SHOP_ID` | Yes | Dev server / Storefront API (public-scope token) |
 | `PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID`, `PUBLIC_CUSTOMER_ACCOUNT_API_URL` | Yes | Customer Account API (public) |
 | `CUSTOM_COLLECTION_BANNER_METAFIELD` | Yes | Config, not secret |
-| `OPS_ADMIN_API_TOKEN` | Yes | Scoped static ops token (orders and customers only), used by the ops-dashboard MCP and ops/trade code. Stops working once the ops app's "Admin API token expiry" is turned on (ADR-0011): after that the cloud MCP needs the stored expiring token, which lives in the production Ops database |
+| `OPS_ADMIN_API_TOKEN` | Yes | Static ops token, used by the ops-dashboard MCP and ops/trade code. Stops working once the ops app's "Admin API token expiry" is turned on (ADR-0011): after that the cloud MCP needs the stored expiring token, which lives in the production Ops database |
 | `OPS_DASHBOARD_PASSWORD` | New value, optional | Only needed for `/ops` login on the cloud dev server. Don't reuse the production password |
 | `SHOPIFY_ADMIN_API_TOKEN` | Yes (process env only) | Full admin write access, for admin scripts in `scripts/` run from the cloud. A script run here changes the live store |
 | `SHOPIFY_CLI_PARTNERS_TOKEN` | Yes (process env only) | Deploy access. Deploys still go through Oxygen CI; don't deploy from a session |
@@ -74,7 +74,7 @@ cd ~/Developer/my-hydrogen-storefront && { echo "SESSION_SECRET=$(openssl rand -
 Checked from a cloud session with read-only calls; no value was printed.
 
 - Both Admin tokens, both Storefront tokens and the Ops Supabase key authenticate. `PUBLIC_GOOGLE_GTM_ID` equals the live ID.
-- The static ops token's scopes are `read_orders, write_orders, read_customers, write_customers`. It has no `read_all_orders`, so orders older than 60 days are not readable with it (confirmed: a query for orders before 2026-08-01 returns none with this token and returns orders with the full Admin token). ADR-0011 lists `read_all_orders` for the ops app, so the static token predates that scope or it was never granted.
+- **Ops token, re-checked 2026-12-04 after a re-mint:** it now has `read_all_orders` (a query for orders before 2026-08-01 returns rows; on 2026-12-03 it returned none). It carries 88 scopes in all, taken from the ops app's Dev Dashboard config: orders, customers, products, metaobjects and their definitions, publications, content, returns, shipping, and theme writes among them. The owner chose to keep that set. Shopify updated the existing static token in place, so the value did not change and no session restart was needed.
 
 ## Verified 2026-12-04
 
