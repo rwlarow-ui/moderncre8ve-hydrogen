@@ -136,6 +136,28 @@ async function ask(question, { hidden = false } = {}) {
   return String(value ?? "").trim();
 }
 
+/**
+ * Shopify's reason for refusing a token exchange, as ": code: description".
+ * Reads only the `error` / `error_description` fields of a JSON body, strips
+ * anything but plain printable text and caps the length, so a token or an
+ * HTML error page can never end up in the terminal or the browser tab.
+ */
+async function describeOAuthError(res) {
+  try {
+    const body = JSON.parse(await res.text());
+    const clean = (value) =>
+      typeof value === "string"
+        ? value.replace(/[^\w .,:;'()/-]/g, "").slice(0, 200)
+        : "";
+    const parts = [clean(body.error), clean(body.error_description)].filter(
+      Boolean,
+    );
+    return parts.length ? `: ${parts.join(": ")}` : "";
+  } catch {
+    return "";
+  }
+}
+
 function readDotEnv() {
   const out = {};
   try {
@@ -246,7 +268,12 @@ const server = createServer({ key, cert }, async (req, res) => {
     );
 
     if (!tokenRes.ok) {
-      const text = OPS_MODE ? "" : `: ${await tokenRes.text()}`;
+      // --ops never echoes the raw body, only Shopify's own error code and
+      // description (e.g. invalid_client, invalid_request), which carry no
+      // credential and say why the exchange was refused.
+      const text = OPS_MODE
+        ? await describeOAuthError(tokenRes)
+        : `: ${await tokenRes.text()}`;
       throw new Error(`Token exchange failed (${tokenRes.status})${text}`);
     }
 
