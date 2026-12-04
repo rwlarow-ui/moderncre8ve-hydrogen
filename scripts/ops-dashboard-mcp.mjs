@@ -256,7 +256,7 @@ async function handleMessage(payload) {
         {
           name: "list_production_pos",
           description:
-            "Read-only. List production purchase orders (production_po metaobjects), newest update first, optionally filtered by state, with a limit (default 100, max 250). The limit applies after the state filter; truncated is true when the 250-PO scan was full, so older matches may exist.",
+            "Read-only. List production purchase orders (production_po metaobjects), newest update first, optionally filtered by state, with a limit (default 100, max 250). The limit applies after the state filter. hasMore is true when more POs exist than were returned (with no state: Shopify has a further page); truncated is true when a state filter's 250-PO scan did not reach the oldest PO, so older matches may exist.",
           inputSchema: {
             type: "object",
             properties: {

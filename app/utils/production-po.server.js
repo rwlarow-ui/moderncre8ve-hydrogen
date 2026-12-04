@@ -44,6 +44,9 @@ const LIST_POS_QUERY = `
       nodes {
         ${PO_FIELDS}
       }
+      pageInfo {
+        hasNextPage
+      }
     }
   }
 `;
@@ -281,20 +284,33 @@ function fieldInputs(values) {
 
 const MAX_PO_SCAN = 250;
 
-export async function listProductionPos(config, { limit = 100 } = {}) {
+/** One page of POs, newest update first, and whether Shopify has more. */
+async function readPoPage(config, first) {
   const data = await adminGraphql(config, LIST_POS_QUERY, {
     type: PO_TYPE,
-    first: Math.min(Math.max(Number(limit) || 100, 1), 250),
+    first: Math.min(Math.max(Number(first) || 100, 1), MAX_PO_SCAN),
   });
-  return data.metaobjects.nodes.map(mapPo);
+  return {
+    pos: data.metaobjects.nodes.map(mapPo),
+    hasNextPage: data.metaobjects.pageInfo?.hasNextPage === true,
+  };
+}
+
+export async function listProductionPos(config, { limit = 100 } = {}) {
+  return (await readPoPage(config, limit)).pos;
 }
 
 /**
  * POs in one state, newest update first. The state is not a search filter on
  * the metaobject query, so this reads the most POs one request allows and
  * applies the limit after filtering; otherwise a small limit would return
- * only the matches among the few most recently updated POs. `truncated` says
- * the scan itself was full, so older matches may exist beyond it.
+ * only the matches among the few most recently updated POs.
+ *
+ * `hasMore`: more POs than were returned are known to exist (more matches
+ * than the limit, or, with no state, Shopify has a next page).
+ * `truncated`: a state filter's 250-PO scan did not reach the oldest PO, so
+ * older matches may exist beyond it. Both come from Shopify's
+ * `pageInfo.hasNextPage`, not from counting rows.
  */
 export async function listProductionPosByState(
   config,
@@ -304,17 +320,23 @@ export async function listProductionPosByState(
     .trim()
     .toLowerCase();
   const max = Math.min(Math.max(Math.trunc(Number(limit)) || 100, 1), 250);
-  const scanned = await listProductionPos(config, {
-    limit: wanted ? MAX_PO_SCAN : max,
-  });
-  const matches = wanted
-    ? scanned.filter((po) => String(po.state || "").toLowerCase() === wanted)
-    : scanned;
+  const page = await readPoPage(config, wanted ? MAX_PO_SCAN : max);
+  if (!wanted) {
+    return {
+      state: null,
+      pos: page.pos,
+      hasMore: page.hasNextPage,
+      truncated: false,
+    };
+  }
+  const matches = page.pos.filter(
+    (po) => String(po.state || "").toLowerCase() === wanted,
+  );
   return {
-    state: wanted || null,
+    state: wanted,
     pos: matches.slice(0, max),
     hasMore: matches.length > max,
-    truncated: Boolean(wanted) && scanned.length >= MAX_PO_SCAN,
+    truncated: page.hasNextPage,
   };
 }
 

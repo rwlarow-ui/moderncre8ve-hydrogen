@@ -308,6 +308,64 @@ test("getPoAdminConfig with preferOpsToken puts the ops token first", async () =
   await assert.rejects(() => getPoAdminConfig(domain), /OPS_ADMIN_API_TOKEN/);
 });
 
+test("listProductionPosByState reports more POs from Shopify's pageInfo", async () => {
+  const node = (index, state = "draft") => ({
+    id: `gid://shopify/Metaobject/${index}`,
+    handle: `po-${index}`,
+    updatedAt: "2026-12-01T00:00:00Z",
+    fields: [{ key: "state", value: state }],
+  });
+  // A store with 101 POs: Shopify returns `first` of them and says whether
+  // a next page exists.
+  const store = Array.from({ length: 101 }, (_, i) =>
+    node(i + 1, i === 100 ? "sent" : "draft"),
+  );
+  const original = globalThis.fetch;
+  globalThis.fetch = async (_url, init) => {
+    const { first } = JSON.parse(init.body).variables;
+    return new Response(
+      JSON.stringify({
+        data: {
+          metaobjects: {
+            nodes: store.slice(0, first),
+            pageInfo: { hasNextPage: store.length > first },
+          },
+        },
+      }),
+    );
+  };
+  const config = {
+    PUBLIC_STORE_DOMAIN: "moderncre8ve.myshopify.com",
+    SHOPIFY_ADMIN_API_TOKEN: "token",
+  };
+  try {
+    const page = await listProductionPosByState(config, {});
+    assert.equal(page.pos.length, 100);
+    assert.equal(page.hasMore, true, "the 101st PO is reported");
+    assert.equal(page.truncated, false);
+
+    const everything = await listProductionPosByState(config, { limit: 250 });
+    assert.equal(everything.pos.length, 101);
+    assert.equal(everything.hasMore, false);
+
+    // A filtered scan that reaches the oldest PO is complete.
+    const sent = await listProductionPosByState(config, { state: "sent" });
+    assert.deepEqual(
+      sent.pos.map((po) => po.handle),
+      ["po-101"],
+    );
+    assert.equal(sent.truncated, false);
+
+    // ...and one that stops short of it is truncated, whatever it found.
+    store.push(...Array.from({ length: 200 }, (_, i) => node(102 + i)));
+    const partial = await listProductionPosByState(config, { state: "sent" });
+    assert.equal(partial.hasMore, false);
+    assert.equal(partial.truncated, true);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test("listProductionPosByState applies the limit after the state filter", async () => {
   const states = ["draft", "sent", "draft", "sent", "sent"];
   const nodes = states.map((state, index) => ({
