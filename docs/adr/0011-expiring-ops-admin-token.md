@@ -7,7 +7,7 @@
 
 ## Context
 
-The ops Dev Dashboard app (scopes `read_orders, read_all_orders, write_orders, read_customers, write_customers`; not the full-scope "Claude2" app) has one **non-expiring** offline token, minted once by `scripts/get-admin-token.mjs --ops` and pasted into Oxygen as `OPS_ADMIN_API_TOKEN`. Every ops reader used it directly: the public forms (`trade-application.server.js`, used by trade, contact and Request this piece), the ops dashboard and everything built on its `adminGraphql` (care automation, pipeline, live panels, `/ops/status`), the PO fallback in `production-po.server.js`, the ops-dashboard MCP server and `verify-ops-token.mjs`.
+The ops Dev Dashboard app (scopes `read_orders, read_all_orders, write_orders, read_customers, write_customers` when this was written; widened to 88 scopes by owner decision on 2026-12-04, see `docs/cloud-environment.md` § "Verified 2026-12-03"; not the full-scope "Claude2" app) has one **non-expiring** offline token, minted once by `scripts/get-admin-token.mjs --ops` and pasted into Oxygen as `OPS_ADMIN_API_TOKEN`. Every ops reader used it directly: the public forms (`trade-application.server.js`, used by trade, contact and Request this piece), the ops dashboard and everything built on its `adminGraphql` (care automation, pipeline, live panels, `/ops/status`), the PO fallback in `production-po.server.js`, the ops-dashboard MCP server and `verify-ops-token.mjs`.
 
 The Dev Dashboard now offers a security setting that makes Shopify reject non-expiring tokens for an app. Turning it on today would break all of the above.
 
