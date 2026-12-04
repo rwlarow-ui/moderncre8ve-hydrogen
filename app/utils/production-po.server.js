@@ -271,12 +271,43 @@ function fieldInputs(values) {
   }));
 }
 
+const MAX_PO_SCAN = 250;
+
 export async function listProductionPos(config, { limit = 100 } = {}) {
   const data = await adminGraphql(config, LIST_POS_QUERY, {
     type: PO_TYPE,
     first: Math.min(Math.max(Number(limit) || 100, 1), 250),
   });
   return data.metaobjects.nodes.map(mapPo);
+}
+
+/**
+ * POs in one state, newest update first. The state is not a search filter on
+ * the metaobject query, so this reads the most POs one request allows and
+ * applies the limit after filtering; otherwise a small limit would return
+ * only the matches among the few most recently updated POs. `truncated` says
+ * the scan itself was full, so older matches may exist beyond it.
+ */
+export async function listProductionPosByState(
+  config,
+  { state, limit = 100 } = {},
+) {
+  const wanted = String(state || "")
+    .trim()
+    .toLowerCase();
+  const max = Math.min(Math.max(Math.trunc(Number(limit)) || 100, 1), 250);
+  const scanned = await listProductionPos(config, {
+    limit: wanted ? MAX_PO_SCAN : max,
+  });
+  const matches = wanted
+    ? scanned.filter((po) => String(po.state || "").toLowerCase() === wanted)
+    : scanned;
+  return {
+    state: wanted || null,
+    pos: matches.slice(0, max),
+    hasMore: matches.length > max,
+    truncated: Boolean(wanted) && scanned.length >= MAX_PO_SCAN,
+  };
 }
 
 /**

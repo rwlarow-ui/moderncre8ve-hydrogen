@@ -78,11 +78,15 @@ export function normalizeProductFilters(filters = {}) {
   return { search: String(filters.search || "").trim(), status, limit };
 }
 
-/** Shopify search syntax: the free-text search, narrowed by status. */
+/**
+ * Shopify search syntax: the free-text search, narrowed by status. The search
+ * is parenthesised when a status follows it, so the status applies to all of
+ * `desk OR bench` and not only to its last term.
+ */
 export function buildProductSearchQuery({ search, status }) {
   const parts = [];
   if (search) {
-    parts.push(search);
+    parts.push(status ? `(${search})` : search);
   }
   if (status) {
     parts.push(`status:${status.toLowerCase()}`);

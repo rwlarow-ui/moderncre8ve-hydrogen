@@ -68,7 +68,15 @@ test("buildProductSearchQuery joins search and status, or is null", () => {
   assert.equal(buildProductSearchQuery({ search: "", status: "" }), null);
   assert.equal(
     buildProductSearchQuery({ search: "wax", status: "ACTIVE" }),
-    "wax status:active",
+    "(wax) status:active",
+  );
+  assert.equal(
+    buildProductSearchQuery({ search: "desk OR bench", status: "DRAFT" }),
+    "(desk OR bench) status:draft",
+  );
+  assert.equal(
+    buildProductSearchQuery({ search: "desk OR bench", status: "" }),
+    "desk OR bench",
   );
 });
 

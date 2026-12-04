@@ -14,7 +14,10 @@ import {
   reviewBlockers,
   stateAfterLogisticsRefresh,
 } from "../app/utils/production-po.js";
-import { getPoAdminConfig } from "../app/utils/production-po.server.js";
+import {
+  getPoAdminConfig,
+  listProductionPosByState,
+} from "../app/utils/production-po.server.js";
 
 const validLogistics = validateLogistics({
   dwelling: "house",
@@ -284,4 +287,46 @@ test("getPoAdminConfig keeps the full-scope token first and falls back to the op
     "explicit",
   );
   await assert.rejects(() => getPoAdminConfig(domain), /OPS_ADMIN_API_TOKEN/);
+});
+
+test("listProductionPosByState applies the limit after the state filter", async () => {
+  const states = ["draft", "sent", "draft", "sent", "sent"];
+  const nodes = states.map((state, index) => ({
+    id: `gid://shopify/Metaobject/${index + 1}`,
+    handle: `po-${index + 1}`,
+    updatedAt: "2026-12-01T00:00:00Z",
+    fields: [{ key: "state", value: state }],
+  }));
+  const original = globalThis.fetch;
+  const firsts = [];
+  globalThis.fetch = async (_url, init) => {
+    firsts.push(JSON.parse(init.body).variables.first);
+    return new Response(JSON.stringify({ data: { metaobjects: { nodes } } }));
+  };
+  const config = {
+    PUBLIC_STORE_DOMAIN: "moderncre8ve.myshopify.com",
+    SHOPIFY_ADMIN_API_TOKEN: "token",
+  };
+  try {
+    const sent = await listProductionPosByState(config, {
+      state: " Sent ",
+      limit: 2,
+    });
+    assert.deepEqual(
+      sent.pos.map((po) => po.handle),
+      ["po-2", "po-4"],
+    );
+    assert.equal(sent.state, "sent");
+    assert.equal(sent.hasMore, true);
+    assert.equal(sent.truncated, false);
+
+    const all = await listProductionPosByState(config, { limit: 3 });
+    assert.equal(all.state, null);
+    assert.equal(all.truncated, false);
+    // A state filter scans the most one request allows; no filter asks for
+    // just the limit.
+    assert.deepEqual(firsts, [250, 3]);
+  } finally {
+    globalThis.fetch = original;
+  }
 });

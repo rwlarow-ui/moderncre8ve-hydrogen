@@ -19,7 +19,7 @@ import {
 import {
   findProductionPoForOrder,
   getProductionPo,
-  listProductionPos,
+  listProductionPosByState,
 } from "../app/utils/production-po.server.js";
 
 const serverInfo = {
@@ -253,7 +253,7 @@ async function handleMessage(payload) {
         {
           name: "list_production_pos",
           description:
-            "Read-only. List production purchase orders (production_po metaobjects), optionally filtered by state, with a limit (default 100, max 250).",
+            "Read-only. List production purchase orders (production_po metaobjects), newest update first, optionally filtered by state, with a limit (default 100, max 250). The limit applies after the state filter; truncated is true when the 250-PO scan was full, so older matches may exist.",
           inputSchema: {
             type: "object",
             properties: {
@@ -346,16 +346,11 @@ async function callTool(name, args) {
     case "get_catalog_rollout_status":
       return await loadRolloutStatus(config);
     case "list_production_pos": {
-      const pos = await listProductionPos(await poConfig(), {
+      const result = await listProductionPosByState(await poConfig(), {
+        state: args.state,
         limit: args.limit,
       });
-      const state = String(args.state || "")
-        .trim()
-        .toLowerCase();
-      const rows = state
-        ? pos.filter((po) => String(po.state || "").toLowerCase() === state)
-        : pos;
-      return { state: state || null, total: rows.length, pos: rows };
+      return { ...result, total: result.pos.length };
     }
     case "get_production_po":
       if (args.poId) {
