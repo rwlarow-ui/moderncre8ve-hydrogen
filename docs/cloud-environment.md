@@ -27,7 +27,7 @@ Owner decision 2026-12-03: the environment carries the full set of credentials a
 
 **Network access:** Unrestricted. (Until 2026-12-03 it was Limited with an allowlist; without `moderncre8ve.myshopify.com` on it every Admin and Storefront API call failed with a proxy 403.)
 
-**Setup script.** It runs as root on Ubuntu 24.04 with Node 22 on PATH, each time a container is built fresh, and starts in the directory that holds the checkout (not inside it). Saved on the environment 2026-12-03; before that the environment had none. Likely cause of ops-dashboard failing with "Connection closed" at session start: it imports `jose`, and `node_modules` did not exist yet when the MCP servers launched. Inferred, not observed, and the script is unproven until a fresh session starts on the environment (tech debt step 33):
+**Setup script.** It runs as root on Ubuntu 24.04 with Node 22 on PATH, each time a container is built fresh, and starts in the directory that holds the checkout (not inside it). Saved on the environment 2026-12-03; before that the environment had none. Likely cause of ops-dashboard failing with "Connection closed" at session start: it imports `jose`, and `node_modules` did not exist yet when the MCP servers launched. Confirmed 2026-12-04: a fresh session started with `node_modules` already in place and ops-dashboard connected (tech debt step 33):
 
 ```bash
 #!/bin/bash
