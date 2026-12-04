@@ -2,6 +2,7 @@
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { getOpsAdminToken } from "../app/utils/ops-admin-token.server.js";
 import {
   getCustomerDetail,
   getOrderDetail,
@@ -10,10 +11,20 @@ import {
   setOpsNote,
   updateOwnerTags,
 } from "../app/utils/ops-dashboard.server.js";
+import { loadRolloutStatus } from "../app/utils/ops-live.server.js";
+import {
+  getProductDetail,
+  listProducts,
+} from "../app/utils/ops-products.server.js";
+import {
+  findProductionPoForOrder,
+  getProductionPo,
+  listProductionPos,
+} from "../app/utils/production-po.server.js";
 
 const serverInfo = {
   name: "moderncre8ve-ops-dashboard",
-  version: "1.0.0",
+  version: "1.1.0",
 };
 
 loadDotEnv();
@@ -205,6 +216,64 @@ async function handleMessage(payload) {
             required: ["ownerType", "ownerId", "note"],
           },
         },
+        {
+          name: "list_products",
+          description:
+            "Read-only. List Shopify products, newest update first, filtered by search text (Shopify search syntax), status (ACTIVE, DRAFT, ARCHIVED, UNLISTED), or limit (default 25, max 100).",
+          inputSchema: {
+            type: "object",
+            properties: {
+              search: { type: "string" },
+              status: {
+                type: "string",
+                enum: ["ACTIVE", "DRAFT", "ARCHIVED", "UNLISTED"],
+              },
+              limit: { type: "number" },
+            },
+          },
+        },
+        {
+          name: "get_product_detail",
+          description:
+            "Read-only. Fetch one product with its variants, prices, SKUs and inventory by legacy ID, Shopify GID, or handle.",
+          inputSchema: {
+            type: "object",
+            properties: {
+              productId: { type: "string" },
+              handle: { type: "string" },
+            },
+          },
+        },
+        {
+          name: "get_catalog_rollout_status",
+          description:
+            "Read-only. Current Shopify status of every product in the 64-product catalog rollout scope, compared with the register in docs/catalog-rollout-2026-11 (flags held products that are Active).",
+          inputSchema: { type: "object", properties: {} },
+        },
+        {
+          name: "list_production_pos",
+          description:
+            "Read-only. List production purchase orders (production_po metaobjects), optionally filtered by state, with a limit (default 100, max 250).",
+          inputSchema: {
+            type: "object",
+            properties: {
+              state: { type: "string" },
+              limit: { type: "number" },
+            },
+          },
+        },
+        {
+          name: "get_production_po",
+          description:
+            "Read-only. Fetch one production purchase order by its PO id (metaobject legacy ID or GID), or the PO for an order by orderId. Returns null for an order with no PO.",
+          inputSchema: {
+            type: "object",
+            properties: {
+              poId: { type: "string" },
+              orderId: { type: "string" },
+            },
+          },
+        },
       ],
     });
     return;
@@ -212,7 +281,24 @@ async function handleMessage(payload) {
 
   if (message.method === "tools/call") {
     const { name, arguments: args = {} } = message.params || {};
-    const result = await callTool(name, args);
+    let result;
+    try {
+      result = await callTool(name, args);
+    } catch (error) {
+      // Answer on this request's id as a tool error. Left to the outer
+      // handler it would go out with id null and the caller would wait
+      // forever for a reply.
+      writeResponse(message.id, {
+        content: [
+          {
+            type: "text",
+            text: error instanceof Error ? error.message : "Unknown error",
+          },
+        ],
+        isError: true,
+      });
+      return;
+    }
     writeResponse(message.id, {
       content: [
         {
@@ -253,9 +339,44 @@ async function callTool(name, args) {
         ownerId: args.ownerId,
         note: String(args.note || ""),
       });
+    case "list_products":
+      return await listProducts(config, args);
+    case "get_product_detail":
+      return await getProductDetail(config, args);
+    case "get_catalog_rollout_status":
+      return await loadRolloutStatus(config);
+    case "list_production_pos": {
+      const pos = await listProductionPos(await poConfig(), {
+        limit: args.limit,
+      });
+      const state = String(args.state || "")
+        .trim()
+        .toLowerCase();
+      const rows = state
+        ? pos.filter((po) => String(po.state || "").toLowerCase() === state)
+        : pos;
+      return { state: state || null, total: rows.length, pos: rows };
+    }
+    case "get_production_po":
+      if (args.poId) {
+        return await getProductionPo(await poConfig(), args.poId);
+      }
+      assertRequired(args.orderId, "poId or orderId");
+      return {
+        po: await findProductionPoForOrder(await poConfig(), args.orderId),
+      };
     default:
       throw new Error(`Unknown tool: ${name}`);
   }
+}
+
+// The PO module puts SHOPIFY_ADMIN_API_TOKEN first (see getPoAdminConfig).
+// This server prefers the ops token everywhere, so hide the general token
+// from PO reads whenever an ops token is available.
+async function poConfig() {
+  return (await getOpsAdminToken(config))
+    ? { ...config, SHOPIFY_ADMIN_API_TOKEN: undefined }
+    : config;
 }
 
 function assertRequired(value, field) {
