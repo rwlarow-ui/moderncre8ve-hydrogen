@@ -82,6 +82,8 @@ const missing = OPS_REQUIRED_SCOPES.filter((s) => !granted.has(s));
 // Drift from the recorded app scope set, in either direction.
 const extra = [...granted].filter((s) => !OPS_APP_SCOPES.includes(s)).sort();
 const notGranted = OPS_APP_SCOPES.filter((s) => !granted.has(s));
+// Granted scopes the hub itself has no use for.
+const beyondHub = [...granted].filter((s) => !OPS_REQUIRED_SCOPES.includes(s));
 
 const SOURCE_LABEL = {
   stored: "stored expiring ops token (Ops database, refreshing)",
@@ -106,9 +108,7 @@ console.log(`Scopes granted: ${granted.size}`);
 console.log(
   `Missing required: ${missing.length ? missing.join(", ") : "none"}`,
 );
-console.log(
-  `Beyond what the hub needs: ${granted.size - (OPS_REQUIRED_SCOPES.length - missing.length)}`,
-);
+console.log(`Beyond what the hub needs: ${beyondHub.length}`);
 console.log(
   `Not in the recorded app scope set: ${extra.length ? extra.join(", ") : "none"}`,
 );

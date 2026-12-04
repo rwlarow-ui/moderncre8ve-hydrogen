@@ -269,13 +269,11 @@ const server = createServer({ key, cert }, async (req, res) => {
     );
 
     if (!tokenRes.ok) {
-      // --ops never echoes the raw body, only Shopify's own error code and
+      // Neither mode echoes the raw body, only Shopify's own error code and
       // description (e.g. invalid_client, invalid_request), which carry no
       // credential and say why the exchange was refused.
-      const text = OPS_MODE
-        ? await describeOAuthError(tokenRes)
-        : `: ${await tokenRes.text()}`;
-      throw new Error(`Token exchange failed (${tokenRes.status})${text}`);
+      const reason = await describeOAuthError(tokenRes);
+      throw new Error(`Token exchange failed (${tokenRes.status})${reason}`);
     }
 
     const tokenBody = await tokenRes.json();
