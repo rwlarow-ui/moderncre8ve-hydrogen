@@ -2,7 +2,6 @@
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { getOpsAdminToken } from "../app/utils/ops-admin-token.server.js";
 import {
   getCustomerDetail,
   getOrderDetail,
@@ -19,7 +18,7 @@ import {
 import {
   findProductionPoForOrder,
   getProductionPo,
-  listProductionPos,
+  listProductionPosByState,
 } from "../app/utils/production-po.server.js";
 
 const serverInfo = {
@@ -44,6 +43,10 @@ const config = Object.fromEntries(
     "OPS_SHOPIFY_CLIENT_SECRET",
   ].map((key) => [key, process.env[key]]),
 );
+
+// The PO module puts SHOPIFY_ADMIN_API_TOKEN first (see getPoAdminConfig).
+// This server prefers the ops token everywhere, PO reads included.
+const poConfig = { ...config, preferOpsToken: true };
 
 let negotiatedProtocolVersion = "2024-11-05";
 let buffer = Buffer.alloc(0);
@@ -253,7 +256,7 @@ async function handleMessage(payload) {
         {
           name: "list_production_pos",
           description:
-            "Read-only. List production purchase orders (production_po metaobjects), optionally filtered by state, with a limit (default 100, max 250).",
+            "Read-only. List production purchase orders (production_po metaobjects), newest update first, optionally filtered by state, with a limit (default 100, max 250). The limit applies after the state filter; truncated is true when the 250-PO scan was full, so older matches may exist.",
           inputSchema: {
             type: "object",
             properties: {
@@ -265,7 +268,7 @@ async function handleMessage(payload) {
         {
           name: "get_production_po",
           description:
-            "Read-only. Fetch one production purchase order by its PO id (metaobject legacy ID or GID), or the PO for an order by orderId. Returns null for an order with no PO.",
+            "Read-only. Fetch one production purchase order by its PO id (metaobject legacy ID or GID), or the PO for an order by orderId. Both answer { po }: po is null for an order with no PO, and an unknown poId is an error.",
           inputSchema: {
             type: "object",
             properties: {
@@ -346,37 +349,24 @@ async function callTool(name, args) {
     case "get_catalog_rollout_status":
       return await loadRolloutStatus(config);
     case "list_production_pos": {
-      const pos = await listProductionPos(await poConfig(), {
+      const result = await listProductionPosByState(poConfig, {
+        state: args.state,
         limit: args.limit,
       });
-      const state = String(args.state || "")
-        .trim()
-        .toLowerCase();
-      const rows = state
-        ? pos.filter((po) => String(po.state || "").toLowerCase() === state)
-        : pos;
-      return { state: state || null, total: rows.length, pos: rows };
+      return { ...result, total: result.pos.length };
     }
     case "get_production_po":
+      // Both lookups answer { po }, so a caller reads one shape.
       if (args.poId) {
-        return await getProductionPo(await poConfig(), args.poId);
+        return { po: await getProductionPo(poConfig, args.poId) };
       }
       assertRequired(args.orderId, "poId or orderId");
       return {
-        po: await findProductionPoForOrder(await poConfig(), args.orderId),
+        po: await findProductionPoForOrder(poConfig, args.orderId),
       };
     default:
       throw new Error(`Unknown tool: ${name}`);
   }
-}
-
-// The PO module puts SHOPIFY_ADMIN_API_TOKEN first (see getPoAdminConfig).
-// This server prefers the ops token everywhere, so hide the general token
-// from PO reads whenever an ops token is available.
-async function poConfig() {
-  return (await getOpsAdminToken(config))
-    ? { ...config, SHOPIFY_ADMIN_API_TOKEN: undefined }
-    : config;
 }
 
 function assertRequired(value, field) {

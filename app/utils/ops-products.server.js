@@ -78,11 +78,15 @@ export function normalizeProductFilters(filters = {}) {
   return { search: String(filters.search || "").trim(), status, limit };
 }
 
-/** Shopify search syntax: the free-text search, narrowed by status. */
+/**
+ * Shopify search syntax: the free-text search, narrowed by status. The search
+ * is parenthesised when a status follows it, so the status applies to all of
+ * `desk OR bench` and not only to its last term.
+ */
 export function buildProductSearchQuery({ search, status }) {
   const parts = [];
   if (search) {
-    parts.push(search);
+    parts.push(status ? `(${search})` : search);
   }
   if (status) {
     parts.push(`status:${status.toLowerCase()}`);
@@ -133,11 +137,15 @@ export async function listProducts(config, filters = {}) {
 export async function getProductDetail(config, { productId, handle } = {}) {
   let node = null;
   if (productId) {
-    const id = String(productId).startsWith("gid://")
-      ? String(productId)
-      : `gid://shopify/Product/${String(productId).replace(/[^\d]/g, "")}`;
-    if (!/\/\d+$/.test(id)) {
-      throw new Error("Invalid product id.");
+    // Only an all-digit legacy id or a Product GID. Anything else is refused
+    // rather than guessed at: "abc-12" is not product 12, and an Order GID
+    // is a wrong id, not a missing product.
+    const raw = String(productId).trim();
+    const id = /^\d+$/.test(raw) ? `gid://shopify/Product/${raw}` : raw;
+    if (!/^gid:\/\/shopify\/Product\/\d+$/.test(id)) {
+      throw new Error(
+        "Invalid product id: use the numeric id or a gid://shopify/Product/… id.",
+      );
     }
     node = (await adminGraphql(config, PRODUCT_BY_ID_QUERY, { id })).product;
   } else if (handle) {
