@@ -178,6 +178,11 @@ const METAFIELDS_SET_MUTATION = `
 // metaobject scopes too (./ops-app-scopes.js; tech-debt step 19b), so removing
 // SHOPIFY_ADMIN_API_TOKEN from Oxygen moves POs onto the ops token with no
 // further code change (step 19c). Check the token Oxygen uses first.
+//
+// `config.preferOpsToken` reverses the order for a caller that runs on the
+// ops token everywhere (the ops-dashboard MCP server): the ops token first,
+// the general token only when there is none. It travels on the config
+// because every PO read resolves its own credential from it.
 export async function getPoAdminConfig(config) {
   const storeDomain = config.storeDomain || config.PUBLIC_STORE_DOMAIN;
   if (!storeDomain) {
@@ -186,9 +191,12 @@ export async function getPoAdminConfig(config) {
   const general = config.adminApiToken || config.SHOPIFY_ADMIN_API_TOKEN;
   // The ops fallback goes through the token module, so a stored, refreshing
   // ops token works here too once SHOPIFY_ADMIN_API_TOKEN is removed.
-  const credential = general
+  const generalCredential = general
     ? { token: general, source: "general" }
-    : await getOpsAdminToken(config);
+    : null;
+  const credential = config.preferOpsToken
+    ? ((await getOpsAdminToken(config)) ?? generalCredential)
+    : (generalCredential ?? (await getOpsAdminToken(config)));
   if (!credential) {
     throw new Error(
       "SHOPIFY_ADMIN_API_TOKEN (or OPS_ADMIN_API_TOKEN) is not configured.",

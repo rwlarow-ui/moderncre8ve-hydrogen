@@ -289,6 +289,25 @@ test("getPoAdminConfig keeps the full-scope token first and falls back to the op
   await assert.rejects(() => getPoAdminConfig(domain), /OPS_ADMIN_API_TOKEN/);
 });
 
+test("getPoAdminConfig with preferOpsToken puts the ops token first", async () => {
+  const domain = { PUBLIC_STORE_DOMAIN: "shop.example", preferOpsToken: true };
+  const resolved = await getPoAdminConfig({
+    ...domain,
+    SHOPIFY_ADMIN_API_TOKEN: "full",
+    OPS_ADMIN_API_TOKEN: "ops",
+  });
+  assert.equal(resolved.adminToken, "ops");
+  assert.equal(resolved.credential.source, "env");
+  // No ops token: the general token still serves PO reads.
+  const fallback = await getPoAdminConfig({
+    ...domain,
+    SHOPIFY_ADMIN_API_TOKEN: "full",
+  });
+  assert.equal(fallback.adminToken, "full");
+  assert.equal(fallback.credential.source, "general");
+  await assert.rejects(() => getPoAdminConfig(domain), /OPS_ADMIN_API_TOKEN/);
+});
+
 test("listProductionPosByState applies the limit after the state filter", async () => {
   const states = ["draft", "sent", "draft", "sent", "sent"];
   const nodes = states.map((state, index) => ({
