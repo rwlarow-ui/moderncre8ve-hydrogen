@@ -175,6 +175,8 @@ If the hourly worker's log shows `"opsToken":"none"`, Oxygen has neither token a
 
 Do these in order. Don't turn on the Dev Dashboard setting until step 4 is green.
 
+To see where you are at any point, run `node --env-file=.env scripts/check-expiring-ops-token.mjs` (`npm run check:ops-token` where the settings are already in the process environment, as in a cloud session). It is read-only: it asks the Ops database for the token's status row, which holds dates and an error label and never the token, lists which settings are present by name, says which token readers on that machine would use, and names the next step. It only sees the machine it runs on, so Oxygen's own state is still read from `/ops/status`.
+
 1. **Run the SQL.** Run [`scripts/sql/ops-admin-token.sql`](../scripts/sql/ops-admin-token.sql) in the Ops Supabase SQL editor. It's additive and safe to reapply.
 2. **Deploy.** Merge the change. Set `OPS_SHOPIFY_CLIENT_ID` and `OPS_SHOPIFY_CLIENT_SECRET` on Oxygen to the **ops** app's client credentials (Dev Dashboard → the ops app → Settings → Credentials; not Claude2). Redeploy so they take effect. `/ops/status` → Request this piece form → **Ops token source** now says "Static OPS_ADMIN_API_TOKEN".
    **Prerequisite: the hourly worker.** `OPS_JOB_SECRET` must be set in GitHub Actions secrets and on Oxygen (see [ops-care-automation.md](ops-care-automation.md)), and the "Logistics email worker" Action must have run successfully at least once. The care-tick is what refreshes the token hourly. Without it, only page traffic does, and 90 quiet days would let the refresh token lapse. `/ops/status` → **Hourly token refresh** shows whether the secret is set.

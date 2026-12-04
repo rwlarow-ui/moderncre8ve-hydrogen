@@ -19,6 +19,7 @@
     "debug:admin-auth": "node scripts/debug-admin-auth.mjs",
     "audit:content": "node scripts/audit-content-integrity.mjs",
     "check:trust": "node scripts/check-trust-content.mjs",
+    "check:ops-token": "node scripts/check-expiring-ops-token.mjs",
     "test:ops": "node --test tests/ops-utils.test.mjs",
     "test:furniture": "node --test tests/furniture-studio.test.mjs tests/furniture-build-pack.test.mjs",
     "test:specs": "node --test tests/product-specs.test.mjs",
