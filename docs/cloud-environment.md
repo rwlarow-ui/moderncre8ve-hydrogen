@@ -27,7 +27,7 @@ Owner decision 2026-12-03: the environment carries the full set of credentials a
 
 **Network access:** Unrestricted. (Until 2026-12-03 it was Limited with an allowlist; without `moderncre8ve.myshopify.com` on it every Admin and Storefront API call failed with a proxy 403.)
 
-**Setup script.** It runs as root on Ubuntu 24.04 with Node 22 on PATH, each time a container is built fresh, and starts in the directory that holds the checkout (not inside it). Saved on the environment 2026-12-03; before that the environment had none. Likely cause of ops-dashboard failing with "Connection closed" at session start: it imports `jose`, and `node_modules` did not exist yet when the MCP servers launched. Inferred, not observed, and the script is unproven until a fresh session starts on the environment (tech debt step 33):
+**Setup script.** It runs as root on Ubuntu 24.04 with Node 22 on PATH, each time a container is built fresh, and starts in the directory that holds the checkout (not inside it). Saved on the environment 2026-12-03; before that the environment had none. Likely cause of ops-dashboard failing with "Connection closed" at session start: it imports `jose`, and `node_modules` did not exist yet when the MCP servers launched. Confirmed 2026-12-04: a fresh session started with `node_modules` already in place and ops-dashboard connected (tech debt step 33):
 
 ```bash
 #!/bin/bash
@@ -83,7 +83,7 @@ Checked from a cold-start cloud session with read-only calls; no value was print
 - ops-dashboard connected at session start and `list_current_orders` returned orders (tech-debt step 33). The SessionStart hook printed only `wrote .env (11 keys)`; `node_modules` was already in place from the environment's setup script.
 - The owner released a wider version of the ops app ("OPS HUB MCP"). The static ops token now reports 88 scopes, recorded in `app/utils/ops-app-scopes.js`, and `node scripts/verify-ops-token.mjs` passes against that list. It supersedes the four-scope finding above: with this token a query for orders before 2026-08-01 returns orders, and products and `production_po` metaobjects read without an access error.
 - The set includes `write_products`, `write_themes`, `write_theme_code` and `write_metaobjects`, so the ops token is no longer a narrow credential. The public forms and the ops-dashboard MCP run on it.
-- Not checked: the stored expiring token Oxygen uses. `OPS_CONNECTION_ENCRYPTION_KEY` is not on this environment, so it cannot be read from the cloud. Check `/ops/status` or run the verifier on the Mac with the Ops database settings.
+- No expiring ops token is stored yet (the `ops_admin_tokens` table is empty, tech-debt step 30), so the static token is the one in use everywhere. Once one is seeded it cannot be read from the cloud without `OPS_CONNECTION_ENCRYPTION_KEY`; check it on `/ops/status` or with the verifier on the Mac.
 
 ## Outbound requests from Node
 
