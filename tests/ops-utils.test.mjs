@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildSchema, parse, UniqueFragmentNamesRule, validate } from "graphql";
+import { OPS_APP_SCOPES } from "../app/utils/ops-app-scopes.js";
 import { requireOpsAccess } from "../app/utils/ops-auth.server.js";
 import {
   buildOpsNoteMutation,
@@ -305,6 +306,21 @@ test("ops hub prefers OPS_ADMIN_API_TOKEN and falls back to the general token", 
     assert.deepEqual(seen, ["ops-token", "t"]);
   } finally {
     globalThis.fetch = original;
+  }
+});
+
+test("OPS_APP_SCOPES is sorted, unique and includes everything the hub needs", () => {
+  assert.deepEqual([...new Set(OPS_APP_SCOPES)].sort(), OPS_APP_SCOPES);
+  for (const scope of OPS_REQUIRED_SCOPES) {
+    assert.ok(OPS_APP_SCOPES.includes(scope), scope);
+  }
+  // POs and the Catalog panel.
+  for (const scope of [
+    "read_metaobjects",
+    "write_metaobjects",
+    "read_products",
+  ]) {
+    assert.ok(OPS_APP_SCOPES.includes(scope), scope);
   }
 });
 

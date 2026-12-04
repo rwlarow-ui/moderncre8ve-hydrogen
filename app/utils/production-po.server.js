@@ -173,11 +173,11 @@ const METAFIELDS_SET_MUTATION = `
 `;
 
 // PO pages read and write `production_po` metaobjects, which need
-// metaobject-entry scopes. The full-scope token stays first: the ops token on
-// Oxygen today has only order/customer scopes, so preferring it would break
-// every PO page. Once the ops token is re-minted with metaobject scopes
-// (tech-debt step 19b), removing SHOPIFY_ADMIN_API_TOKEN from Oxygen moves POs
-// onto the ops token with no further code change (step 19c).
+// metaobject-entry scopes. The full-scope token stays first because that is
+// what Oxygen has run POs on so far. Since 2026-12-04 the ops app carries
+// metaobject scopes too (./ops-app-scopes.js; tech-debt step 19b), so removing
+// SHOPIFY_ADMIN_API_TOKEN from Oxygen moves POs onto the ops token with no
+// further code change (step 19c). Check the token Oxygen uses first.
 export async function getPoAdminConfig(config) {
   const storeDomain = config.storeDomain || config.PUBLIC_STORE_DOMAIN;
   if (!storeDomain) {

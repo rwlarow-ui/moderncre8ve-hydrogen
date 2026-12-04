@@ -201,7 +201,7 @@ Do these in order. Don't turn on the Dev Dashboard setting until step 4 is green
 - **"It can't refresh"**: `OPS_SHOPIFY_CLIENT_ID` / `OPS_SHOPIFY_CLIENT_SECRET` are missing on Oxygen.
 - **"Couldn't read the stored token"**: the SQL hasn't been run in this database.
 - Rotating `OPS_CONNECTION_ENCRYPTION_KEY` makes the stored token unreadable. Re-run step 3 afterwards.
-- Adding scopes (tech-debt step 19b) is the same step 3, with the scopes added to `scripts/get-admin-token.mjs`.
+- Adding scopes (tech-debt step 19b) is the same step 3, with the scopes added to `app/utils/ops-app-scopes.js`, which `scripts/get-admin-token.mjs --ops` requests and `scripts/verify-ops-token.mjs` checks against. The list was widened on 2026-12-04 to match the released app version.
 
 ## Status tab
 

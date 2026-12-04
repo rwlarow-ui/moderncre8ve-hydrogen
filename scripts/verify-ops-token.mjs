@@ -4,8 +4,9 @@
  * Verifies the ops hub Admin token: reports which token is in use (the stored,
  * refreshing expiring token from the Ops database, the static
  * OPS_ADMIN_API_TOKEN, or the SHOPIFY_ADMIN_API_TOKEN fallback), checks it
- * grants every scope the hub needs, lists any extra scopes it carries, and
- * makes one real orders read. Never prints a token.
+ * grants every scope the hub needs, compares its scopes with the recorded
+ * ops app scope set (app/utils/ops-app-scopes.js), and makes one real orders
+ * read. Never prints a token.
  *
  * A stored token is read and, when due, refreshed exactly as Oxygen does it
  * (app/utils/ops-admin-token.server.js), so this needs OPS_SUPABASE_URL,
@@ -22,6 +23,7 @@ import {
   getOpsAdminToken,
   loadOpsAdminTokenStatus,
 } from "../app/utils/ops-admin-token.server.js";
+import { OPS_APP_SCOPES } from "../app/utils/ops-app-scopes.js";
 import { OPS_REQUIRED_SCOPES } from "../app/utils/ops-dashboard.server.js";
 
 const ENV_PATH = resolve(dirname(fileURLToPath(import.meta.url)), "..", ".env");
@@ -77,7 +79,9 @@ const { currentAppInstallation: install } = await graphql(
 );
 const granted = new Set(install.accessScopes.map((s) => s.handle));
 const missing = OPS_REQUIRED_SCOPES.filter((s) => !granted.has(s));
-const extra = [...granted].filter((s) => !OPS_REQUIRED_SCOPES.includes(s));
+// Drift from the recorded app scope set, in either direction.
+const extra = [...granted].filter((s) => !OPS_APP_SCOPES.includes(s)).sort();
+const notGranted = OPS_APP_SCOPES.filter((s) => !granted.has(s));
 
 const SOURCE_LABEL = {
   stored: "stored expiring ops token (Ops database, refreshing)",
@@ -102,7 +106,15 @@ console.log(`Scopes granted: ${granted.size}`);
 console.log(
   `Missing required: ${missing.length ? missing.join(", ") : "none"}`,
 );
-console.log(`Extra scopes: ${extra.length}`);
+console.log(
+  `Beyond what the hub needs: ${granted.size - (OPS_REQUIRED_SCOPES.length - missing.length)}`,
+);
+console.log(
+  `Not in the recorded app scope set: ${extra.length ? extra.join(", ") : "none"}`,
+);
+console.log(
+  `Recorded but not granted: ${notGranted.length ? notGranted.join(", ") : "none"}`,
+);
 
 let failed = missing.length > 0;
 try {
@@ -115,10 +127,12 @@ try {
   console.log(`Orders read: FAILED — ${error.message}`);
 }
 
-if (extra.length) {
+if (extra.length || notGranted.length) {
   console.log(
-    "\nThis token is broader than the ops hub needs. Create a dedicated app " +
-      "with only the required scopes (see scripts/get-admin-token.mjs --ops).",
+    "\nThis token's scopes differ from app/utils/ops-app-scopes.js. If this " +
+      "is the full-scope fallback token, mint the ops token " +
+      "(scripts/get-admin-token.mjs --ops). If the ops app has a new " +
+      "version, update that file to match.",
   );
   failed = true;
 }
