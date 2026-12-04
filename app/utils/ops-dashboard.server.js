@@ -15,6 +15,9 @@ export const MAX_ORDER_SCAN_PAGES = 10;
  * is required because the order window (140 days) exceeds the 60 days a plain
  * `read_orders` token can see. The write scopes cover tagsAdd/tagsRemove and
  * metafieldsSet/metafieldsDelete on orders and customers.
+ *
+ * Since 2026-12-04 the ops app is installed with a much wider set, recorded
+ * in ./ops-app-scopes.js. This list stays the minimum the hub must have.
  */
 export const OPS_REQUIRED_SCOPES = [
   "read_orders",

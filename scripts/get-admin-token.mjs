@@ -50,6 +50,7 @@ import {
   opsTokenStoreConfigured,
   seedOpsAdminToken,
 } from "../app/utils/ops-admin-token.server.js";
+import { OPS_APP_SCOPES } from "../app/utils/ops-app-scopes.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ENV_PATH = resolve(__dirname, "..", ".env");
@@ -59,7 +60,7 @@ const STATIC_MODE = process.argv.includes("--static");
 const EXPIRING = OPS_MODE && !STATIC_MODE;
 const ENV_KEY = OPS_MODE ? "OPS_ADMIN_API_TOKEN" : "SHOPIFY_ADMIN_API_TOKEN";
 const SCOPES = OPS_MODE
-  ? "read_orders,read_all_orders,write_orders,read_customers,write_customers"
+  ? OPS_APP_SCOPES.join(",")
   : "write_products,read_products,write_online_store_navigation,read_online_store_navigation,write_files,read_files";
 const REDIRECT_URI = "https://localhost:3000/callback";
 

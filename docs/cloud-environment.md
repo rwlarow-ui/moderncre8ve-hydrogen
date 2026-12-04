@@ -76,6 +76,15 @@ Checked from a cloud session with read-only calls; no value was printed.
 - Both Admin tokens, both Storefront tokens and the Ops Supabase key authenticate. `PUBLIC_GOOGLE_GTM_ID` equals the live ID.
 - The static ops token's scopes are `read_orders, write_orders, read_customers, write_customers`. It has no `read_all_orders`, so orders older than 60 days are not readable with it (confirmed: a query for orders before 2026-08-01 returns none with this token and returns orders with the full Admin token). ADR-0011 lists `read_all_orders` for the ops app, so the static token predates that scope or it was never granted.
 
+## Verified 2026-12-04
+
+Checked from a cold-start cloud session with read-only calls; no value was printed.
+
+- ops-dashboard connected at session start and `list_current_orders` returned orders (tech-debt step 33). The SessionStart hook printed only `wrote .env (11 keys)`; `node_modules` was already in place from the environment's setup script.
+- The owner released a wider version of the ops app ("OPS HUB MCP"). The static ops token now reports 88 scopes, recorded in `app/utils/ops-app-scopes.js`, and `node scripts/verify-ops-token.mjs` passes against that list. It supersedes the four-scope finding above: with this token a query for orders before 2026-08-01 returns orders, and products and `production_po` metaobjects read without an access error.
+- The set includes `write_products`, `write_themes`, `write_theme_code` and `write_metaobjects`, so the ops token is no longer a narrow credential. The public forms and the ops-dashboard MCP run on it.
+- Not checked: the stored expiring token Oxygen uses. `OPS_CONNECTION_ENCRYPTION_KEY` is not on this environment, so it cannot be read from the cloud. Check `/ops/status` or run the verifier on the Mac with the Ops database settings.
+
 ## Outbound requests from Node
 
 Cloud sessions reach the internet only through a proxy (`HTTPS_PROXY`). Node's `fetch` ignores it unless `NODE_USE_ENV_PROXY=1` is set. `.mcp.json` sets that for ops-dashboard and the healthcheck script sets it for itself; for any other script that calls Shopify, prefix it: `NODE_USE_ENV_PROXY=1 node scripts/...`. The variable does nothing where no proxy is set, so it is safe on the Mac.
