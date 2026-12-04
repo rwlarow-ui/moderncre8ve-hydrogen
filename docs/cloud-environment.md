@@ -74,15 +74,15 @@ cd ~/Developer/my-hydrogen-storefront && { echo "SESSION_SECRET=$(openssl rand -
 Checked from a cloud session with read-only calls; no value was printed.
 
 - Both Admin tokens, both Storefront tokens and the Ops Supabase key authenticate. `PUBLIC_GOOGLE_GTM_ID` equals the live ID.
-- **Ops token, re-checked 2026-12-04 after a re-mint:** it now has `read_all_orders` (a query for orders before 2026-08-01 returns rows; on 2026-12-03 it returned none). It carries 88 scopes in all, taken from the ops app's Dev Dashboard config: orders, customers, products, metaobjects and their definitions, publications, content, returns, shipping, and theme writes among them. The owner chose to keep that set. Shopify updated the existing static token in place, so the value did not change and no session restart was needed.
+- The static ops token had four scopes, `read_orders, write_orders, read_customers, write_customers`, and no `read_all_orders`: a query for orders before 2026-08-01 returned none with it and returned orders with the full Admin token. Superseded on 2026-12-04, below.
 
 ## Verified 2026-12-04
 
 Checked from a cold-start cloud session with read-only calls; no value was printed.
 
 - ops-dashboard connected at session start and `list_current_orders` returned orders (tech-debt step 33). The SessionStart hook printed only `wrote .env (11 keys)`; `node_modules` was already in place from the environment's setup script.
-- The owner released a wider version of the ops app ("OPS HUB MCP"). The static ops token now reports 88 scopes, recorded in `app/utils/ops-app-scopes.js`, and `node scripts/verify-ops-token.mjs` passes against that list. It supersedes the four-scope finding above: with this token a query for orders before 2026-08-01 returns orders, and products and `production_po` metaobjects read without an access error.
-- The set includes `write_products`, `write_themes`, `write_theme_code` and `write_metaobjects`, so the ops token is no longer a narrow credential. The public forms and the ops-dashboard MCP run on it.
+- The owner released a wider version of the ops app ("OPS HUB MCP") and re-minted the static ops token. Shopify updated the existing token in place, so the value did not change and no session restart was needed. It now reports 88 scopes, taken from the app's Dev Dashboard config and recorded in `app/utils/ops-app-scopes.js`, and `node scripts/verify-ops-token.mjs` passes against that list. This supersedes the four-scope finding of 2026-12-03 above: the token has `read_all_orders`, a query for orders before 2026-08-01 returns orders, and products and `production_po` metaobjects read without an access error.
+- The set includes `write_products`, `write_themes`, `write_theme_code` and `write_metaobjects`, so the ops token is no longer a narrow credential; the owner chose to keep that set. The public forms and the ops-dashboard MCP run on it.
 - No expiring ops token is stored yet (the `ops_admin_tokens` table is empty, tech-debt step 30), so the static token is the one in use everywhere. Once one is seeded it cannot be read from the cloud without `OPS_CONNECTION_ENCRYPTION_KEY`; check it on `/ops/status` or with the verifier on the Mac.
 
 ## Outbound requests from Node
