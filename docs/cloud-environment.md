@@ -54,7 +54,7 @@ fi
 | `OPS_SUPABASE_URL`, `OPS_SUPABASE_SECRET_KEY`, `OPS_GOOGLE_CLIENT_ID`, `OPS_GOOGLE_CLIENT_SECRET`, `OPS_APP_URL`, `OPS_INDIVIDUAL_LOGIN_ENABLED` | Yes (process env only) | Production ops hub settings. This is the production Ops database, not a copy |
 | `PUBLIC_GOOGLE_GTM_ID` | Yes (process env only) | The live GA4 ID. **Keep it out of `KEYS`:** in `.env` it would send cloud dev-server traffic to the live GA4 property |
 | `PRIVATE_STOREFRONT_API_TOKEN`, `MOKKER_API_KEY`, `WEAVERSE_PROJECT_ID` | Yes (process env only) | Unused by current code; harmless, can be removed |
-| `OPS_CONNECTION_ENCRYPTION_KEY`, `OPS_SHOPIFY_CLIENT_ID`, `OPS_SHOPIFY_CLIENT_SECRET` | **Not set yet** | Needed for the ops MCP to read and refresh the stored expiring ops token (tech debt step 30). Until then it runs on the static `OPS_ADMIN_API_TOKEN` |
+| `OPS_CONNECTION_ENCRYPTION_KEY`, `OPS_SHOPIFY_CLIENT_ID`, `OPS_SHOPIFY_CLIENT_SECRET` | **Not set yet** | Needed for the ops MCP to read and refresh the stored expiring ops token (tech debt step 30). Until then it runs on the static `OPS_ADMIN_API_TOKEN`. `NODE_USE_ENV_PROXY=1 npm run check:ops-token` shows which are missing and what to do next |
 | `OPS_JOB_SECRET` | Not set | Only the hourly care-tick on Oxygen needs it |
 
 "Process env only" means the variable is visible to `node scripts/...` and the MCP servers but is not written to `.env`, so the dev server does not see it. `scripts/cloud-session-start.sh` writes only its `KEYS` (the first six rows). Add a key to `KEYS` only when the cloud dev server needs it.
@@ -83,7 +83,7 @@ Checked from a cold-start cloud session with read-only calls; no value was print
 - ops-dashboard connected at session start and `list_current_orders` returned orders (tech-debt step 33). The SessionStart hook printed only `wrote .env (11 keys)`; `node_modules` was already in place from the environment's setup script.
 - The owner released a wider version of the ops app ("OPS HUB MCP") and re-minted the static ops token. Shopify updated the existing token in place, so the value did not change and no session restart was needed. It now reports 88 scopes, taken from the app's Dev Dashboard config and recorded in `app/utils/ops-app-scopes.js`, and `node scripts/verify-ops-token.mjs` passes against that list. This supersedes the four-scope finding of 2026-12-03 above: the token has `read_all_orders`, a query for orders before 2026-08-01 returns orders, and products and `production_po` metaobjects read without an access error.
 - The set includes `write_products`, `write_themes`, `write_theme_code` and `write_metaobjects`, so the ops token is no longer a narrow credential; the owner chose to keep that set. The public forms and the ops-dashboard MCP run on it.
-- No expiring ops token is stored yet (the `ops_admin_tokens` table is empty, tech-debt step 30), so the static token is the one in use everywhere. Once one is seeded it cannot be read from the cloud without `OPS_CONNECTION_ENCRYPTION_KEY`; check it on `/ops/status` or with the verifier on the Mac.
+- No expiring ops token is stored yet (the `ops_admin_tokens` table is empty, tech-debt step 30), so the static token is the one in use everywhere. Once one is seeded it cannot be read from the cloud without `OPS_CONNECTION_ENCRYPTION_KEY`; check it on `/ops/status`, or run `NODE_USE_ENV_PROXY=1 npm run check:ops-token` in a session: it reads the status row (dates only, no token) and lists what is still missing.
 
 ## Outbound requests from Node
 
