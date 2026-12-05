@@ -733,9 +733,8 @@ test("slat bed seed: the queen Warwick's 64 x 86 x 37 in, parts don't collide", 
   );
   const parts = conceptParts(SLATBED_SEED);
   // 4 rails, 2 cleats, spine, 2 centre legs, 14 bed slats, 2 foot legs,
-  // 4 post lengths, top rail, mullion, 2 × 11 headboard slats,
-  // 2 × (front, 2 sides, back, bottom)
-  assert.equal(parts.length, 63);
+  // 4 post lengths, top rail, mullion, 2 × 11 headboard slats; no drawers
+  assert.equal(parts.length, 53);
   for (let i = 0; i < parts.length; i++)
     for (let j = i + 1; j < parts.length; j++)
       assert.ok(
@@ -760,10 +759,10 @@ test("slat bed seed: the queen Warwick's 64 x 86 x 37 in, parts don't collide", 
   assert.ok(s11.y > s1.y);
   assert.ok(s11.z + s11.h < p.height - p.top);
   assert.ok(l.slatGap > 6);
-  assert.equal(costEstimate(SLATBED_SEED).drawers, 2);
+  assert.equal(costEstimate(SLATBED_SEED).drawers, 0);
   const prompt = renderPrompt(SLATBED_SEED);
   assert.match(prompt, /exactly 11 slim horizontal slats on each side/);
-  assert.match(prompt, /Exactly 2 low wooden storage boxes/);
+  assert.match(prompt, /no drawers/);
 });
 
 test("slat bed checks and options", () => {
@@ -779,20 +778,27 @@ test("slat bed checks and options", () => {
   assert.ok(blocked({ deckHeight: 250, railHeight: 200 }));
   assert.ok(blocked({ postFoot: 200 }));
   assert.match(issue({ headboardTilt: 20 }).join(" "), /Head post feet reach/);
-  assert.ok(blocked({ drawerWidth: 900 }));
+  assert.ok(blocked({ drawers: 2, drawerWidth: 900 }));
   assert.ok(blocked({ legFoot: 60 }));
   // A thick mattress under a low headboard only advises.
   const low = { mattressThickness: 400, height: 800, slatRise: 0 };
   assert.match(issue(low).join(" "), /Headboard rises only/);
   assert.equal(blocked(low), false);
-  // No drawers, upright headboard.
+  // Upright headboard.
   const plain = applyConceptPatch(SLATBED_SEED, {
-    parameters: { drawers: 0, headboardTilt: 0 },
+    parameters: { headboardTilt: 0 },
   });
   assert.deepEqual(designIssues(plain), []);
   assert.equal(conceptParts(plain).length, 53);
   assert.equal(overallSize(plain).depth, 2083);
-  assert.match(renderPrompt(plain), /no drawers/);
+  // Optional rolling storage drawers under the foot.
+  const stored = applyConceptPatch(SLATBED_SEED, {
+    parameters: { drawers: 2 },
+  });
+  assert.deepEqual(designIssues(stored), []);
+  assert.equal(conceptParts(stored).length, 63);
+  assert.equal(costEstimate(stored).drawers, 2);
+  assert.match(renderPrompt(stored), /Exactly 2 low wooden storage boxes/);
   assert.doesNotMatch(renderPrompt(plain), /leans back/);
   assert.equal(unitOf("headboardTilt"), "°");
   assert.match(toCadQuery(SLATBED_SEED), /makeLoft/);

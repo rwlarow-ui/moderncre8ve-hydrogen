@@ -202,9 +202,9 @@ the floor to the top of the headboard. It is widest where the side rail
 meets it, narrows to the floor and to the top, and its back edge leans back
 by `headboardTilt` (flush with the head rail at the rail tops). Between the
 posts are a top rail, a centre mullion and `slats` horizontal slats each
-side, stepping back with the lean. `drawers` (0 to 2) rolling storage boxes
-sit under the foot, as in the photos; the listing describes the space as open
-for the customer's own bins, so set it to 0 for the bed as listed.
+side, stepping back with the lean. The seed has no storage drawers (owner, 2026-12-05): the space under the bed
+is open, as the listing describes it. `drawers` can still be set to 1 or 2
+for the rolling storage boxes shown in the photos.
 
 Seed (queen): frame 64 x 82 in (1626 x 2083 mm), 86 in (2181 mm) long
 overall with the lean, headboard top 37 in (940 mm), rails 5 in (127 mm)
