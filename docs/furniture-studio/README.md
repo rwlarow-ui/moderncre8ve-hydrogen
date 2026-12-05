@@ -105,7 +105,7 @@ legs 2 in thick (the listing's "2 in leg structure") at 1 unit = 28.6 in.
 | Rail top / clear under | not given | 13 5/8 in / 7 1/16 in | 13 5/8 in (346 mm) / 7 in (178 mm) |
 | Rails | "1 in solid hardwood frame" | 1 7/16 to 1 1/2 in thick, 6 5/8 in tall | 1 1/2 x 6 5/8 in (38 x 168 mm) |
 | Headboard | 10° pitch | 10° face, 2 3/4 in thick at the rails thinning to 1 1/8 in | the GLB |
-| Nightstand | sold separately | 16 9/16 W x 15 7/8 D x 24 7/8 H in, 9/16 in case | the GLB (421 x 403 x 632 mm) |
+| Nightstand | 17 W x 18 D x 26 H in (its own listing) | 16 9/16 W x 15 7/8 D x 24 7/8 H in, 9/16 in case | the listing: 17 x 18 x 26 in (432 x 457 x 660 mm) |
 
 Open points for the owner:
 
@@ -120,6 +120,20 @@ Open points for the owner:
   the case sides (the GLB laps it over them); the 12 bed slats are spaced
   evenly (the GLB leaves about 7 in open at the head); the slat ledge is a
   separate strip (the GLB draws it as one piece with the rail).
+- **Nightstand base and cable hole: from the listing photos, not measured.**
+  The GLB draws the nightstands on the bed's slim legs. The photos of the
+  nightstand's own listing ("Mid-Century Modern Walnut Nightstand") show two
+  trestles of board legs, about 3 3/4 in (95 mm) wide under the case tapering
+  to 1 7/8 in (48 mm) at the floor, 1 1/2 in (38 mm) thick, the outside edge
+  raked out about 10.5 degrees, with a 2 1/4 in (57 mm) apron pegged between
+  each pair. The model follows the photos; the sizes are scaled from them by
+  eye. Each back has a 1 3/4 in (44 mm) round cable hole, centred across the
+  open shelf and high in it. It is left out when the open shelf is under about
+  5 3/4 in (147 mm) tall.
+- **Nightstand size.** That listing gives 17 W x 18 D x 26 H in; the GLB gives
+  16 9/16 x 15 7/8 x 24 7/8 in. The seed follows the listing (owner's call).
+  The legs keep their 7 1/16 in height, so the extra height is in the case,
+  and with the drawer front unchanged it goes to the open shelf.
 - Costs are placeholders.
 
 ## Index

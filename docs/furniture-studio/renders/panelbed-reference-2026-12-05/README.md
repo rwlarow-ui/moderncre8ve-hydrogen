@@ -22,7 +22,7 @@ Not checked: the head-end legs and the back of the headboard, which no take show
 
 ## What the photos say about the model
 
-The photos agree with the `panelbed` form: a stretcher (apron) tight under the foot rail between the legs, nothing low between them, the mattress inside the rail box, the headboard between end stiles. The earlier renders were wrong, not the model. One detail the model does not draw: the round cable hole in the back of each nightstand's open cubby.
+The photos agree with the `panelbed` form: a stretcher (apron) tight under the foot rail between the legs, nothing low between them, the mattress inside the rail box, the headboard between end stiles. The earlier renders were wrong, not the model. The round cable hole in the back of each nightstand's open cubby was missing from the model when these were made; it has since been added (1 3/4 in (44 mm), high in the open shelf).
 
 ## Prompts
 
