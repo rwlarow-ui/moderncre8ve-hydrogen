@@ -12,7 +12,7 @@ Model values: 64 in (1626 mm) wide, 86 in (2184 mm) long, headboard top 37 in (9
 
 | File | Sheet take | Result |
 |---|---|---|
-| `a-three-quarter.jpg` | q5 | **Closest three-quarter view.** Leaning louvred headboard on corner posts with a centre post, raked board leg on the side rail near the foot, open floor. The mattress sits on top of the rails instead of down inside them; 11 slats, not 10 |
+| `a-three-quarter.jpg` | q5 | **Closest three-quarter view.** Leaning louvred headboard on corner posts with a centre post, raked board leg on the side rail near the foot, open floor. The mattress sits on top of the rails instead of down inside them; slat count not checked |
 | `b-three-quarter.jpg` | q4 | As A, with a shorter headboard and a nightstand each side that the prompt did not ask for |
 | `c-front.jpg` | f3 | **Closest front view.** The only front take with the foot legs thin and upright from the front. The headboard shows no lean and reads as a framed panel; the legs sit under the rail, not on its outside face |
 | `d-front.jpg` | f5 | Good headboard, but the foot legs are wide boards splayed out to the sides, as in f1, f2, f4 and f6 |
