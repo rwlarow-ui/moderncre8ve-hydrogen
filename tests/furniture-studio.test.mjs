@@ -915,6 +915,20 @@ test("panel bed checks and options", () => {
   assert.equal(overallSize(bare).width, 1626);
   assert.equal(costEstimate(bare).drawers, 0);
   assert.match(renderPrompt(bare), /No nightstands\./);
+  // An upright headboard is deepest at the rails: the length follows its base.
+  for (const tilt of [0, 2, 10, 20]) {
+    const d = patched({ headboardTilt: tilt, stands: 0 });
+    assert.equal(
+      Math.round(panelbedLayout(d.parameters).overallLength),
+      overallSize(d).depth,
+      `tilt ${tilt}`,
+    );
+  }
+  const thin = patched({ headboardTilt: 0, headboardFoot: 20, panel: 19 });
+  assert.equal(
+    Math.round(panelbedLayout(thin.parameters).overallLength),
+    overallSize(thin).depth,
+  );
   // One nightstand stands on the left.
   const one = patched({ stands: 1 });
   assert.equal(conceptParts(one).length, 26 + 16);
