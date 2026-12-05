@@ -12,10 +12,12 @@ import {
   BED_SEED,
   bedLayout,
   bedLegs,
+  CREDENZA_SEED,
   cloneSeed,
   conceptErrors,
   conceptParts,
   costEstimate,
+  credenzaLayout,
   designIssues,
   FACETED_SEED,
   faceNormal,
@@ -469,7 +471,13 @@ test("render prompts quote inches, never mm", () => {
   assert.equal(inchText(40), "1 1/2 in");
   assert.equal(inchText(10), "1/2 in");
   assert.equal(inchText(3), "0 in");
-  for (const d of [SEED_CONCEPT, APRON_SEED, BED_SEED, FACETED_SEED])
+  for (const d of [
+    SEED_CONCEPT,
+    APRON_SEED,
+    BED_SEED,
+    FACETED_SEED,
+    CREDENZA_SEED,
+  ])
     assert.doesNotMatch(renderPrompt(d), /\d\s*mm\b/);
 });
 
@@ -599,6 +607,111 @@ test("faceted exports: facet lines in the DXF, mesh in SCAD and CadQuery", () =>
     materialSchedule(FACETED_SEED).byMaterial.oak.count,
     conceptParts(FACETED_SEED).length,
   );
+});
+
+test("credenza seed: the Haven's 72 x 20 x 36 in, parts don't collide", () => {
+  assert.deepEqual(conceptErrors(CREDENZA_SEED), []);
+  assert.deepEqual(designIssues(CREDENZA_SEED), []);
+  const p = CREDENZA_SEED.parameters;
+  const l = credenzaLayout(p);
+  assert.deepEqual(overallSize(CREDENZA_SEED), {
+    width: 1829,
+    depth: 508,
+    height: 914,
+  });
+  assert.deepEqual([p.width, p.depth, p.height, l.caseH].map(inchText), [
+    "72 in",
+    "20 in",
+    "36 in",
+    "20 in",
+  ]);
+  const parts = conceptParts(CREDENZA_SEED);
+  // 2 sides, top, bottom, back, 3 dividers, 2 shelves, 4 doors, 4 legs,
+  // 4 base rails, 2 bays × 3 drawers × (2 sides + 2 ends + bottom)
+  assert.equal(parts.length, 52);
+  for (let i = 0; i < parts.length; i++)
+    for (let j = i + 1; j < parts.length; j++) {
+      const [a, b] = [parts[i], parts[j]];
+      if (a.material === "drawer" && b.material === "drawer") continue;
+      assert.ok(!overlap(a, b), `${a.label} overlaps ${b.label}`);
+    }
+  // One bay behind each door; drawers in the two centre bays.
+  assert.deepEqual(l.drawerBay, [false, true, true, false]);
+  assert.ok(find(parts, "Bay 2 drawer 3 bottom"));
+  assert.ok(find(parts, "Bay 1 shelf 1"));
+  assert.equal(find(parts, "Bay 1 drawer 1 bottom"), undefined);
+  const doors = parts.filter((x) => x.label.startsWith("Door "));
+  assert.ok(near(doors[3].x + doors[3].w, p.width - p.gap));
+  assert.ok(near(doors[0].z + doors[0].h, p.height - p.gap));
+  // Legs: tapered and leaning toward the ends, feet inside the case ends.
+  const leg = find(parts, "Front left leg");
+  assert.equal(leg.h, p.base);
+  assert.ok(leg.frustum.foot[0] < leg.frustum.top[0]);
+  assert.equal(leg.frustum.foot[2], p.legFoot);
+  assert.ok(near(leg.x, l.footInset) && l.footInset > 0);
+  const right = find(parts, "Front right leg");
+  assert.ok(near(right.x + right.w, p.width - l.footInset));
+  assert.ok(partVolume(leg) < leg.w * leg.d * leg.h);
+  const rail = find(parts, "Base front rail");
+  assert.equal(rail.z + rail.h, p.base);
+  assert.ok(near(rail.w, l.railSpan));
+  const cost = costEstimate(CREDENZA_SEED);
+  assert.equal(cost.doors, 4);
+  assert.equal(cost.drawers, 6);
+  assert.equal(cost.materials, 900 + 120 + 10 * 25 + 40 + 90);
+  const prompt = renderPrompt(CREDENZA_SEED);
+  assert.match(prompt, /exactly 4 flat slab doors/);
+  assert.match(prompt, /72 in wide, 20 in deep and 36 in tall/);
+  assert.ok(prompt.length < 1500);
+});
+
+test("credenza checks: bay, leg and drawer faults block; wide doors advise", () => {
+  const issue = (patch) =>
+    designIssues(applyConceptPatch(CREDENZA_SEED, { parameters: patch }));
+  const blocked = (patch) =>
+    isBlocked(applyConceptPatch(CREDENZA_SEED, { parameters: patch }));
+  assert.match(issue({ drawerBays: 5 })[0], /^More drawer bays than doors/);
+  assert.ok(blocked({ drawerBays: 5 }));
+  assert.ok(blocked({ width: 1500, legInset: 600, legTop: 250 }));
+  assert.ok(blocked({ legFoot: 150, legTop: 100 }));
+  assert.ok(blocked({ base: 150, stretcher: 100 }));
+  assert.ok(blocked({ drawers: 5 }));
+  assert.ok(blocked({ shelves: 4 }));
+  // Advisory: wide doors, feet past the ends, a long overhang.
+  assert.match(issue({ doors: 2, drawerBays: 0 })[0], /^Each door is/);
+  assert.equal(blocked({ doors: 2, drawerBays: 0 }), false);
+  assert.match(
+    issue({ legInset: 50, legSplay: 35 }).join(" "),
+    /Leg feet reach \d+ mm outside the case ends/,
+  );
+  assert.equal(blocked({ legInset: 50, legSplay: 35 }), false);
+  assert.match(issue({ legInset: 500 }).join(" "), /^Case overhangs the legs/);
+  assert.equal(blocked({ legInset: 500 }), false);
+  // No drawer bays: every bay shelves, no drawer parts, no runner sets.
+  const open = applyConceptPatch(CREDENZA_SEED, {
+    parameters: { drawerBays: 0 },
+  });
+  assert.equal(
+    conceptParts(open).filter((x) => x.material === "drawer").length,
+    0,
+  );
+  assert.equal(costEstimate(open).drawers, 0);
+  assert.ok(
+    conceptErrors(
+      applyConceptPatch(CREDENZA_SEED, { parameters: { doors: 3.5 } }),
+    ).some((e) => e.includes("whole number")),
+  );
+});
+
+test("credenza exports: splayed legs in the DXF, SCAD and CadQuery", () => {
+  const scad = toScad(CREDENZA_SEED);
+  assert.equal((scad.match(/polyhedron\(/g) || []).length, 4);
+  assert.match(toCadQuery(CREDENZA_SEED), /makeLoft/);
+  assert.equal(
+    toCsv(CREDENZA_SEED).trim().split("\n").length,
+    conceptParts(CREDENZA_SEED).length + 1,
+  );
+  assert.match(toDxf(CREDENZA_SEED), /\nLINE\n/);
 });
 
 test("bed prompt and form switching", () => {
@@ -756,7 +869,24 @@ test("MCP server lists tools and saves, revises and exports a concept", async ()
       "apron",
       "bed",
       "faceted",
+      "credenza",
     ]);
+    const credenza = await s.call("save_concept", {
+      form: "credenza",
+      name: "Six-door credenza",
+      parameters: { width: 2400, doors: 6 },
+    });
+    assert.ok(!credenza.isError, credenza.content[0].text);
+    assert.equal(credenza.structuredContent.derived.form, "credenza");
+    assert.deepEqual(credenza.structuredContent.derived.drawerBays, [
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+    ]);
+    assert.equal(credenza.structuredContent.derived.drawerCount, 6);
     assert.equal(template.structuredContent.forms.bed.parameters.length, 24);
 
     const bed = await s.call("save_concept", {

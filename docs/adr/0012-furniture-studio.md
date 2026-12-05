@@ -44,6 +44,7 @@ Constraints that shaped the design:
 | `apron` | Slab-side apron desk / vanity | Added 2026-11-28 (#228, #229) | Yes (#232, #234) |
 | `bed` | Platform bed, wall headboard, floating nightstands, splayed tapered legs | Sketches 12 / 13 (#238, #244) | Yes, with a leg page (#240) |
 | `faceted` | Faceted-front tall cabinet, 64 in | Sketch 16 (#250) | No |
+| `credenza` | Credenza on a splayed leg base (the Haven, 72 x 20 x 36 in) | Product listing, owner's dimension sheet and photo; added 2026-12-05 | No |
 
 ### Surfaces
 

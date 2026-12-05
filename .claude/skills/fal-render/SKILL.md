@@ -36,6 +36,7 @@ If fal tools are missing or return 401, ask the user to run `/mcp`, choose **fal
    - wood and finish
    - cane inserts and leather pulls (cabinet form); apron-form fronts have no hardware
    - faceted form: door count, facet columns per door (triangular facets that meet in a V between a pair of doors), no handles, the stand's two tapered slab ends
+   - credenza form: door count, all doors the same width and no drawers showing outside, one small flush pull per door, four board legs set in from the ends, tapering and leaning toward the ends, the rail under the case
 
    Renders don't lock geometry. A good-looking image with the wrong drawer count is a failed render.
 

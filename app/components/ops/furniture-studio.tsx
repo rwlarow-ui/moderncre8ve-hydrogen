@@ -34,6 +34,7 @@ import {
   conceptErrors,
   conceptParts,
   costEstimate,
+  credenzaLayout,
   DESIGN_PAGE_URL,
   designIssues,
   EXPORT_FORMATS,
@@ -250,6 +251,15 @@ function dimensionReadout(
   form: ReturnType<typeof formOf>,
   p: Concept["parameters"],
 ): [number, string][] {
+  if (form === "credenza") {
+    const l = credenzaLayout(p);
+    return [
+      [p.width, "Width"],
+      [p.depth, "Depth"],
+      [p.height, "Height"],
+      [Math.round(l.caseH), "Case height"],
+    ];
+  }
   if (form === "faceted") {
     const l = facetedLayout(p);
     return [
@@ -674,7 +684,9 @@ export function FurnitureStudio() {
                   <p className="col-span-2 text-body-subtle text-sm">
                     {form === "faceted"
                       ? `${budget.doors} doors / hinge sets`
-                      : `${budget.drawers} drawers / runner sets / pulls`}{" "}
+                      : form === "credenza"
+                        ? `${budget.doors} doors / hinge sets · ${budget.drawers} drawers / runner sets`
+                        : `${budget.drawers} drawers / runner sets / pulls`}{" "}
                     · Materials {usd(budget.materials)} · Labor{" "}
                     {usd(budget.labor)} · Before contingency{" "}
                     {usd(budget.subtotal)}
