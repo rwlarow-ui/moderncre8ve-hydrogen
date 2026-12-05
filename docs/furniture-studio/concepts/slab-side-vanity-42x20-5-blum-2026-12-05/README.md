@@ -1,50 +1,60 @@
-# Slab-side vanity, 42 × 20 1/2 in, Blum undermount — 2026-12-05
+# Slab-side vanity, 42 × 20 5/8 in, Blum undermount — 2026-12-05
 
 **Concept study, not for manufacture.** Owner revision of the `apron` form's seed
-(slab-side oak vanity), saved as
-`slab-side-oak-vanity-42-x-20-1-2-blum-undermount-de923444` r1.
-`concept-r1.json` is its portable export: import it at `/ops/design` or with the
-`import_concept` MCP tool.
+(slab-side oak vanity). `concept-r2.json` is the current revision's portable
+export: import it at `/ops/design` or with the `import_concept` MCP tool.
+`r2-cut-sheet.html` is its printable build pack (Letter landscape, 100%) and
+`r2-cut-list.csv` the cut list. `concept-r1.json` is the first revision, kept
+for the record.
 
-## What changed from the seed
+## Revision 2 against the seed
 
-| | Seed | This revision |
+| | Seed | Revision 2 |
 |---|---|---|
 | Overall width | 41 5/16 in (1050 mm) | 42 in (1066.8 mm) |
-| Overall depth | 17 11/16 in (450 mm) | 20 1/2 in (520.7 mm) |
-| Top overhang (ends and front) | 9/16 in (15 mm) | None: top flush with the sides and drawer fronts |
-| Runners | Side-mount study allowance | 18 in (457 mm) Blum undermount soft-close |
+| Overall depth | 17 11/16 in (450 mm) | 20 5/8 in (523.9 mm) |
+| Top overhang at the ends | 9/16 in (15 mm) | 9/16 in (15 mm) |
+| Top overhang at the front | 9/16 in (15 mm) | None: top flush with the drawer fronts |
+| Runners | Side-mount study allowance | 18 in (457 mm) Blum TANDEM plus BLUMOTION 563H undermount |
 
 Unchanged: 29 15/16 in (760 mm) high, 7/8 in (22 mm) top, 1 in (25 mm) slab
-sides, 4 3/4 in (120 mm) apron, 2 handle-free drawers with the right one 55% of
-the width, light natural white oak, matte clear finish.
+sides, 4 3/4 in (120 mm) apron, 13/16 in (20 mm) deck, rail and fronts, 2
+handle-free drawers with the right one 55% of the width, light natural white
+oak, matte clear finish.
 
-## Why 20 1/2 in and not 20 in
+## Depth and the runners
 
-The owner asked for 20 in deep with 18 in Blum undermounts. Blum's Tandem 563H
-data gives a minimum inside cabinet depth of 18 29/32 in (480 mm) for an 18 in
-(457 mm) drawer. At 20 in overall with the seed's overhang, the apron has only
-17 13/16 in (453 mm) behind the drawer front. The owner chose to keep the 18 in
-runners, drop the overhang and go to 20 1/2 in: 520.7 − 20 (front) − 20 (rear
-rail) = 480.7 mm clear.
+The owner asked for 20 in deep with 18 in Blum undermounts. Blum's 563H sheet
+gives a minimum inside cabinet depth of 18 29/32 in (480 mm) for an 18 in
+(457 mm) drawer, and 20 in overall with the seed's overhang leaves 17 13/16 in
+(453 mm) behind the drawer front. The owner chose to keep the 18 in runners and
+drop the front overhang.
 
-## Derived dimensions
+- Revision 1 was 20 1/2 in deep: 480.7 mm inside, 0.7 mm over the minimum.
+- Revision 2 is 20 5/8 in deep: 523.875 − 20 (front) − 20 (rear rail) =
+  483.9 mm inside, 5/32 in (3.9 mm) over the minimum. With 3/4 in (19.05 mm)
+  sheet for the fronts and rail it is 1/4 in (5.8 mm).
 
-- Knee opening 40 1/16 in (1016.8 mm) wide, 24 5/16 in (618 mm) clear height.
-- Drawer openings 17 11/16 in (448.6 mm) and 21 9/16 in (548.2 mm) wide,
-  3 15/16 in (100 mm) high. Fronts 3 11/16 in (94 mm) high.
-- Cost estimate $2,156 (the allowances do not scale with size).
+## Drawers (from the build pack)
+
+| Drawer | Opening W × H | Box W × D × H |
+|---|---|---|
+| 1 | 17 1/8 × 3 15/16 in (435.1 × 100 mm) | 16.475 × 18 × 3 in (418.5 × 457 × 76 mm) |
+| 2 (lead) | 20 15/16 × 3 15/16 in (531.7 × 100 mm) | 20.281 × 18 × 3 in (515.1 × 457 × 76 mm) |
+
+Box widths are for 1/2 in (12.7 mm) sides: inside drawer width = opening −
+42 mm. The boxes sit 9/16 in (14 mm) above the deck with the bottom recessed
+1/2 in (13 mm). Knee opening 38 7/8 in (986.8 mm) wide, 24 5/16 in (618 mm)
+clear height. Cost estimate $2,156 (the allowances do not scale with size).
 
 ## Open items before cutting
 
-- **Drawer boxes are not sized for undermounts in the model or the build pack.**
-  The build pack assumes side-mount slides (1/2 in clearance each side) and the
-  model's study box is 18 1/8 in (460.7 mm) long with a 20 mm total side
-  allowance, the smallest the form accepts. Build the boxes 18 in long to
-  Blum's drawing. By Blum's rule (drawer inside width = opening − 42 mm), with
-  5/8 in sides the outside widths come to about 17 1/4 in (438 mm) and
-  21 3/16 in (538 mm). Confirm against the current Blum sheet, along with the
-  1/2 in bottom recess, rear notches and locking devices.
-- The inside depth clears Blum's minimum by 0.7 mm. Check the actual front and
-  rear rail thicknesses, or add depth, before committing.
+- Measure the actual drawer side stock and recalculate the box width if it is
+  not 1/2 in. Confirm the rear notch, hook bores and locking devices against
+  Blum's current drawing.
+- The model uses 20, 22 and 25 mm stock, which are not shop sheet thicknesses.
+  Decide the real sheet goods before nesting.
 - No renders yet for this revision.
+
+Source for the runner data: Blum, Inc., TANDEM plus BLUMOTION 563H specification
+sheet (2017), "Drawer and Cabinet Specifications".

@@ -615,6 +615,31 @@ export function FurnitureStudio() {
                       />
                     </OpsField>
                   );
+                if (key === "undermount")
+                  return (
+                    <OpsField
+                      key={key}
+                      label="Drawer runners"
+                      hint="Undermount sizes the boxes to Blum TANDEM 563H"
+                    >
+                      <select
+                        className={opsInputClass}
+                        value={v === 1 ? 1 : 0}
+                        onChange={(e) =>
+                          edit({
+                            ...draft,
+                            parameters: {
+                              ...p,
+                              [key]: Number(e.target.value),
+                            },
+                          })
+                        }
+                      >
+                        <option value={0}>Side-mount</option>
+                        <option value={1}>Undermount (Blum)</option>
+                      </select>
+                    </OpsField>
+                  );
                 return (
                   <OpsField
                     key={key}
@@ -986,7 +1011,7 @@ function BuildPackTab({
         <OpsCard>
           <OpsSectionHeading
             title="Drawers and slides"
-            description={`${frac16(BUILD_PACK_SPEC.boxSide)} in solid boxes, ${frac16(BUILD_PACK_SPEC.bottomThickness)} in luan bottoms, side-mount slides with ${frac16(BUILD_PACK_SPEC.slideClearance)} in clearance each side. Inches.`}
+            description={`${frac16(BUILD_PACK_SPEC.boxSide)} in solid boxes, ${frac16(BUILD_PACK_SPEC.bottomThickness)} in luan bottoms, ${fit.kind === "undermount" ? "undermount runners" : "side-mount slides"} with ${frac16(fit.clearance)} in clearance each side. Inches.`}
           />
           <div className="grid gap-2 p-5 text-sm md:p-6">
             {fit.drawers.map((b) => (

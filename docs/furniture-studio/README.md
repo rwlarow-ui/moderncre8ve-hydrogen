@@ -15,7 +15,7 @@ one set per form's seed:
 [Bosco bed](renders/panelbed-seed-2026-12-05/README.md).
 
 Owner revisions of a seed are kept under `concepts/`:
-[slab-side vanity, 42 × 20 1/2 in on Blum undermounts](concepts/slab-side-vanity-42x20-5-blum-2026-12-05/README.md).
+[slab-side vanity, 42 × 20 5/8 in on Blum undermounts](concepts/slab-side-vanity-42x20-5-blum-2026-12-05/README.md).
 
 Shared 2026-12-02. They are concept sketches, not measured drawings: the only
 dimension on any of them is the faceted cabinet's 64 in height (revised from 60 in) and
@@ -38,6 +38,32 @@ The `/ops/design` length inputs take inches as well: `2 3/16`, `2-3/16` or
 `2.1875` (a trailing `in` or `"` is fine), or `55 mm` for metric. They are
 stored as exact mm, so saved concepts, the MCP tools and the exports are
 unchanged. Counts and angles keep plain number inputs.
+
+## Apron form: overhang and runners
+
+The slab-side (`apron`) form has two overhangs: `overhang` at the ends and
+`frontOverhang` at the front. A concept saved before 2026-12-05 had one value
+for both and keeps it.
+
+`undermount` = 1 (Drawer runners → Undermount in `/ops/design`) sizes the
+drawers for Blum TANDEM plus BLUMOTION 563H instead of side-mount slides, from
+Blum's 2017 specification sheet (`UNDERMOUNT` in the model):
+
+| Drawer length | Minimum inside depth |
+|---|---|
+| 9 in (229 mm) | 10 15/32 in (266 mm) |
+| 12 in (305 mm) | 12 29/32 in (328 mm) |
+| 15 in (381 mm) | 15 29/32 in (404 mm) |
+| 18 in (457 mm) | 18 29/32 in (480 mm) |
+| 21 in (533 mm) | 21 15/16 in (557 mm) |
+
+Inside depth is measured behind the inset drawer front to the rear apron rail.
+Inside drawer width is the opening minus 1 21/32 in (42 mm); the box sits
+9/16 in (14 mm) above the deck with 9/32 in (7 mm) over it; the bottom is
+recessed 1/2 in (13 mm); sides are 5/8 in (16 mm) at most. The studio picks the
+longest drawer that fits and warns when the inside depth clears the minimum by
+less than 1/8 in (3 mm). The build pack's drawer page lists the rear notch and
+the other maker's details to confirm before cutting.
 
 ## Status
 

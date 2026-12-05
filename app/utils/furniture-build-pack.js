@@ -4,7 +4,8 @@
  *
  * Pure functions on top of the parametric model in ./furniture-studio.js,
  * shared by `/ops/design` and `scripts/furniture-studio-mcp.mjs`:
- *   - drawer boxes sized from each opening, with a side-mount slide fit
+ *   - drawer boxes sized from each opening, with a side-mount slide fit, or
+ *     the undermount runner fit when the apron concept asks for it
  *   - a lettered cut list (inches: exact to 0.001 and nearest 1/16, plus mm)
  *   - a guillotine nest of the sheet goods (3/4 ply on 48 × 96, 1/4 luan on 24 × 48)
  *   - CNC DXF (R12, inches) of each nested sheet
@@ -24,6 +25,7 @@ import {
   isBlocked,
   overallSize,
   partVertices,
+  UNDERMOUNT,
 } from "./furniture-studio.js";
 
 /** Millimetres per inch. */
@@ -174,7 +176,8 @@ export function drawerFit(d) {
   }
   const l = apronLayout(p);
   return fitDrawers({
-    sideDepth: toIn(p.depth - p.overhang),
+    sideDepth: toIn(p.depth - p.frontOverhang),
+    undermount: p.undermount === 1,
     front: toIn(p.rail),
     rearRail: toIn(p.rail),
     openingH: toIn(l.openingH),
@@ -191,7 +194,7 @@ export function drawerFit(d) {
       side: toIn(p.rail),
       top: toIn(p.top),
       bottom: toIn(p.rail),
-      topOverhang: toIn(p.overhang),
+      topOverhang: toIn(p.frontOverhang),
       gap: toIn(p.gap),
       rear: "rail",
       floor: "deck",
@@ -206,22 +209,60 @@ export function drawerFit(d) {
  * surrounds an opening, for the slide-fit drawing: side / top / bottom
  * thickness, how far the top overhangs the front, the front gap and what the
  * rear member is called.
- * @param {{sideDepth:number; front:number; rearRail:number; openingH:number; openings:{x:number; w:number; label:string; lead:boolean}[]; frame:{side:number; top:number; bottom:number; topOverhang:number; gap:number; rear:string; floor:string; heightHint:string; depthHint:string}}} a
+ * With `undermount` the boxes follow the undermount runner's planning data
+ * (UNDERMOUNT in the model) instead of the side-mount shop standard.
+ * @param {{undermount?:boolean; sideDepth:number; front:number; rearRail:number; openingH:number; openings:{x:number; w:number; label:string; lead:boolean}[]; frame:{side:number; top:number; bottom:number; topOverhang:number; gap:number; rear:string; floor:string; heightHint:string; depthHint:string}}} a
  */
-function fitDrawers({ sideDepth, front, rearRail, openingH, openings, frame }) {
+function fitDrawers({
+  undermount = false,
+  sideDepth,
+  front,
+  rearRail,
+  openingH,
+  openings,
+  frame,
+}) {
   const S = BUILD_PACK_SPEC;
+  const U = UNDERMOUNT;
   const insideDepth = sideDepth - front - rearRail;
-  const slide =
-    [...S.slideLengths].reverse().find((len) => len <= insideDepth + EPS) ??
-    null;
+  /** Undermount runner whose minimum inside depth fits, if any. */
+  const runner = undermount
+    ? ([...U.lengths]
+        .reverse()
+        .find((r) => toIn(r.minDepth) <= insideDepth + EPS) ?? null)
+    : null;
+  // `slide` is the box depth: the slide length (side-mount) or the runner's
+  // nominal drawer length (undermount).
+  // Runner lengths are nominal inches (457 mm is sold as 18 in).
+  const slide = undermount
+    ? runner
+      ? Math.round(toIn(runner.drawer))
+      : null
+    : ([...S.slideLengths].reverse().find((len) => len <= insideDepth + EPS) ??
+      null);
   const openingHeight = openingH;
+  const heightAllowance = undermount
+    ? toIn(U.bottomClearance + U.topClearance)
+    : S.boxHeightAllowance;
   const boxHeight =
-    Math.floor((openingHeight - S.boxHeightAllowance) / S.boxHeightStep + EPS) *
+    Math.floor((openingHeight - heightAllowance) / S.boxHeightStep + EPS) *
     S.boxHeightStep;
+  /** Gap between the opening and the box, each side. */
+  const clearance = undermount
+    ? toIn(U.insideDeduction) / 2 - S.boxSide
+    : S.slideClearance;
+  /** Underside of the bottom panel above the bottom edge of the box sides. */
+  const grooveUp = undermount ? toIn(U.bottomRecess) : S.grooveUp;
+  /** Bottom edge of the box above the opening's floor. */
+  const lift = undermount
+    ? toIn(U.bottomClearance)
+    : Math.min(S.boxLift, (openingHeight - boxHeight) / 2);
   const issues = [];
   if (!slide)
     issues.push(
-      `Inside depth ${fmtIn(insideDepth)} in is shorter than the shortest standard slide (${S.slideLengths[0]} in). ${frame.depthHint}`,
+      undermount
+        ? `Inside depth ${fmtIn(insideDepth)} in is under the ${fmtIn(toIn(U.lengths[0].minDepth))} in the shortest undermount runner needs (${frac16(toIn(U.lengths[0].drawer))} in drawer). ${frame.depthHint}`
+        : `Inside depth ${fmtIn(insideDepth)} in is shorter than the shortest standard slide (${S.slideLengths[0]} in). ${frame.depthHint}`,
     );
   if (boxHeight < 2)
     issues.push(
@@ -229,10 +270,14 @@ function fitDrawers({ sideDepth, front, rearRail, openingH, openings, frame }) {
     );
   const drawers = openings.map((o, i) => {
     const openingWidth = o.w;
-    const boxWidth = openingWidth - 2 * S.slideClearance;
+    const boxWidth = openingWidth - 2 * clearance;
     const innerWidth = boxWidth - 2 * S.boxSide;
     const depth = slide ?? 0;
-    if (innerWidth < 4)
+    if (undermount && innerWidth < toIn(U.minInsideWidth) - EPS)
+      issues.push(
+        `${o.label} box would be ${frac16(innerWidth)} in wide inside; the undermount locking devices need ${frac16(toIn(U.minInsideWidth))} in.`,
+      );
+    else if (innerWidth < 4)
       issues.push(
         `${o.label} box would be ${frac16(innerWidth)} in wide inside (under 4 in).`,
       );
@@ -247,7 +292,7 @@ function fitDrawers({ sideDepth, front, rearRail, openingH, openings, frame }) {
       boxDepth: depth,
       boxHeight,
       innerWidth,
-      clearanceEachSide: S.slideClearance,
+      clearanceEachSide: clearance,
       bottom: {
         width: innerWidth + 2 * S.grooveDepth - S.bottomClearance,
         depth: depth - 2 * S.boxSide + 2 * S.grooveDepth - S.bottomClearance,
@@ -260,7 +305,20 @@ function fitDrawers({ sideDepth, front, rearRail, openingH, openings, frame }) {
     rearRail,
     insideDepth,
     slide,
-    spareDepth: slide ? insideDepth - slide : 0,
+    /** "side-mount" or "undermount". */
+    kind: undermount ? "undermount" : "side-mount",
+    /** Undermount only: the runner's planning row, mm. */
+    runner,
+    clearance,
+    grooveUp,
+    lift,
+    // Side-mount: depth left behind the slide. Undermount: inside depth over
+    // the runner's minimum.
+    spareDepth: !slide
+      ? 0
+      : runner
+        ? insideDepth - toIn(runner.minDepth)
+        : insideDepth - slide,
     openingHeight,
     boxHeight,
     drawers,
@@ -360,7 +418,7 @@ export function packParts(d) {
  */
 function apronCarcass(p, fit, ply) {
   const l = apronLayout(p);
-  const depthBehindFront = toIn(p.depth - p.overhang);
+  const depthBehindFront = toIn(p.depth - p.frontOverhang);
   ply("top", "Top", toIn(p.width), toIn(p.depth), toIn(p.top), "Along width");
   ply(
     "deck",
@@ -401,7 +459,7 @@ function apronCarcass(p, fit, ply) {
     ply(
       `divider-${i + 1}`,
       `Drawer divider ${i + 1}`,
-      toIn(p.depth - p.overhang - p.rail),
+      toIn(p.depth - p.frontOverhang - p.rail),
       toIn(l.openingH),
       toIn(p.rail),
       "Front to back",
@@ -1275,10 +1333,11 @@ function drawerBoxAssembly(fit, b, o, at, add, out) {
   const side = mm(S.boxSide);
   const boxH = mm(fit.boxHeight);
   const depth = mm(fit.slide);
-  const lift = Math.min(mm(S.boxLift), (at.openingH - boxH) / 2);
+  const lift = mm(fit.lift);
   const bz = at.z0 + lift;
   const n = b.index + 1;
-  const bx = o.x + mm(S.slideClearance);
+  const gap = mm(fit.clearance);
+  const bx = o.x + gap;
   const bw = mm(b.boxWidth);
   const boxY = at.boxY;
   add(
@@ -1332,16 +1391,20 @@ function drawerBoxAssembly(fit, b, o, at, add, out) {
     "luan",
     bx + inset,
     boxY + inset,
-    bz + mm(S.grooveUp),
+    bz + mm(fit.grooveUp),
     mm(b.bottom.width),
     mm(b.bottom.depth),
     mm(S.bottomThickness),
   );
-  const slideH = Math.min(45, boxH * 0.6);
-  const sz = bz + boxH / 2 - slideH / 2;
+  // Placeholder runners: beside the box (side-mount) or under its sides, on
+  // the opening's floor (undermount).
+  const under = fit.kind === "undermount";
+  const slideW = under ? gap + side : gap;
+  const slideH = under ? lift : Math.min(45, boxH * 0.6);
+  const sz = under ? at.z0 : bz + boxH / 2 - slideH / 2;
   for (const [sideName, sx] of [
     ["left", o.x],
-    ["right", o.x + o.w - mm(S.slideClearance)],
+    ["right", o.x + o.w - slideW],
   ])
     out.push({
       name: `drawer_${n}_slide_${sideName}_${fit.slide}in_purchased`,
@@ -1350,8 +1413,8 @@ function drawerBoxAssembly(fit, b, o, at, add, out) {
       x: sx,
       y: boxY,
       z: sz,
-      w: mm(S.slideClearance),
-      d: depth,
+      w: slideW,
+      d: under && fit.runner ? fit.runner.runner : depth,
       h: slideH,
     });
 }
@@ -1365,7 +1428,7 @@ function drawerBoxAssembly(fit, b, o, at, add, out) {
  */
 function apronAssembly(p, fit, add, out) {
   const l = apronLayout(p);
-  const front = p.overhang;
+  const front = p.frontOverhang;
   add("top", "top", "ply", 0, 0, p.height - p.top, p.width, p.depth, p.top);
   add(
     "deck",

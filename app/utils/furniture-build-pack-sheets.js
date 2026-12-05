@@ -27,6 +27,7 @@ import {
   bedLegs,
   formOf,
   partVertices,
+  UNDERMOUNT,
 } from "./furniture-studio.js";
 
 /** Page box in SVG units: 100 units per inch on a 10.5 × 8 in printable area. */
@@ -143,6 +144,23 @@ const inMmX = (...values) =>
 const runInM = (inches) =>
   `${Math.ceil(inches)} in (${((inches * MM_PER_IN) / 1000).toFixed(1)} m)`;
 
+/** @param {ReturnType<typeof import("./furniture-build-pack.js").drawerFit>} fit */
+const under = (fit) => fit.kind === "undermount";
+
+/** "2 pairs × 18 in side-mount, 1/2 in clearance each side" */
+const slideSummary = (fit, pairs) =>
+  under(fit)
+    ? `${fit.drawers.length} ${pairs} × ${fit.slide} in undermount (${UNDERMOUNT.name}), box ${frac16(fit.clearance)} in clear each side`
+    : `${fit.drawers.length} ${pairs} × ${fit.slide} in side-mount, ${frac16(BUILD_PACK_SPEC.slideClearance)} in clearance each side`;
+
+/** Inside depth, what it takes and what is left over. */
+const insideDepthSummary = (fit) => {
+  const inside = `${in3(fit.insideDepth)} in (${frac16(fit.insideDepth)}, ${Math.round(fit.insideDepth * MM_PER_IN)} mm)`;
+  return under(fit) && fit.runner
+    ? `${inside} → ${fit.slide} in (${fit.runner.drawer} mm) drawer, needs ${fit.runner.minDepth} mm inside, ${inMm(fit.spareDepth)} spare`
+    : `${inside} → ${fit.slide} in (${Math.round(fit.slide * MM_PER_IN)} mm) slide, ${inMm(fit.spareDepth)} spare`;
+};
+
 /** Summary facts for a bed: frame, sheet goods, solid stock, drawers. */
 function bedFacts(d, pack) {
   const p = d.parameters;
@@ -185,14 +203,8 @@ function bedFacts(d, pack) {
       "Drawer boxes",
       `${frac16(S.boxSide)} in solid sides / ends, ${frac16(S.bottomThickness)} in luan bottoms; ${runInM(pack.solidStock.filter((x) => x.letters.every((q) => boxLetters(pack).has(q))).reduce((a, x) => a + x.linear, 0))} of ${frac16(S.boxSide)} × ${frac16(fit.boxHeight)} net`,
     ],
-    [
-      "Slides",
-      `${fit.drawers.length} pairs × ${fit.slide} in side-mount, ${frac16(S.slideClearance)} in clearance each side`,
-    ],
-    [
-      "Inside depth",
-      `${in3(fit.insideDepth)} in (${frac16(fit.insideDepth)}, ${Math.round(fit.insideDepth * MM_PER_IN)} mm) → ${fit.slide} in (${Math.round(fit.slide * MM_PER_IN)} mm) slide, ${inMm(fit.spareDepth)} spare`,
-    ],
+    ["Slides", slideSummary(fit, "pairs")],
+    ["Inside depth", insideDepthSummary(fit)],
     ["Sheets", pack.sheets.map((s) => s.label).join(", ")],
     [
       "Legs",
@@ -231,16 +243,13 @@ function summaryPage(d, pack) {
           ],
           [
             "Drawer boxes",
-            `${frac16(BUILD_PACK_SPEC.boxSide)} in solid wood sides / ends, ${frac16(BUILD_PACK_SPEC.bottomThickness)} in luan bottoms in a ${frac16(BUILD_PACK_SPEC.grooveDepth)} deep groove ${frac16(BUILD_PACK_SPEC.grooveUp)} up`,
+            `${frac16(BUILD_PACK_SPEC.boxSide)} in solid wood sides / ends, ${frac16(BUILD_PACK_SPEC.bottomThickness)} in luan bottoms in a ${frac16(BUILD_PACK_SPEC.grooveDepth)} deep groove ${frac16(fit.grooveUp)} up`,
           ],
           [
             "Slides",
-            `${fit.drawers.length} pair${fit.drawers.length > 1 ? "s" : ""} × ${fit.slide} in side-mount, ${frac16(BUILD_PACK_SPEC.slideClearance)} in clearance each side`,
+            slideSummary(fit, fit.drawers.length > 1 ? "pairs" : "pair"),
           ],
-          [
-            "Inside depth",
-            `${in3(fit.insideDepth)} in (${frac16(fit.insideDepth)}, ${Math.round(fit.insideDepth * MM_PER_IN)} mm) → ${fit.slide} in (${Math.round(fit.slide * MM_PER_IN)} mm) slide, ${inMm(fit.spareDepth)} spare`,
-          ],
+          ["Inside depth", insideDepthSummary(fit)],
           [
             "Knee clearance",
             dims(
@@ -1060,7 +1069,7 @@ function boxStripsPage(pack) {
       const h = part.W * scale;
       body += rect(x, y, w, h, { fill: part.luan ? LUAN : SOLID, width: 1 });
       if (part.groove) {
-        const gy = y + h - S.grooveUp * scale;
+        const gy = y + h - fit.grooveUp * scale;
         const gy2 = gy - S.bottomThickness * scale;
         body += line(x, gy, x + w, gy, {
           stroke: MUTED,
@@ -1091,7 +1100,7 @@ function boxStripsPage(pack) {
   body += text(
     24,
     PAGE.height - 48,
-    `Dashed lines: ${frac16(S.grooveDepth)} in deep groove for the ${frac16(S.bottomThickness)} in luan bottom, ${frac16(S.grooveUp)} in up from the bottom edge. Bottoms are ${frac16(S.bottomClearance)} in under the groove-to-groove size. Box width = opening − ${2 * S.slideClearance} in.`,
+    `Dashed lines: ${frac16(S.grooveDepth)} in deep groove for the ${frac16(S.bottomThickness)} in luan bottom, ${frac16(fit.grooveUp)} in up from the bottom edge. Bottoms are ${frac16(S.bottomClearance)} in under the groove-to-groove size. Box width = opening − ${under(fit) ? frac16(2 * fit.clearance) : 2 * S.slideClearance} in.`,
     { size: 10, fill: MUTED },
   );
   return body;
@@ -1147,8 +1156,9 @@ function slideFitPage(pack) {
     oH * scale,
     { fill: PLY },
   );
-  const lift = Math.min(S.boxLift, (oH - fit.boxHeight) / 2);
-  const bx = b.openingX + S.slideClearance;
+  const lift = fit.lift;
+  const gapW = fit.clearance;
+  const bx = b.openingX + gapW;
   // Box sides, bottom, slides.
   body += rect(
     X(bx),
@@ -1166,23 +1176,29 @@ function slideFitPage(pack) {
   );
   body += rect(
     X(bx + S.boxSide - S.grooveDepth),
-    Y(lift + S.grooveUp + S.bottomThickness),
+    Y(lift + fit.grooveUp + S.bottomThickness),
     (b.innerWidth + 2 * S.grooveDepth) * scale,
     S.bottomThickness * scale,
     { fill: LUAN },
   );
-  const slideH = Math.min(1.75, fit.boxHeight * 0.6);
-  const sy = lift + fit.boxHeight / 2 + slideH / 2;
-  body += rect(X(b.openingX), Y(sy), S.slideClearance * scale, slideH * scale, {
+  // Runners: beside the box (side-mount) or under its sides, on the opening's
+  // floor (undermount).
+  const slideH = under(fit) ? lift : Math.min(1.75, fit.boxHeight * 0.6);
+  const sy = under(fit) ? lift : lift + fit.boxHeight / 2 + slideH / 2;
+  const slideW = under(fit) ? gapW + S.boxSide : gapW;
+  body += rect(X(b.openingX), Y(sy), slideW * scale, slideH * scale, {
     fill: SLIDE,
   });
   body += rect(
-    X(bx + b.boxWidth),
+    X(b.openingX + b.openingWidth - slideW),
     Y(sy),
-    S.slideClearance * scale,
+    slideW * scale,
     slideH * scale,
     { fill: SLIDE },
   );
+  // Where the side-clearance dimensions sit: above the runner, or above the
+  // box for an undermount.
+  const gapDimY = under(fit) ? lift + fit.boxHeight : sy;
   body += hDim(
     X(b.openingX),
     X(b.openingX + b.openingWidth),
@@ -1195,14 +1211,14 @@ function slideFitPage(pack) {
     Y(0) + floorT * scale + 22,
     `box ${frac16(b.boxWidth)}`,
   );
-  body += hDim(X(b.openingX), X(bx), Y(sy) - 12, frac16(S.slideClearance), {
+  body += hDim(X(b.openingX), X(bx), Y(gapDimY) - 12, frac16(gapW), {
     size: 9,
   });
   body += hDim(
     X(bx + b.boxWidth),
     X(b.openingX + b.openingWidth),
-    Y(sy) - 12,
-    frac16(S.slideClearance),
+    Y(gapDimY) - 12,
+    frac16(gapW),
     { size: 9 },
   );
   body += vDim(
@@ -1259,7 +1275,9 @@ function slideFitPage(pack) {
     fit.boxHeight * scale,
     { fill: SOLID },
   );
-  body += rect(BX(frontT), Y(sy), fit.slide * scale, slideH * scale, {
+  const runnerL =
+    under(fit) && fit.runner ? fit.runner.runner / MM_PER_IN : fit.slide;
+  body += rect(BX(frontT), Y(sy), runnerL * scale, slideH * scale, {
     fill: SLIDE,
     stroke: "#5f6368",
   });
@@ -1273,13 +1291,17 @@ function slideFitPage(pack) {
     BX(frontT),
     BX(frontT + fit.slide),
     Y(0) + floorT * scale + 22,
-    `${fit.slide} in slide = box depth`,
+    under(fit)
+      ? `${fit.slide} in drawer box`
+      : `${fit.slide} in slide = box depth`,
   );
   body += hDim(
     BX(frontT + fit.slide),
     BX(fit.sideDepth - fit.rearRail),
-    Y(sy) - 12,
-    `spare ${frac16(fit.spareDepth)}`,
+    Y(gapDimY) - 12,
+    under(fit)
+      ? `${frac16(fit.insideDepth - fit.slide)} behind`
+      : `spare ${frac16(fit.spareDepth)}`,
     { size: 9 },
   );
   body += hDim(
@@ -1324,7 +1346,7 @@ function slideFitPage(pack) {
       `${frac16(dr.openingWidth)} × ${frac16(dr.openingHeight)}`,
       `${frac16(dr.boxWidth)} × ${dr.boxDepth} × ${frac16(dr.boxHeight)}`,
       `${frac16(dr.clearanceEachSide)} each side`,
-      `${fit.slide} in side-mount`,
+      `${fit.slide} in ${fit.kind}`,
       frac16(fit.spareDepth),
     ];
     cells.forEach((c, i) => {
@@ -1332,11 +1354,23 @@ function slideFitPage(pack) {
     });
   }
   y += 34;
-  for (const n of [
-    `Inside depth = side depth ${frac16(fit.sideDepth)} − front ${frac16(frontT)} − rear ${fr.rear} ${frac16(fit.rearRail)} = ${in3(fit.insideDepth)} (${frac16(fit.insideDepth)}); longest standard slide that fits: ${fit.slide} in (${S.slideLengths.join(" / ")}).`,
-    `Side-mount slides need ${frac16(S.slideClearance)} in each side: box width = opening − ${2 * S.slideClearance} in. Confirm against the slide maker's drawing before cutting boxes.`,
-    `Box height = opening − ~${frac16(S.boxHeightAllowance)}, rounded down to ${frac16(S.boxHeightStep)} in; the box sits ${frac16(lift)} in above the ${fr.floor}.`,
-  ]) {
+  const U = UNDERMOUNT;
+  const insideLine = `Inside depth = side depth ${frac16(fit.sideDepth)} − front ${frac16(frontT)} − rear ${fr.rear} ${frac16(fit.rearRail)} = ${in3(fit.insideDepth)} (${frac16(fit.insideDepth)})`;
+  const notes =
+    under(fit) && fit.runner
+      ? [
+          `${insideLine}.`,
+          `Longest ${U.name} drawer that fits: ${fit.slide} in (${fit.runner.drawer} mm). It needs ${fit.runner.minDepth} mm (${frac16(fit.runner.minDepth / MM_PER_IN)}) inside, leaving ${inMm(fit.spareDepth)} spare.`,
+          `Inside drawer width = opening − ${U.insideDeduction} mm (${frac16(U.insideDeduction / MM_PER_IN)}): with ${frac16(S.boxSide)} in sides the box is opening − ${frac16(2 * fit.clearance)} in. Measure the actual side stock; sides ${U.maxSide} mm (${frac16(U.maxSide / MM_PER_IN)}) at most.`,
+          `Box height = opening − ${U.bottomClearance + U.topClearance} mm at most (${U.bottomClearance} mm under, ${U.topClearance} mm over), rounded down to ${frac16(S.boxHeightStep)} in; the box sits ${frac16(lift)} in above the ${fr.floor}, its bottom recessed ${frac16(fit.grooveUp)} in.`,
+          `Drawer back: notch ${frac16(U.rearNotch.width / MM_PER_IN)} wide × ${frac16(U.rearNotch.height / MM_PER_IN)} high at each side and bore the hook holes; fit the locking devices under the front corners. Confirm every number against the maker's drawing before cutting boxes.`,
+        ]
+      : [
+          `${insideLine}; longest standard slide that fits: ${fit.slide} in (${S.slideLengths.join(" / ")}).`,
+          `Side-mount slides need ${frac16(S.slideClearance)} in each side: box width = opening − ${2 * S.slideClearance} in. Confirm against the slide maker's drawing before cutting boxes.`,
+          `Box height = opening − ~${frac16(S.boxHeightAllowance)}, rounded down to ${frac16(S.boxHeightStep)} in; the box sits ${frac16(lift)} in above the ${fr.floor}.`,
+        ];
+  for (const n of notes) {
     body += text(24, y, n, { size: 10.5 });
     y += 18;
   }
