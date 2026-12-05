@@ -1545,6 +1545,44 @@ test("apron: undermount runners size the box from Blum's table", () => {
     /too shallow for undermount runners/,
   );
   assert.equal(isBlocked(shallow), true);
+
+  // The locking devices need 170 mm inside the box (opening − 42), stricter
+  // than the generic box check: a 180 mm opening leaves 138 mm and blocks.
+  const narrow = applyConceptPatch(APRON_SEED, {
+    parameters: { width: 1000, leadShare: 80, undermount: 1 },
+  });
+  assert.equal(
+    Math.round(
+      Math.min(...apronLayout(narrow.parameters).openings.map((o) => o.w)),
+    ),
+    180,
+  );
+  assert.match(
+    designIssues(narrow).join(" "),
+    /too narrow inside for undermount runners: 138 mm inside, and the locking devices need 170 mm/,
+  );
+  assert.equal(isBlocked(narrow), true);
+  // The same piece on side-mount slides passes the generic check.
+  assert.deepEqual(
+    designIssues(applyConceptPatch(narrow, { parameters: { undermount: 0 } })),
+    [],
+  );
+  // Exactly 170 mm inside (a 212 mm opening) is allowed. With two drawers at an
+  // 80 % lead share the narrow opening takes a fifth of any added width.
+  const edge = at(525, { width: 1000, leadShare: 80 });
+  const edgeW = Math.min(
+    ...apronLayout(edge.parameters).openings.map((o) => o.w),
+  );
+  const fit = applyConceptPatch(edge, {
+    parameters: { width: edge.parameters.width + (212 - edgeW) / 0.2 },
+  });
+  assert.equal(
+    Math.round(
+      Math.min(...apronLayout(fit.parameters).openings.map((o) => o.w)) * 1000,
+    ) / 1000,
+    212,
+  );
+  assert.deepEqual(designIssues(fit), []);
   assert.equal(undermountFit(265.9), null);
   assert.equal(undermountFit(266).drawer, 229);
 });
