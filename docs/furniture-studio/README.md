@@ -91,6 +91,11 @@ Open points for the owner:
   the case sides (the GLB laps it over them); the 12 bed slats are spaced
   evenly (the GLB leaves about 7 in open at the head); the slat ledge is a
   separate strip (the GLB draws it as one piece with the rail).
+- **Cable hole.** Each nightstand back has a 1 3/4 in (44 mm) round hole
+  through it, centred in the open shelf, as the product photos show. The size
+  and position are not measured from a built piece. It is real geometry in the
+  drawings and the CAD study exports; it is left out when the open shelf is
+  under 3 1/4 in (83 mm) tall.
 - Costs are placeholders.
 
 ## Index

@@ -879,7 +879,73 @@ test("panel bed seed: the queen Bosco, 64 in wide and 36 in tall, with two side 
   const front = find(parts, "Left nightstand drawer front");
   assert.ok(front.z - find(parts, "Left nightstand bottom").z > 200);
   assert.equal(costEstimate(PANELBED_SEED).drawers, 2);
+  // Each nightstand back has a 1 3/4 in cable hole through it, centred in
+  // the open shelf under the drawer: a closed mesh, less wood than the blank.
+  const bottom = find(parts, "Left nightstand bottom");
+  for (const side of ["Left", "Right"]) {
+    const back = find(parts, `${side} nightstand back`);
+    const { vertices, faces } = back.mesh;
+    const ring = vertices.filter(
+      ([x, y, z]) =>
+        y === back.y &&
+        x > back.x + 1 &&
+        x < back.x + back.w - 1 &&
+        z > back.z &&
+        z < back.z + back.h,
+    );
+    assert.equal(ring.length, 24);
+    const cx = back.x + back.w / 2;
+    const cz = bottom.z + p.case + l.shelfH / 2;
+    for (const [x, , z] of ring)
+      assert.ok(near(Math.hypot(x - cx, z - cz), 44.45 / 2));
+    assert.ok(Math.max(...ring.map((v) => v[2])) < front.z);
+    assert.ok(Math.min(...ring.map((v) => v[2])) > bottom.z + p.case);
+    // Closed and consistently wound: every edge is met once by its reverse.
+    const edges = new Map();
+    for (const f of faces)
+      f.forEach((i, k) => {
+        const key = `${i}>${f[(k + 1) % f.length]}`;
+        edges.set(key, (edges.get(key) ?? 0) + 1);
+      });
+    for (const [key, count] of edges) {
+      assert.equal(count, 1, key);
+      assert.equal(edges.get(key.split(">").reverse().join(">")), 1, key);
+    }
+    // Every face fans from its first vertex without leaving the face: the
+    // fan's triangles all turn the face's own way.
+    for (const f of faces) {
+      const n = faceNormal(vertices, f);
+      for (let k = 1; k < f.length - 1; k++) {
+        const t = faceNormal(vertices, [f[0], f[k], f[k + 1]]);
+        const dot = t[0] * n[0] + t[1] * n[1] + t[2] * n[2];
+        assert.ok(dot > -1e-9 * Math.hypot(...n) ** 2, f.join(" "));
+      }
+    }
+    // A 24-sided hole: the blank less the polygon's prism.
+    const prism = 12 * (44.45 / 2) ** 2 * Math.sin(Math.PI / 12) * back.d;
+    assert.ok(near(partVolume(back), back.w * back.d * back.h - prism, 1e-3));
+    assert.match(back.note, /1 3\/4 in cable hole/);
+  }
+  // The front elevation draws the hole, not the seams the face is split on.
+  const lines = toDxf(PANELBED_SEED).split("0\nLINE\n").slice(1);
+  const back = find(parts, "Left nightstand back");
+  const mid = back.x + back.w / 2;
+  const xs = lines.map((e) => [3, 9].map((i) => Number(e.split("\n")[i])));
+  assert.deepEqual(
+    xs.filter(([a, b]) => near(a, mid, 1e-3) && near(b, mid, 1e-3)),
+    [],
+  );
+  assert.ok(xs.some(([a, b]) => Math.abs(a - mid) < 23 && a !== b));
+  // A short open shelf leaves no room for the hole: a plain panel again.
+  const short = structuredClone(PANELBED_SEED);
+  short.parameters.standHeight = 480;
+  assert.equal(panelbedLayout(short.parameters).cable, 0);
+  const plain = find(conceptParts(short), "Left nightstand back");
+  assert.equal(plain.mesh, undefined);
+  assert.match(plain.note, /No cable hole/);
+  assert.equal(l.cable, 44.45);
   const prompt = renderPrompt(PANELBED_SEED);
+  assert.match(prompt, /round cable hole/);
   assert.match(prompt, /one solid flat wood panel/);
   assert.match(prompt, /Exactly four bed legs/);
   assert.match(prompt, /Exactly 2 matching freestanding nightstands/);

@@ -1162,6 +1162,68 @@ export function partVolume(a) {
   return (a.h / 6) * (ax * ay + bx * by + (ax + bx) * (ay + by));
 }
 
+/**
+ * An upright panel (thickness along y) with one round hole through it, as a
+ * closed mesh. Each face is four pieces, one per corner, split on the hole's
+ * centre lines: every piece starts at its corner, which sees all of it, so a
+ * fan from a face's first vertex triangulates it. The hole wall is `sides`
+ * flats.
+ * @param {{x:number; y:number; z:number; w:number; d:number; h:number}} a
+ * @param {number} cx @param {number} cz Hole centre.
+ * @param {number} diameter @param {number} [sides] A multiple of 4.
+ * @returns {Mesh}
+ */
+export function holedPanelMesh(a, cx, cz, diameter, sides = 24) {
+  const [x0, x1, z0, z1] = [a.x, a.x + a.w, a.z, a.z + a.h];
+  const r = diameter / 2;
+  /** One layer: the corners, where the centre lines meet the edges, the ring. */
+  const layer = [
+    [x0, z0],
+    [x1, z0],
+    [x1, z1],
+    [x0, z1],
+    [cx, z0],
+    [x1, cz],
+    [cx, z1],
+    [x0, cz],
+    ...Array.from({ length: sides }, (_, k) => {
+      const t = (2 * Math.PI * k) / sides;
+      return [cx + r * Math.cos(t), cz + r * Math.sin(t)];
+    }),
+  ];
+  const n = layer.length;
+  /** @type {[number, number, number][]} */
+  const vertices = [a.y, a.y + a.d].flatMap((y) =>
+    layer.map(([x, z]) => /** @type {[number, number, number]} */ ([x, y, z])),
+  );
+  const [BL, BR, TR, TL, SB, SR, ST, SL] = [0, 1, 2, 3, 4, 5, 6, 7];
+  /** @param {number} k */
+  const R = (k) => 8 + (((k % sides) + sides) % sides);
+  const q = sides / 4;
+  /** A quarter of the ring, clockwise from the k-th quarter point. @param {number} k */
+  const arc = (k) => Array.from({ length: q + 1 }, (_, i) => R(k * q - i));
+  // Front face (-y), counter-clockwise seen from the front.
+  const front = [
+    [TR, ST, ...arc(1), SR],
+    [TL, SL, ...arc(2), ST],
+    [BL, SB, ...arc(3), SL],
+    [BR, SR, ...arc(4), SB],
+  ];
+  /** @type {number[][]} */
+  const faces = [
+    ...front,
+    // Back face: the same pieces from behind, still corner first.
+    ...front.map((f) => [f[0], ...f.slice(1).reverse()].map((i) => i + n)),
+    [BR, SB, BL, BL + n, SB + n, BR + n],
+    [TR, SR, BR, BR + n, SR + n, TR + n],
+    [TL, ST, TR, TR + n, ST + n, TL + n],
+    [BL, SL, TL, TL + n, SL + n, BL + n],
+  ];
+  for (let k = 0; k < sides; k++)
+    faces.push([R(k), R(k + 1), R(k + 1) + n, R(k) + n]);
+  return { vertices, faces };
+}
+
 /** @param {Concept} d */
 function bedIssues(d) {
   const p = d.parameters;
@@ -1649,6 +1711,9 @@ const PANELBED_STAND = {
   box: 12.7,
   runner: 12.7,
   gap: 3.175,
+  /** Cable hole through the back, centred in the open shelf (1 3/4 in), and the least wood left around it. */
+  cable: 44.45,
+  cableEdge: 19.05,
 };
 
 /**
@@ -1670,6 +1735,8 @@ export function panelbedLayout(p) {
   const legRun = railZ * Math.tan(p.legSplay * DEG);
   const standRun = PANELBED_STAND.legH * Math.tan(p.legSplay * DEG);
   const caseH = p.standHeight - PANELBED_STAND.legH;
+  const shelfH =
+    caseH - 2 * p.case - PANELBED_STAND.frontH - 2 * PANELBED_STAND.gap;
   return {
     boxW,
     length,
@@ -1700,7 +1767,13 @@ export function panelbedLayout(p) {
     standBack: length - p.rail + p.headboardFoot,
     caseH,
     /** Open shelf height under the drawer. */
-    shelfH: caseH - 2 * p.case - PANELBED_STAND.frontH - 2 * PANELBED_STAND.gap,
+    shelfH,
+    /** Cable hole diameter in each nightstand back; 0 when the open shelf or the back is too small for it. */
+    cable:
+      Math.min(shelfH, p.standWidth - 2 * p.case) >=
+      PANELBED_STAND.cable + 2 * PANELBED_STAND.cableEdge
+        ? PANELBED_STAND.cable
+        : 0,
   };
 }
 
@@ -3146,7 +3219,7 @@ function panelbedParts(p, add) {
         p.standDepth,
         l.caseH - 2 * t,
       );
-    add(
+    const back = add(
       `${name} back`,
       "oak",
       sx + t,
@@ -3155,8 +3228,17 @@ function panelbedParts(p, add) {
       p.standWidth - 2 * t,
       t,
       l.caseH - 2 * t,
-      "1 3/4 in cable hole behind the open shelf",
+      l.cable
+        ? "1 3/4 in cable hole through the panel, centred in the open shelf"
+        : "No cable hole: the open shelf is too small for one",
     );
+    if (back && l.cable)
+      back.mesh = holedPanelMesh(
+        back,
+        sx + p.standWidth / 2,
+        z0 + t + l.shelfH / 2,
+        l.cable,
+      );
     const frontW = p.standWidth - 2 * t - 2 * S.gap;
     const frontZ = p.standHeight - t - S.gap - S.frontH;
     add(
@@ -3329,6 +3411,15 @@ export function inchText(mm) {
 }
 
 /**
+ * The nightstand sentence of the panel bed's render prompt.
+ * @param {Parameters} p @param {ReturnType<typeof panelbedLayout>} l
+ */
+const panelbedStandsText = (p, l) =>
+  l.stands === 0
+    ? "No nightstands."
+    : `Exactly ${l.stands} matching freestanding ${l.stands === 1 ? "nightstand stands" : "nightstands stand"} beside the head of the bed${l.stands === 2 ? ", one each side" : ""}, not attached to it: a small plain square case ${inchText(p.standWidth)} wide, ${inchText(p.standDepth)} deep and ${inchText(p.standHeight)} tall overall, with exactly 1 flat drawer at the top over 1 open shelf${l.cable ? " with a small round cable hole in its back" : ""}, a small finger notch in the top edge of the drawer front and no other hardware, on four short tapered legs splayed out to the sides.`;
+
+/**
  * Photoreal render prompt for an image model, dimensions in inches. Does not
  * lock geometry.
  * @param {Concept} d
@@ -3337,10 +3428,7 @@ export function renderPrompt(d) {
   const p = d.parameters;
   if (formOf(d) === "panelbed") {
     const l = panelbedLayout(p);
-    const stands =
-      l.stands === 0
-        ? "No nightstands."
-        : `Exactly ${l.stands} matching freestanding ${l.stands === 1 ? "nightstand stands" : "nightstands stand"} beside the head of the bed${l.stands === 2 ? ", one each side" : ""}, not attached to it: a small plain square case ${inchText(p.standWidth)} wide, ${inchText(p.standDepth)} deep and ${inchText(p.standHeight)} tall overall, with exactly 1 flat drawer at the top over 1 open shelf, a small finger notch in the top edge of the drawer front and no other hardware, on four short tapered legs splayed out to the sides.`;
+    const stands = panelbedStandsText(p, l);
     return `Photorealistic interior product visualization of a premium MODERNCRE8VE bed with a solid panel headboard. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Bed ${inchText(l.boxW)} wide and ${inchText(l.overallLength)} long overall, headboard top ${inchText(p.height)} above the floor. A plain rail box of boards ${inchText(p.railHeight)} tall, its top edge ${inchText(p.deckHeight)} above the floor with ${inchText(l.railZ)} of open space beneath; the mattress sits down inside the rails, plain white bedding. The headboard is one solid flat wood panel as wide as the mattress with continuous horizontal grain, no slats, no upholstery and no gaps${p.headboardTilt ? `, leaning back about ${Math.round(p.headboardTilt)}°` : ""}, thick where it meets the rails and thinning to a slim top edge. Exactly four bed legs, one near each corner under the rails, each ${inchText(p.leg)} thick, slightly tapered toward the floor${p.legSplay ? " and splayed out to the sides" : ""}, the two at the foot joined by a straight stretcher tight under the foot rail. ${stands} Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed${l.stands ? " and nightstands" : ""} in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
       0,
       1900,
@@ -3504,19 +3592,28 @@ export function toDxf(d) {
     // Edges of the faces looking forward (-y): a box's front rectangle, a
     // frustum's splay and taper, a carved door's facet lines.
     const { vertices, faces } = partMesh(p);
-    const seen = new Set();
+    /** Each drawn edge, with how many faces square to the view share it. */
+    const edges = new Map();
     for (const f of faces) {
-      if (!(faceNormal(vertices, f)[1] < -1e-9)) continue;
+      const n = faceNormal(vertices, f);
+      if (!(n[1] < -1e-9)) continue;
+      const square = Math.abs(n[0]) < 1e-9 && Math.abs(n[2]) < 1e-9;
       f.forEach((i, k) => {
         const [a, b] = [vertices[i], vertices[f[(k + 1) % f.length]]].map(
           ([x, , z]) => [round3(x), round3(z)],
         );
+        if (a[0] === b[0] && a[1] === b[1]) return;
         const key = [a.join(","), b.join(",")].sort().join("|");
-        if (seen.has(key) || (a[0] === b[0] && a[1] === b[1])) return;
-        seen.add(key);
-        out += `0\nLINE\n8\n${p.material.toUpperCase()}\n10\n${a[0]}\n20\n${a[1]}\n30\n0\n11\n${b[0]}\n21\n${b[1]}\n31\n0\n`;
+        const e = edges.get(key) ?? { a, b, flat: 0 };
+        if (square) e.flat++;
+        edges.set(key, e);
       });
     }
+    // An edge between two faces square to the view is a seam inside one flat
+    // face (a panel split around its hole), not a line on the part.
+    for (const { a, b, flat } of edges.values())
+      if (flat < 2)
+        out += `0\nLINE\n8\n${p.material.toUpperCase()}\n10\n${a[0]}\n20\n${a[1]}\n30\n0\n11\n${b[0]}\n21\n${b[1]}\n31\n0\n`;
   }
   return `${out}0\nENDSEC\n0\nEOF\n`;
 }
