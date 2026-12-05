@@ -52,6 +52,7 @@ import {
   MATERIAL_FIELDS,
   materialSchedule,
   overallSize,
+  panelbedLayout,
   partMesh,
   renderPrompt,
   seedFor,
@@ -251,6 +252,15 @@ function dimensionReadout(
   form: ReturnType<typeof formOf>,
   p: Concept["parameters"],
 ): [number, string][] {
+  if (form === "panelbed") {
+    const l = panelbedLayout(p);
+    return [
+      [Math.round(l.boxW), "Bed width"],
+      [Math.round(l.overallLength), "Length"],
+      [p.height, "Headboard top"],
+      [Math.round(l.railZ), "Clear under rails"],
+    ];
+  }
   if (form === "slatbed") {
     const l = slatbedLayout(p);
     return [
