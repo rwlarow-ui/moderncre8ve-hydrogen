@@ -821,7 +821,7 @@ test("panel bed seed: the queen Bosco, 64 in wide and 36 in tall, with two side 
   // Bed: 3 rails, 2 ledges, beam, centre leg, 12 slats, 2 trestles of 3,
   // headboard = 26. Each nightstand: 5 case panels, drawer front, 4 drawer
   // box parts, 2 trestles of 3 = 16.
-  assert.equal(parts.length, 26 + 2 * 16);
+  assert.equal(parts.length, 28 + 2 * 16);
   // A trestle's stretcher or apron is cut to its legs' lean, so their
   // bounding boxes overlap; those pairs are checked edge to edge below.
   const trestle = (label) =>
@@ -894,7 +894,28 @@ test("panel bed seed: the queen Bosco, 64 in wide and 36 in tall, with two side 
   // Headboard: one panel between the side rails, from the rail underside to
   // 36 in, its face leaning 10° back and the blank thinning toward the top.
   const hb = find(parts, "Headboard panel");
-  assert.ok(near(hb.w, l.openW));
+  assert.ok(near(hb.w, l.openW - 2 * 44.45));
+  // An upright stile at each end, 1 3/4 in wide, the same wedge as the
+  // panel and flush with both of its faces; together they fill the span
+  // between the side rails.
+  const stL = find(parts, "Headboard left stile");
+  const stR = find(parts, "Headboard right stile");
+  assert.ok(near(stL.x, p.standWidth + p.standGap + p.rail));
+  assert.ok(near(stL.x + stL.w, hb.x));
+  assert.ok(near(hb.x + hb.w, stR.x));
+  assert.ok(near(stL.w + hb.w + stR.w, l.openW));
+  for (const st of [stL, stR]) {
+    assert.ok(near(st.w, 44.45));
+    assert.equal(st.z, hb.z);
+    assert.equal(st.h, hb.h);
+    for (const end of ["foot", "top"]) {
+      assert.deepEqual(
+        st.frustum[end].slice(1, 2),
+        hb.frustum[end].slice(1, 2),
+      );
+      assert.equal(st.frustum[end][3], hb.frustum[end][3]);
+    }
+  }
   assert.equal(hb.z, l.railZ);
   assert.ok(near(hb.z + hb.h, p.height));
   assert.ok(near(hb.y, l.length - p.rail));
@@ -1096,7 +1117,7 @@ test("panel bed checks and options", () => {
   // No nightstands: the bed alone is the listing's 64 in, at x = 0.
   const bare = patched({ stands: 0 });
   assert.deepEqual(designIssues(bare), []);
-  assert.equal(conceptParts(bare).length, 26);
+  assert.equal(conceptParts(bare).length, 28);
   assert.equal(overallSize(bare).width, 1626);
   assert.equal(costEstimate(bare).drawers, 0);
   assert.match(renderPrompt(bare), /No nightstands\./);
@@ -1116,7 +1137,7 @@ test("panel bed checks and options", () => {
   );
   // One nightstand stands on the left.
   const one = patched({ stands: 1 });
-  assert.equal(conceptParts(one).length, 26 + 16);
+  assert.equal(conceptParts(one).length, 28 + 16);
   assert.equal(
     find(conceptParts(one), "Left side rail").x,
     panelbedLayout(one.parameters).x0,

@@ -115,8 +115,13 @@ Open points for the owner:
   than the mattress. Confirm the real length, or which of the three gives.
 - **Rail thickness.** The listing says 1 in, the GLB draws about 1 1/2 in.
   The seed follows the GLB; `rail` changes it.
-- **Simplified from the GLB:** the headboard's curved back and its two end
-  stiles are one tapered blank; the nightstand drawer front is inset between
+- **Headboard end stiles.** The headboard is three parts: the panel with
+  its grain running across, and an upright stile capping each end, 1 3/4 in
+  (44 mm) wide across the face, the same wedge as the panel and flush with
+  both of its faces. The stile width is scaled from the listing photos by
+  eye and the joint to the panel is not drawn; confirm both.
+- **Simplified from the GLB:** the headboard's curved back is drawn flat;
+  the nightstand drawer front is inset between
   the case sides (the GLB laps it over them); the 12 bed slats are spaced
   evenly (the GLB leaves about 7 in open at the head); the slat ledge is a
   separate strip (the GLB draws it as one piece with the rail).

@@ -1862,6 +1862,8 @@ const PANELBED_CLEAT = { w: 38.1, h: 41.275 };
 const PANELBED_BEAM = { w: 142.875, h: 25.4, leg: 31.75 };
 /** Mattress clearance inside the box, end to end (1/2 in). */
 const PANELBED_FIT = 12.7;
+/** Headboard end stile: its width across the face (1 3/4 in), from the product photos. */
+const PANELBED_STILE = 44.45;
 /** Top outside edge of a bed leg, in from the rail's outside face (1 11/16 in). */
 const PANELBED_LEG_SIDE = 42.8625;
 /**
@@ -3382,32 +3384,41 @@ function panelbedParts(p, add) {
   };
   panelbedTrestle(add, "Foot", xa, xb, p.legInset, l.railZ, bedLeg);
   panelbedTrestle(add, "Head", xa, xb, L - p.rail, l.railZ, bedLeg);
-  // Headboard: one panel between the side rails, leaning back and thinning.
+  // Headboard: a panel between two end stiles, all between the side rails,
+  // leaning back and thinning together.
   const hbH = p.height - l.railZ;
-  const cx = x0 + l.boxW / 2;
-  /** @type {Frustum} */
-  const hb = {
-    foot: [
-      cx,
-      l.faceY(l.railZ) + p.headboardFoot / 2,
-      l.openW,
-      p.headboardFoot,
+  const stile = Math.min(PANELBED_STILE, l.openW / 4);
+  /** @param {number} cx @param {number} w @returns {Frustum} */
+  const lean = (cx, w) => ({
+    foot: [cx, l.faceY(l.railZ) + p.headboardFoot / 2, w, p.headboardFoot],
+    top: [cx, l.faceY(p.height) + p.panel / 2, w, p.panel],
+  });
+  const hbX = x0 + p.rail;
+  for (const [label, cx, w, note] of /** @type {const} */ ([
+    [
+      "Headboard left stile",
+      hbX + stile / 2,
+      stile,
+      "Upright end stile, grain vertical, framing the panel's end grain; joint to the panel pending",
     ],
-    top: [cx, l.faceY(p.height) + p.panel / 2, l.openW, p.panel],
-  };
-  const hbBox = frustumBox(hb, l.railZ, hbH);
-  const panel = add(
-    "Headboard panel",
-    "oak",
-    hbBox.x,
-    hbBox.y,
-    hbBox.z,
-    hbBox.w,
-    hbBox.d,
-    hbBox.h,
-    "Solid glued-up panel between the side rails, closing the head of the box; the model file curves its back face and frames it with an end stile each side, drawn here as one tapered blank",
-  );
-  if (panel) panel.frustum = hb;
+    [
+      "Headboard panel",
+      hbX + l.openW / 2,
+      l.openW - 2 * stile,
+      "Solid glued-up panel, grain horizontal, between the end stiles, closing the head of the box; the model file curves its back face, drawn here flat",
+    ],
+    [
+      "Headboard right stile",
+      hbX + l.openW - stile / 2,
+      stile,
+      "Upright end stile, grain vertical, framing the panel's end grain; joint to the panel pending",
+    ],
+  ])) {
+    const f = lean(cx, w);
+    const b = frustumBox(f, l.railZ, hbH);
+    const part = add(label, "oak", b.x, b.y, b.z, b.w, b.d, b.h, note);
+    if (part) part.frustum = f;
+  }
   // Nightstands: the first on the left, the second on the right.
   const S = PANELBED_STAND;
   const t = p.case;
@@ -3661,7 +3672,7 @@ export function renderPrompt(d) {
   if (formOf(d) === "panelbed") {
     const l = panelbedLayout(p);
     const stands = panelbedStandsText(p, l);
-    return `Photorealistic interior product visualization of a premium MODERNCRE8VE bed with a solid panel headboard. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Bed ${inchText(l.boxW)} wide and ${inchText(l.overallLength)} long overall, headboard top ${inchText(p.height)} above the floor. A plain rail box of boards ${inchText(p.railHeight)} tall, its top edge ${inchText(p.deckHeight)} above the floor with ${inchText(l.railZ)} of open space beneath; the mattress sits down inside the rails, plain white bedding. The headboard is one solid flat wood panel as wide as the mattress with continuous horizontal grain, no slats, no upholstery and no gaps${p.headboardTilt ? `, leaning back about ${Math.round(p.headboardTilt)}°` : ""}, thick where it meets the rails and thinning to a slim top edge. Exactly four bed legs, one near each corner under the rails, each ${inchText(p.leg)} thick, slightly tapered toward the floor${p.legSplay ? " and splayed out to the sides" : ""}, the two at the foot joined by a straight stretcher tight under the foot rail. ${stands} Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed${l.stands ? " and nightstands" : ""} in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
+    return `Photorealistic interior product visualization of a premium MODERNCRE8VE bed with a solid panel headboard. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Bed ${inchText(l.boxW)} wide and ${inchText(l.overallLength)} long overall, headboard top ${inchText(p.height)} above the floor. A plain rail box of boards ${inchText(p.railHeight)} tall, its top edge ${inchText(p.deckHeight)} above the floor with ${inchText(l.railZ)} of open space beneath; the mattress sits down inside the rails, plain white bedding. The headboard is one solid flat wood panel as wide as the mattress, horizontal grain between 2 narrow upright end stiles, no slats, no upholstery and no gaps${p.headboardTilt ? `, leaning back about ${Math.round(p.headboardTilt)}°` : ""}, thick where it meets the rails and thinning to a slim top edge. Exactly four bed legs, one near each corner under the rails, each ${inchText(p.leg)} thick, slightly tapered toward the floor${p.legSplay ? " and splayed out to the sides" : ""}, the two at the foot joined by a straight stretcher tight under the foot rail. ${stands} Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed${l.stands ? " and nightstands" : ""} in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
       0,
       1900,
     );
