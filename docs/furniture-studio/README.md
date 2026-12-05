@@ -130,6 +130,9 @@ Open points for the owner:
   eye. Each back has a 1 3/4 in (44 mm) round cable hole, centred across the
   open shelf and high in it. It is left out when the open shelf is under about
   5 3/4 in (147 mm) tall.
+- **Finger notch.** Each drawer front has a scoop cut through its top edge,
+  centred: 7 3/4 in (197 mm) wide and 7/8 in (22 mm) deep with rounded ends,
+  scaled from the same photos. It is left off a front too narrow for it.
 - **Nightstand size.** That listing gives 17 W x 18 D x 26 H in; the GLB gives
   16 9/16 x 15 7/8 x 24 7/8 in. The seed follows the listing (owner's call).
   The legs keep their 7 1/16 in height, so the extra height is in the case,
