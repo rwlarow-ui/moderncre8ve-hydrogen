@@ -16,6 +16,8 @@ Model values: 42 in (1066.8 mm) wide, 20 5/8 in (523.9 mm) deep, 29 15/16 in (76
 | `b-three-quarter.jpg` | Same build on a concrete floor instead of the seamless background. Drawers near equal; rail below the fronts as in A |
 | `c-front.jpg` | **Closest.** Right drawer wider (a little more than 55%), top overhangs the ends, slab sides to the floor. The drawer fronts stand proud of the side panels instead of sitting between them, and the rail below the fronts is still there |
 | `d-front.jpg` | As C, with the right drawer nearer 60%. Fronts proud of the sides; rail below the fronts |
+| `e-front.jpg` | Retry (batch 3). **No rail below the fronts**, and the fronts sit between the side panels. The two drawers are equal in width instead of 45 / 55, and there is a recessed strip between the top and the drawer fronts that the model does not have |
+| `f-front.jpg` | Retry (batch 3). Fronts between the side panels and tight under the top; right drawer wider, but about 63% instead of 55%. A rail is still there, set back behind the bottom edge of the fronts |
 
 Wood and finish read as light natural oak, matte, in all four. No hardware on any front.
 
@@ -37,8 +39,17 @@ Job `01a246b7-95e1-7b11-9900-b0cb12071e0f`.
 
 Job `01a246b7-9580-7171-9043-0b747fd4ff8e`. Batch 1 text with the camera phrase (*three-quarter front view, full piece in frame*) replaced by: *Straight-on front elevation view, camera centred on the piece at mid height, the front face parallel to the picture plane, no perspective on the sides, full piece in frame.*
 
+### Batch 3: E, F (front, retry without the rail)
+
+Job `01a246bb-5eb8-7ed0-b93b-cfabbe05cd4e`. Batch 2 text with the sentence *Below the apron the knee space is completely open, with no rail, stretcher or back panel.* replaced by:
+
+> The two drawer fronts sit inset between the two side panels, flush with the front edges of the side panels, which stay visible as vertical strips at each end. The front of the apron consists only of the two drawer fronts: they run from directly under the top down to the bottom edge of the apron, and the bottom edge of the drawer fronts is the lowest edge of the apron. Directly beneath the drawer fronts there is only empty air, and the plain background is visible through the whole knee space from the drawer fronts down to the floor, between the two side panels.
+
 ## What the prompts taught
 
 - The flush-front, end-overhang sentence worked in all four.
 - "No rail, stretcher or back panel" still does not remove the rail below the fronts, as with the seed renders.
 - The 55% / 45% sentence held in the front views and not in the three-quarter views.
+- Describing what is under the fronts (empty air, background visible) without the word "rail" removed the rail in one of two images (E); F kept one, set back.
+- The inset-fronts sentence worked in both retries.
+- No single image has all of: no rail, 55 / 45 drawers, fronts tight under the top.
