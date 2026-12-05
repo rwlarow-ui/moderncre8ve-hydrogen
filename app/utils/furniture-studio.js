@@ -1677,9 +1677,13 @@ export function panelbedLayout(p) {
     faceY,
     x0,
     stands,
-    /** Overall width, nightstands included, and length, the leaning headboard included. */
+    /** Overall width, nightstands included, and length to whichever reaches furthest back: the side rails, the headboard at the rails, the head legs under it or its leaning top. */
     width: boxW + stands * (p.standWidth + p.standGap),
-    overallLength: faceY(p.height) + p.panel,
+    overallLength: Math.max(
+      length,
+      faceY(railZ) + Math.max(p.headboardFoot, p.leg),
+      faceY(p.height) + p.panel,
+    ),
     openW: boxW - 2 * p.rail,
     /** Clear length for the mattress at the slats: foot rail to headboard face. */
     openL: faceY(slatZ + PANELBED_SLAT.h) - p.rail,
