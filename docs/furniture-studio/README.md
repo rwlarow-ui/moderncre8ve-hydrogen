@@ -54,6 +54,41 @@ Forms taken from an existing product instead of a sketch:
 |------|--------|---------------|
 | Credenza on a splayed leg base | The Haven credenza (product listing, the owner's dimension sheet, product photo) | **Yes** — `credenza` form (no build pack yet) |
 | Slat-headboard platform bed | The Warwick bed (product listing, the owner's GLB model, three product photos) | **Yes** — `slatbed` form (no build pack yet) |
+| Panel-headboard bed with nightstands | The Bosco bed with its side tables (product listing, the owner's GLB model) | **Yes** — `panelbed` form (no build pack yet) |
+
+### Bosco (`panelbed`), added 2026-12-05
+
+Source: the owner's `Bosco Bed with Side Tables.glb` (Google Drive, 59 MB, not
+kept in the repo: 55 MB of it is two textures) and the product listing.
+
+The GLB is a king with no real-world unit. Its scale was set from two parts
+that land on stock sizes together: the bed slats come out 1 x 4 in and the
+legs 2 in thick (the listing's "2 in leg structure") at 1 unit = 28.6 in.
+
+| | Listing (queen) | GLB (king, scaled) | Seed |
+|---|---|---|---|
+| Width | 64 in | 80 1/16 in (76 in mattress + 2 in each side) | 64 in (1626 mm): 60 in mattress + 2 in each side |
+| Headboard top | 36 in | 31 3/16 in | 36 in (914 mm), the listing |
+| Length | 85 in | 83 11/16 in, on a box too short for an 80 in mattress | **88 1/4 in (2241 mm)** |
+| Rail top / clear under | not given | 13 5/8 in / 7 1/16 in | 13 5/8 in (346 mm) / 7 in (178 mm) |
+| Rails | "1 in solid hardwood frame" | 1 7/16 to 1 1/2 in thick, 6 5/8 in tall | 1 1/2 x 6 5/8 in (38 x 168 mm) |
+| Headboard | 10° pitch | 10° face, 2 3/4 in thick at the rails thinning to 1 1/8 in | the GLB |
+| Nightstand | sold separately | 16 9/16 W x 15 7/8 D x 24 7/8 H in, 9/16 in case | the GLB (421 x 403 x 632 mm) |
+
+Open points for the owner:
+
+- **Length.** With an 80 in mattress dropped inside 1 1/2 in rails and a 36 in
+  headboard leaning 10° behind it, the bed is 88 1/4 in long, not the
+  listing's 85 in. The GLB only reaches 83 11/16 in because its box is shorter
+  than the mattress. Confirm the real length, or which of the three gives.
+- **Rail thickness.** The listing says 1 in, the GLB draws about 1 1/2 in.
+  The seed follows the GLB; `rail` changes it.
+- **Simplified from the GLB:** the headboard's curved back and its two end
+  stiles are one tapered blank; the nightstand drawer front is inset between
+  the case sides (the GLB laps it over them); the 12 bed slats are spaced
+  evenly (the GLB leaves about 7 in open at the head); the slat ledge is a
+  separate strip (the GLB draws it as one piece with the rail).
+- Costs are placeholders.
 
 ## Index
 

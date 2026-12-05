@@ -13,9 +13,9 @@
  * movement, runner machining, loads and tolerances are unresolved.
  */
 
-/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"|"mattressWidth"|"mattressLength"|"mattressThickness"|"reveal"|"deckHeight"|"railHeight"|"deck"|"legInset"|"legFoot"|"legSplay"|"headboardWidth"|"headboardHeight"|"headboardBottom"|"panel"|"standWidth"|"standDepth"|"standHeight"|"standTop"|"standGap"|"case"|"blank"|"relief"|"doors"|"facets"|"shelves"|"standFoot"|"stretcher"|"legTop"|"drawerBays"|"postDepth"|"postFoot"|"postTop"|"headboardTilt"|"slats"|"slatRise"|"drawerWidth"|"drawerDepth"} ParamKey */
+/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"|"mattressWidth"|"mattressLength"|"mattressThickness"|"reveal"|"deckHeight"|"railHeight"|"deck"|"legInset"|"legFoot"|"legSplay"|"headboardWidth"|"headboardHeight"|"headboardBottom"|"panel"|"standWidth"|"standDepth"|"standHeight"|"standTop"|"standGap"|"case"|"blank"|"relief"|"doors"|"facets"|"shelves"|"standFoot"|"stretcher"|"legTop"|"drawerBays"|"postDepth"|"postFoot"|"postTop"|"headboardTilt"|"slats"|"slatRise"|"drawerWidth"|"drawerDepth"|"headboardFoot"|"stands"} ParamKey */
 /** @typedef {Record<ParamKey, number>} Parameters */
-/** @typedef {"cabinet"|"apron"|"bed"|"faceted"|"credenza"|"slatbed"} Form */
+/** @typedef {"cabinet"|"apron"|"bed"|"faceted"|"credenza"|"slatbed"|"panelbed"} Form */
 /** @typedef {{oak:number; drawer:number; cane:number; leather:number; slide:number; other:number; finish:number; hours:number; rate:number; packaging:number; contingency:number}} Costs */
 /** @typedef {{form?:Form; name:string; brief:string; wood:string; finish:string; cane:string; leather:string; parameters:Parameters; checks:Record<string, boolean>; costs:Costs}} Concept */
 /** Horizontal end of a tapered solid: centre x, centre y, size x, size y (mm). @typedef {[number, number, number, number]} RectEnd */
@@ -209,6 +209,43 @@ export const SLATBED_FIELDS = [
   ["drawerDepth", "Storage drawer depth", 300, 900],
 ];
 
+/**
+ * Panel-headboard bed. The mattress sits down inside a rail box on bed slats.
+ * A trestle (two tapered legs that splay out to the sides under a stretcher)
+ * carries the box at the foot and at the head. The headboard is one solid
+ * panel between the side rails that closes the head of the box: it leans back
+ * by `headboardTilt` and thins from `headboardFoot` at the rails to `panel` at
+ * the top. `stands` freestanding nightstands (one drawer over an open shelf,
+ * on the same trestle legs) stand beside the head. y = 0 is the foot; x = 0
+ * is the outside of the left nightstand when there is one, else the left rail.
+ * @type {ReadonlyArray<readonly [ParamKey, string, number, number]>}
+ */
+export const PANELBED_FIELDS = [
+  ["mattressWidth", "Mattress width", 990, 1940],
+  ["mattressLength", "Mattress length", 1900, 2140],
+  ["mattressThickness", "Mattress thickness", 150, 400],
+  ["reveal", "Rail outer face beyond the mattress", 18, 120],
+  ["height", "Headboard top above floor", 700, 1300],
+  ["deckHeight", "Rail top above floor", 250, 500],
+  ["railHeight", "Rail height", 110, 250],
+  ["rail", "Rail thickness", 18, 45],
+  ["leg", "Leg thickness", 25, 70],
+  ["legTop", "Leg width under the rails", 30, 120],
+  ["legFoot", "Leg width at the floor (taper)", 20, 120],
+  ["legInset", "Foot legs in from the foot end", 0, 300],
+  ["legSplay", "Leg splay out to the sides (degrees)", 0, 20],
+  ["stretcher", "Leg stretcher height", 30, 120],
+  ["headboardTilt", "Headboard lean back (degrees)", 0, 20],
+  ["headboardFoot", "Headboard thickness at the rails", 19, 100],
+  ["panel", "Headboard thickness at the top", 19, 100],
+  ["stands", "Nightstands", 0, 2],
+  ["standWidth", "Nightstand width", 300, 700],
+  ["standDepth", "Nightstand depth", 300, 600],
+  ["standHeight", "Nightstand height", 450, 800],
+  ["standGap", "Gap between bed and nightstand", 0, 400],
+  ["case", "Nightstand case thickness", 12, 25],
+];
+
 /** Template forms. A concept without `form` is a cabinet (older saves). */
 export const FORMS = /** @type {const} */ ({
   cabinet: {
@@ -257,6 +294,13 @@ export const FORMS = /** @type {const} */ ({
       "Rail-box platform bed on bed slats with a leaning louvred headboard on three full-height board posts, raked board legs outside the rails near the foot and optional rolling storage drawers under the foot.",
     fields: SLATBED_FIELDS,
     integerFields: /** @type {ParamKey[]} */ (["slats", "drawers"]),
+  },
+  panelbed: {
+    label: "Panel-headboard bed with nightstands",
+    description:
+      "Rail-box bed on bed slats with a solid headboard panel that leans back and thins toward the top, on a splayed-leg trestle at the head and the foot, with freestanding one-drawer nightstands on matching legs.",
+    fields: PANELBED_FIELDS,
+    integerFields: /** @type {ParamKey[]} */ (["stands"]),
   },
 });
 
@@ -639,8 +683,67 @@ export const SLATBED_SEED = {
   },
 };
 
+/**
+ * The Bosco bed with its two side tables, queen. Width and headboard height
+ * are the product listing (64 in wide, 36 in tall); the rail, leg, slat,
+ * headboard and nightstand sections are measured from the owner's 3D model
+ * (Bosco Bed with Side Tables.glb, a king-size file). The costs are
+ * placeholders.
+ * @type {Concept}
+ */
+export const PANELBED_SEED = {
+  form: "panelbed",
+  name: "Bosco bed with side tables",
+  brief:
+    "The Bosco: a mid-century modern MODERNCRE8VE bed in solid walnut. The mattress sits down inside a plain rail box. The headboard is one solid walnut panel that leans gently back and thins toward its top edge. Tapered legs splay out to the sides under a straight stretcher at the foot and the head.\n\nSold with two matching side tables: one drawer over an open shelf, on the same splayed legs.",
+  wood: "Solid American black walnut",
+  finish: "Three-part oil and wax finish",
+  cane: "None",
+  leather: "None: finger notch in the top edge of each drawer front",
+  parameters: {
+    mattressWidth: 1524,
+    mattressLength: 2032,
+    mattressThickness: 254,
+    reveal: 50.8,
+    height: 914.4,
+    deckHeight: 346.075,
+    railHeight: 168.275,
+    rail: 38.1,
+    leg: 50.8,
+    legTop: 57.15,
+    legFoot: 47.625,
+    legInset: 6.35,
+    legSplay: 6.5,
+    stretcher: 66.675,
+    headboardTilt: 10,
+    headboardFoot: 69.85,
+    panel: 28.575,
+    stands: 2,
+    standWidth: 420.6875,
+    standDepth: 403.225,
+    standHeight: 631.825,
+    standGap: 128.5875,
+    case: 14.2875,
+  },
+  checks: {},
+  costs: {
+    oak: 1100,
+    drawer: 120,
+    cane: 0,
+    leather: 0,
+    slide: 30,
+    other: 80,
+    finish: 120,
+    hours: 30,
+    rate: 65,
+    packaging: 260,
+    contingency: 15,
+  },
+};
+
 const SEEDS = {
   slatbed: SLATBED_SEED,
+  panelbed: PANELBED_SEED,
   cabinet: SEED_CONCEPT,
   apron: APRON_SEED,
   bed: BED_SEED,
@@ -777,6 +880,7 @@ export function designIssues(d) {
   if (formOf(d) === "faceted") return facetedIssues(d);
   if (formOf(d) === "credenza") return credenzaIssues(d);
   if (formOf(d) === "slatbed") return slatbedIssues(d);
+  if (formOf(d) === "panelbed") return panelbedIssues(d);
   const p = d.parameters;
   const warnings = [];
   if (p.width <= p.leftWidth + p.rightWidth)
@@ -1523,6 +1627,136 @@ function slatbedIssues(d) {
   return warnings;
 }
 
+/** Bed slat (1 x 4 in), 12 of them, on a 1 1/2 x 1 5/8 in ledge along each side rail. */
+const PANELBED_SLAT = { h: 25.4, w: 101.6, count: 12 };
+const PANELBED_CLEAT = { w: 38.1, h: 41.275 };
+/** Flat centre beam under the slats (1 x 5 5/8 in) on one 1 1/4 in square leg. */
+const PANELBED_BEAM = { w: 142.875, h: 25.4, leg: 31.75 };
+/** Mattress clearance inside the box, end to end (1/2 in). */
+const PANELBED_FIT = 12.7;
+/** Top outside edge of a bed leg, in from the rail's outside face (1 11/16 in). */
+const PANELBED_LEG_SIDE = 42.8625;
+/** Nightstand: leg height, leg inset from the case sides and from its front and back. */
+const PANELBED_STAND = {
+  legH: 179.3875,
+  legSide: 36.5125,
+  legEnd: 19.05,
+  /** Drawer front height and thickness; drawer box depth, front included. */
+  frontH: 200.025,
+  front: 19.05,
+  boxD: 279.4,
+  /** Drawer box stock and its clearance to the case side for the runner. */
+  box: 12.7,
+  runner: 12.7,
+  gap: 3.175,
+};
+
+/**
+ * Derived panel-bed geometry shared by the checks, parts and summaries.
+ * @param {Parameters} p
+ */
+export function panelbedLayout(p) {
+  const boxW = p.mattressWidth + 2 * p.reveal;
+  /** Rail box length: the foot rail's outside face to the back of the side rails. */
+  const length = p.mattressLength + 2 * p.rail + PANELBED_FIT;
+  const railZ = p.deckHeight - p.railHeight;
+  const tan = Math.tan(p.headboardTilt * DEG);
+  /** Front face of the headboard at height z; it stands where a head rail would. */
+  const faceY = (z) => length - p.rail + Math.max(0, z - railZ) * tan;
+  const slatZ = railZ + PANELBED_CLEAT.h;
+  const stands = Math.round(p.stands);
+  /** Left rail's outside face: a left nightstand shifts the bed to the right. */
+  const x0 = stands > 0 ? p.standWidth + p.standGap : 0;
+  const legRun = railZ * Math.tan(p.legSplay * DEG);
+  const standRun = PANELBED_STAND.legH * Math.tan(p.legSplay * DEG);
+  const caseH = p.standHeight - PANELBED_STAND.legH;
+  return {
+    boxW,
+    length,
+    railZ,
+    faceY,
+    x0,
+    stands,
+    /** Overall width, nightstands included, and length, the leaning headboard included. */
+    width: boxW + stands * (p.standWidth + p.standGap),
+    overallLength: faceY(p.height) + p.panel,
+    openW: boxW - 2 * p.rail,
+    /** Clear length for the mattress at the slats: foot rail to headboard face. */
+    openL: faceY(slatZ + PANELBED_SLAT.h) - p.rail,
+    slatZ,
+    slatPitch:
+      (length - 2 * p.rail - PANELBED_SLAT.w) / (PANELBED_SLAT.count - 1),
+    mattressTop: slatZ + PANELBED_SLAT.h + p.mattressThickness,
+    /** How far a leg's foot sits outside its top, and the foot's outside edge in from the rail face. */
+    legRun,
+    footInset: PANELBED_LEG_SIDE + p.legTop / 2 - legRun - p.legFoot / 2,
+    standFootInset:
+      PANELBED_STAND.legSide + p.legTop / 2 - standRun - p.legFoot / 2,
+    /** Back of the nightstands: in line with the back of the headboard at the rails. */
+    standBack: length - p.rail + p.headboardFoot,
+    caseH,
+    /** Open shelf height under the drawer. */
+    shelfH: caseH - 2 * p.case - PANELBED_STAND.frontH - 2 * PANELBED_STAND.gap,
+  };
+}
+
+/** @param {Concept} d */
+function panelbedIssues(d) {
+  const p = d.parameters;
+  const l = panelbedLayout(p);
+  const warnings = [];
+  if (l.railZ < 100)
+    warnings.push(
+      "Less than 100 mm clear under the rails. Raise the rail top or reduce the rail height.",
+    );
+  if (p.reveal < p.rail)
+    warnings.push(
+      `Mattress opening is ${Math.round(l.openW)} mm wide, narrower than the mattress. Set the rail's outer face beyond the mattress to the rail thickness or more.`,
+    );
+  if (p.railHeight < PANELBED_CLEAT.h + PANELBED_SLAT.h + 25)
+    warnings.push(
+      `Bed slats sit at the rail tops, so nothing holds the mattress. Use a rail ${Math.ceil(PANELBED_CLEAT.h + PANELBED_SLAT.h + 25)} mm tall or more.`,
+    );
+  if (p.legFoot > p.legTop)
+    warnings.push(
+      "Legs are wider at the floor than under the rails. Set the floor width to the width under the rails or less.",
+    );
+  if (p.stretcher > l.railZ - 25)
+    warnings.push(
+      "Leg stretcher reaches the floor. Reduce the stretcher height or raise the bed.",
+    );
+  if (p.legInset + p.leg > l.length / 3)
+    warnings.push(
+      "Foot legs sit too far up the bed to carry the foot. Reduce the leg inset.",
+    );
+  if (p.panel > p.headboardFoot)
+    warnings.push(
+      "Headboard is thicker at the top than at the rails. Set the top thickness to the thickness at the rails or less.",
+    );
+  if (p.height < p.deckHeight + 100)
+    warnings.push(
+      "Headboard stops at the rails. Raise the headboard top or lower the rails.",
+    );
+  if (l.stands > 0 && l.shelfH < 100)
+    warnings.push(
+      `Nightstand is too low for a drawer over an open shelf. Use a nightstand ${Math.ceil(p.standHeight + 100 - l.shelfH)} mm tall or more.`,
+    );
+  if (l.stands > 0 && p.standDepth < PANELBED_STAND.boxD + p.case + 25)
+    warnings.push(
+      `Nightstand is too shallow for its drawer. Use a depth of ${Math.ceil(PANELBED_STAND.boxD + p.case + 25)} mm or more.`,
+    );
+  const out = Math.max(-l.footInset, l.stands > 0 ? -l.standFootInset : 0);
+  if (out > 0)
+    warnings.push(
+      `Leg feet reach ${Math.round(out)} mm outside the piece: a trip point. Reduce the splay.`,
+    );
+  if (l.mattressTop > p.height - 150)
+    warnings.push(
+      `Headboard rises only ${Math.round(p.height - l.mattressTop)} mm above the mattress. Raise the headboard or use a thinner mattress.`,
+    );
+  return warnings;
+}
+
 /** Warnings that advise but don't block saving or exports. */
 const ADVISORY_PREFIXES = [
   "Knee",
@@ -1613,6 +1847,10 @@ export function conceptParts(d) {
   }
   if (formOf(d) === "slatbed") {
     slatbedParts(p, add);
+    return out;
+  }
+  if (formOf(d) === "panelbed") {
+    panelbedParts(p, add);
     return out;
   }
   add(
@@ -2720,6 +2958,266 @@ function slatbedParts(p, add) {
   }
 }
 
+/**
+ * A leg trestle: two tapered legs under a stretcher, floor to `h`. The legs'
+ * top outside edges are at `xa` and `xb`; their feet splay out past them.
+ * @param {Parameters} p @param {ReturnType<typeof partAdder>} add
+ * @param {string} name @param {number} xa @param {number} xb @param {number} y @param {number} h
+ */
+function panelbedTrestle(p, add, name, xa, xb, y, h) {
+  const run = h * Math.tan(p.legSplay * DEG);
+  const cy = y + p.leg / 2;
+  for (const [side, top, sign] of /** @type {const} */ ([
+    ["left", xa + p.legTop / 2, -1],
+    ["right", xb - p.legTop / 2, 1],
+  ])) {
+    /** @type {Frustum} */
+    const f = {
+      foot: [top + sign * run, cy, p.legFoot, p.leg],
+      top: [top, cy, p.legTop, p.leg],
+    };
+    const b = frustumBox(f, 0, h);
+    const part = add(
+      `${name} ${side} leg`,
+      "oak",
+      b.x,
+      b.y,
+      b.z,
+      b.w,
+      b.d,
+      b.h,
+      "Tapered leg splayed out to the side; joint to the stretcher pending",
+    );
+    if (part) part.frustum = f;
+  }
+  add(
+    `${name} stretcher`,
+    "oak",
+    xa + p.legTop,
+    y,
+    h - p.stretcher,
+    xb - xa - 2 * p.legTop,
+    p.leg,
+    p.stretcher,
+    "Between the legs, tight under the piece; ends cut to the leg splay",
+  );
+}
+
+/**
+ * Panel-bed components: rail box, bed slats and their supports, the two leg
+ * trestles, the headboard panel and the nightstands.
+ * @param {Parameters} p @param {ReturnType<typeof partAdder>} add
+ */
+function panelbedParts(p, add) {
+  const l = panelbedLayout(p);
+  const x0 = l.x0;
+  const L = l.length;
+  const inner = x0 + p.rail;
+  const innerL = L - 2 * p.rail;
+  add("Foot rail", "oak", x0, 0, l.railZ, l.boxW, p.rail, p.railHeight);
+  for (const [side, x] of /** @type {const} */ ([
+    ["Left", x0],
+    ["Right", x0 + l.boxW - p.rail],
+  ]))
+    add(
+      `${side} side rail`,
+      "oak",
+      x,
+      p.rail,
+      l.railZ,
+      p.rail,
+      L - p.rail,
+      p.railHeight,
+      "Runs past the headboard panel; bed-rail fastener and joint pending",
+    );
+  for (const [side, x] of /** @type {const} */ ([
+    ["Left", inner],
+    ["Right", x0 + l.boxW - p.rail - PANELBED_CLEAT.w],
+  ]))
+    add(
+      `${side} slat ledge`,
+      "oak",
+      x,
+      p.rail,
+      l.railZ,
+      PANELBED_CLEAT.w,
+      innerL,
+      PANELBED_CLEAT.h,
+      "1 1/2 x 1 5/8 in ledge along the foot of the side rail; glued or one piece with the rail, to confirm",
+    );
+  add(
+    "Centre beam",
+    "drawer",
+    x0 + (l.boxW - PANELBED_BEAM.w) / 2,
+    p.rail,
+    l.slatZ - PANELBED_BEAM.h,
+    PANELBED_BEAM.w,
+    innerL,
+    PANELBED_BEAM.h,
+    "1 x 5 5/8 in flat beam under the slats, foot rail to headboard; hangers pending",
+  );
+  add(
+    "Centre leg",
+    "drawer",
+    x0 + (l.boxW - PANELBED_BEAM.leg) / 2,
+    p.rail + (innerL - PANELBED_BEAM.leg) / 2,
+    0,
+    PANELBED_BEAM.leg,
+    PANELBED_BEAM.leg,
+    l.slatZ - PANELBED_BEAM.h,
+    "1 1/4 in square leg under the middle of the beam",
+  );
+  for (let k = 0; k < PANELBED_SLAT.count; k++)
+    add(
+      `Bed slat ${k + 1}`,
+      "drawer",
+      inner,
+      p.rail + k * l.slatPitch,
+      l.slatZ,
+      l.openW,
+      PANELBED_SLAT.w,
+      PANELBED_SLAT.h,
+      "1 x 4 in secondary hardwood slat, rail to rail on the ledges",
+    );
+  const xa = x0 + PANELBED_LEG_SIDE;
+  const xb = x0 + l.boxW - PANELBED_LEG_SIDE;
+  panelbedTrestle(p, add, "Foot", xa, xb, p.legInset, l.railZ);
+  panelbedTrestle(p, add, "Head", xa, xb, L - p.rail, l.railZ);
+  // Headboard: one panel between the side rails, leaning back and thinning.
+  const hbH = p.height - l.railZ;
+  const cx = x0 + l.boxW / 2;
+  /** @type {Frustum} */
+  const hb = {
+    foot: [
+      cx,
+      l.faceY(l.railZ) + p.headboardFoot / 2,
+      l.openW,
+      p.headboardFoot,
+    ],
+    top: [cx, l.faceY(p.height) + p.panel / 2, l.openW, p.panel],
+  };
+  const hbBox = frustumBox(hb, l.railZ, hbH);
+  const panel = add(
+    "Headboard panel",
+    "oak",
+    hbBox.x,
+    hbBox.y,
+    hbBox.z,
+    hbBox.w,
+    hbBox.d,
+    hbBox.h,
+    "Solid glued-up panel between the side rails, closing the head of the box; the model file curves its back face and frames it with an end stile each side, drawn here as one tapered blank",
+  );
+  if (panel) panel.frustum = hb;
+  // Nightstands: the first on the left, the second on the right.
+  const S = PANELBED_STAND;
+  const t = p.case;
+  for (let k = 0; k < l.stands; k++) {
+    const name = `${k === 0 ? "Left" : "Right"} nightstand`;
+    const sx = k === 0 ? 0 : x0 + l.boxW + p.standGap;
+    const sy = l.standBack - p.standDepth;
+    const z0 = S.legH;
+    add(
+      `${name} top`,
+      "oak",
+      sx,
+      sy,
+      p.standHeight - t,
+      p.standWidth,
+      p.standDepth,
+      t,
+    );
+    add(`${name} bottom`, "oak", sx, sy, z0, p.standWidth, p.standDepth, t);
+    for (const [side, x] of /** @type {const} */ ([
+      ["left", sx],
+      ["right", sx + p.standWidth - t],
+    ]))
+      add(
+        `${name} ${side} side`,
+        "oak",
+        x,
+        sy,
+        z0 + t,
+        t,
+        p.standDepth,
+        l.caseH - 2 * t,
+      );
+    add(
+      `${name} back`,
+      "oak",
+      sx + t,
+      l.standBack - t,
+      z0 + t,
+      p.standWidth - 2 * t,
+      t,
+      l.caseH - 2 * t,
+      "1 3/4 in cable hole behind the open shelf",
+    );
+    const frontW = p.standWidth - 2 * t - 2 * S.gap;
+    const frontZ = p.standHeight - t - S.gap - S.frontH;
+    add(
+      `${name} drawer front`,
+      "oak",
+      sx + t + S.gap,
+      sy,
+      frontZ,
+      frontW,
+      S.front,
+      S.frontH,
+      "Finger notch routed in the top edge; the model file laps the front over the case sides, drawn here inset",
+    );
+    const boxW = p.standWidth - 2 * t - 2 * S.runner;
+    const boxX = sx + t + S.runner;
+    const boxH = S.frontH - 25.4;
+    const boxL = S.boxD - S.front;
+    for (const x of [boxX, boxX + boxW - S.box])
+      add(
+        `${name} drawer side`,
+        "drawer",
+        x,
+        sy + S.front,
+        frontZ + 12.7,
+        S.box,
+        boxL,
+        boxH,
+      );
+    add(
+      `${name} drawer back`,
+      "drawer",
+      boxX + S.box,
+      sy + S.boxD - S.box,
+      frontZ + 12.7,
+      boxW - 2 * S.box,
+      S.box,
+      boxH,
+    );
+    add(
+      `${name} drawer bottom`,
+      "drawer",
+      boxX + S.box,
+      sy + S.front,
+      frontZ + 12.7,
+      boxW - 2 * S.box,
+      boxL - S.box,
+      6.35,
+      "1/4 in bottom; groove detail pending",
+    );
+    for (const [end, y] of /** @type {const} */ ([
+      ["front", sy + S.legEnd],
+      ["back", l.standBack - S.legEnd - p.leg],
+    ]))
+      panelbedTrestle(
+        p,
+        add,
+        `${name} ${end}`,
+        sx + S.legSide,
+        sx + p.standWidth - S.legSide,
+        y,
+        S.legH,
+      );
+  }
+}
+
 export function overallSize(d) {
   const parts = conceptParts(d);
   const span = (lo, size) => {
@@ -2781,7 +3279,9 @@ export function costEstimate(d) {
             ? credenzaLayout(d.parameters).drawerCount
             : form === "slatbed"
               ? d.parameters.drawers
-              : d.parameters.leftDrawers + d.parameters.rightDrawers;
+              : form === "panelbed"
+                ? panelbedLayout(d.parameters).stands
+                : d.parameters.leftDrawers + d.parameters.rightDrawers;
   // Doors: `slide` is the hinge pair (and push latch, faceted) for each door.
   const doors =
     form === "faceted" || form === "credenza" ? d.parameters.doors : 0;
@@ -2831,6 +3331,17 @@ export function inchText(mm) {
  */
 export function renderPrompt(d) {
   const p = d.parameters;
+  if (formOf(d) === "panelbed") {
+    const l = panelbedLayout(p);
+    const stands =
+      l.stands === 0
+        ? "No nightstands."
+        : `Exactly ${l.stands} matching freestanding ${l.stands === 1 ? "nightstand stands" : "nightstands stand"} beside the head of the bed${l.stands === 2 ? ", one each side" : ""}, not attached to it: a small plain square case ${inchText(p.standWidth)} wide, ${inchText(p.standDepth)} deep and ${inchText(p.standHeight)} tall overall, with exactly 1 flat drawer at the top over 1 open shelf, a small finger notch in the top edge of the drawer front and no other hardware, on four short tapered legs splayed out to the sides.`;
+    return `Photorealistic interior product visualization of a premium MODERNCRE8VE bed with a solid panel headboard. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Bed ${inchText(l.boxW)} wide and ${inchText(l.overallLength)} long overall, headboard top ${inchText(p.height)} above the floor. A plain rail box of boards ${inchText(p.railHeight)} tall, its top edge ${inchText(p.deckHeight)} above the floor with ${inchText(l.railZ)} of open space beneath; the mattress sits down inside the rails, plain white bedding. The headboard is one solid flat wood panel as wide as the mattress with continuous horizontal grain, no slats, no upholstery and no gaps${p.headboardTilt ? `, leaning back about ${Math.round(p.headboardTilt)}°` : ""}, thick where it meets the rails and thinning to a slim top edge. Exactly four bed legs, one near each corner under the rails, each ${inchText(p.leg)} thick, slightly tapered toward the floor${p.legSplay ? " and splayed out to the sides" : ""}, the two at the foot joined by a straight stretcher tight under the foot rail. ${stands} Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed${l.stands ? " and nightstands" : ""} in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
+      0,
+      1900,
+    );
+  }
   if (formOf(d) === "slatbed") {
     const l = slatbedLayout(p);
     const storage =
