@@ -803,7 +803,7 @@ test("panel bed seed: the queen Bosco, 64 in wide and 36 in tall, with two side 
   const p = PANELBED_SEED.parameters;
   const l = panelbedLayout(p);
   assert.deepEqual(overallSize(PANELBED_SEED), {
-    width: 2724,
+    width: 2746,
     depth: 2241,
     height: 914,
   });
@@ -926,10 +926,16 @@ test("panel bed seed: the queen Bosco, 64 in wide and 36 in tall, with two side 
   );
   assert.ok(near(find(parts, "Head stretcher").y, hb.y));
   assert.ok(near(find(parts, "Foot stretcher").z + p.stretcher, l.railZ));
-  // Nightstands: freestanding either side of the head, back in line with the
-  // back of the headboard at the rails.
+  // Nightstands: 17 W x 18 D x 26 H in, the nightstand listing's size,
+  // freestanding either side of the head, back in line with the back of the
+  // headboard at the rails.
   const top = find(parts, "Left nightstand top");
   const right = find(parts, "Right nightstand top");
+  assert.deepEqual(
+    [p.standWidth, p.standDepth, p.standHeight].map((v) => v / 25.4),
+    [17, 18, 26],
+  );
+  assert.deepEqual([top.w, top.d], [p.standWidth, p.standDepth]);
   assert.equal(top.x, 0);
   assert.ok(near(top.x + top.w + p.standGap, l.x0));
   assert.ok(near(right.x, l.x0 + l.boxW + p.standGap));
