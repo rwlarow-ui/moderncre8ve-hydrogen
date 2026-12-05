@@ -14,6 +14,9 @@ one set per form's seed:
 [Warwick bed](renders/slatbed-seed-2026-12-05/README.md),
 [Bosco bed](renders/panelbed-seed-2026-12-05/README.md).
 
+Owner revisions of a seed are kept under `concepts/`:
+[slab-side vanity, 42 × 20 1/2 in on Blum undermounts](concepts/slab-side-vanity-42x20-5-blum-2026-12-05/README.md).
+
 Shared 2026-12-02. They are concept sketches, not measured drawings: the only
 dimension on any of them is the faceted cabinet's 64 in height (revised from 60 in) and
 the 8 in gap note on sketch 09.
