@@ -52,6 +52,7 @@ Forms taken from an existing product instead of a sketch:
 | Form | Source | In the studio |
 |------|--------|---------------|
 | Credenza on a splayed leg base | The Haven credenza (product listing, the owner's dimension sheet, product photo) | **Yes** — `credenza` form (no build pack yet) |
+| Slat-headboard platform bed | The Warwick bed (product listing, three product photos from the owner) | **Yes** — `slatbed` form (no build pack yet) |
 
 ## Index
 
@@ -182,3 +183,41 @@ per door (hinge pair) and once per drawer (runner set).
 Not modelled yet: the integrated pulls and the cord cut-outs (notes on the
 parts only), the shaped base rail (drawn straight), any front-to-back leg
 splay, slide spacers that clear the hinges, and a shop build pack.
+
+## The `slatbed` form (from the Warwick)
+
+Sources: the product listing (queen 86 L x 64 W x 37 H in, king 86 x 80 x
+37 in, 10 in clear under the bed, 15 in from the floor to the top of the
+footboard and side rails) and three product photos the owner supplied on
+2026-12-05. The Rhino model has not been measured. Everything the listing
+does not state is read off the photos: the 5 in rail follows from 15 in less
+10 in, but the post widths (6 in at the rails, 3 in at the floor, 2 1/2 in at
+the top), the 10 degree lean, the 11 slats each side, the 2 1/2 in top rail
+and the leg sections are estimates.
+
+A rail box holds the mattress on 14 bed slats, which rest on a cleat inside
+each side rail and a centre spine on two legs. Two slim tapered legs stand
+under the foot corners. At the head, each corner has one wide board post from
+the floor to the top of the headboard. It is widest where the side rail
+meets it, narrows to the floor and to the top, and its back edge leans back
+by `headboardTilt` (flush with the head rail at the rail tops). Between the
+posts are a top rail, a centre mullion and `slats` horizontal slats each
+side, stepping back with the lean. `drawers` (0 to 2) rolling storage boxes
+sit under the foot, as in the photos; the listing describes the space as open
+for the customer's own bins, so set it to 0 for the bed as listed.
+
+Seed (queen): frame 64 x 82 in (1626 x 2083 mm), 86 in (2181 mm) long
+overall with the lean, headboard top 37 in (940 mm), rails 5 in (127 mm)
+tall with 10 in (254 mm) clear beneath. Change `mattressWidth` to 1930 for
+the king (80 in wide). The seed's cost allowances are placeholders.
+
+Blocking checks: under 100 mm clear beneath the rails, headboard slats less
+than 6 mm apart or with no room, foot legs or posts that flare the wrong
+way, post feet that reach forward of the rail joint, storage drawers wider
+than the space between the foot legs or under rails less than 150 mm off the
+floor. Advisory: a headboard that rises less than 150 mm above the mattress.
+
+Not modelled yet: the post as a single shaped board (it is listed as a lower
+and an upper length for the drawing), the bevels on the post and top rail,
+slat mortises, bed-rail fasteners, drawer pulls and casters, and a shop build
+pack. The top rail and slats are drawn upright, stepped along the lean.

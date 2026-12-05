@@ -75,6 +75,7 @@ import {
   overallSize,
   renderPrompt,
   seedFor,
+  slatbedLayout,
   unitOf,
   upgradeConcept,
 } from "../app/utils/furniture-studio.js";
@@ -138,7 +139,7 @@ function parameterProperties() {
 const parameterSchema = {
   type: "object",
   description:
-    "Any subset of the parameters of the concept's form, in mm (drawer, door, bay, facet and shelf counts are whole numbers; legSplay is degrees). Each form (cabinet, apron, bed, faceted, credenza) has its own parameter set; get_design_template lists them.",
+    "Any subset of the parameters of the concept's form, in mm (drawer, door, bay, facet and shelf counts are whole numbers; legSplay and headboardTilt are degrees). Each form (cabinet, apron, bed, faceted, credenza, slatbed) has its own parameter set; get_design_template lists them.",
   properties: parameterProperties(),
   additionalProperties: false,
 };
@@ -199,7 +200,7 @@ const TOOLS = [
   {
     name: "get_design_template",
     description:
-      "Describe the parametric furniture template and its five forms: cabinet (asymmetric vanity / desk: left drawer tower, right drawer case, bridge worktop, rear shelf, sled bases), apron (slab-side desk: top on two full-height side panels, side-by-side drawers in an apron, open knee space) and bed (platform bed: rail box on splayed legs sized from the mattress, deck flush with the rails, wall-hung headboard panel carrying two one-drawer floating nightstands) and faceted (tall cabinet on a stand of two tapered slab ends, handle-free doors carved into triangular facets — each door part carries a closed mesh of planar faces — adjustable shelves) and credenza (long low case behind full-overlay slab doors, one bay per door holding interior drawers or adjustable shelves, on four tapered board legs that lean out toward the ends; the seed is the Haven credenza, 72 x 20 x 36 in). Returns each form's parameters with label and mm range and its seed concept, material and cost fields, the 10 prototype review gates, the design brief link and the export limits. Call this first.",
+      "Describe the parametric furniture template and its six forms: cabinet (asymmetric vanity / desk: left drawer tower, right drawer case, bridge worktop, rear shelf, sled bases), apron (slab-side desk: top on two full-height side panels, side-by-side drawers in an apron, open knee space) and bed (platform bed: rail box on splayed legs sized from the mattress, deck flush with the rails, wall-hung headboard panel carrying two one-drawer floating nightstands) and faceted (tall cabinet on a stand of two tapered slab ends, handle-free doors carved into triangular facets — each door part carries a closed mesh of planar faces — adjustable shelves) and credenza (long low case behind full-overlay slab doors, one bay per door holding interior drawers or adjustable shelves, on four tapered board legs that lean out toward the ends; the seed is the Haven credenza, 72 x 20 x 36 in) and slatbed (rail-box platform bed on bed slats, a leaning louvred headboard between two full-height board posts, tapered foot legs, optional rolling storage drawers under the foot; the seed is the queen Warwick bed, 64 x 86 x 37 in). Returns each form's parameters with label and mm range and its seed concept, material and cost fields, the 10 prototype review gates, the design brief link and the export limits. Call this first.",
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -468,6 +469,23 @@ function derived(document) {
         height: round(l.boxH),
         depth: round(l.boxD),
       },
+      partCount: conceptParts(document).length,
+    };
+  }
+  if (formOf(document) === "slatbed") {
+    const l = slatbedLayout(p);
+    return {
+      form: "slatbed",
+      overallMm: overallSize(document),
+      frameMm: { width: round(l.width), length: round(l.length) },
+      clearUnderRailsMm: round(l.railZ),
+      mattressTopMm: round(l.mattressTop),
+      headboardSlats: {
+        perSide: p.slats,
+        lengthMm: round(l.slatW),
+        gapMm: round(l.slatGap),
+      },
+      storageDrawers: p.drawers,
       partCount: conceptParts(document).length,
     };
   }
@@ -766,7 +784,7 @@ async function callTool(name, args) {
     case "get_design_template":
       return {
         template:
-          "Parametric furniture with five forms: cabinet and apron vanity / desks, a platform bed, a faceted-front tall cabinet and a credenza on a splayed leg base. A concept without form is a cabinet.",
+          "Parametric furniture with five forms: cabinet and apron vanity / desks, a platform bed, a faceted-front tall cabinet, a credenza on a splayed leg base and a slat-headboard platform bed. A concept without form is a cabinet.",
         units: "mm (angles in degrees, see each parameter's unit), USD",
         forms: Object.fromEntries(
           FORM_KEYS.map((form) => {

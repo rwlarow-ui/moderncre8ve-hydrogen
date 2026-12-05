@@ -55,6 +55,7 @@ import {
   partMesh,
   renderPrompt,
   seedFor,
+  slatbedLayout,
   unitOf,
   upgradeConcept,
 } from "~/utils/furniture-studio";
@@ -151,8 +152,7 @@ function inchError(error: string) {
   const m = error.match(/^(.*) \((\w+)\) must be ([\d.]+)\u2013([\d.]+)\.$/);
   if (!m) return error;
   const [, label, key, lo, hi] = m;
-  if (unitOf(key as ParamKey) !== "mm")
-    return `${label} must be ${lo}–${hi}${key === "legSplay" ? "°" : ""}.`;
+  if (unitOf(key as ParamKey) !== "mm") return `${label} must be ${lo}–${hi}°.`;
   return `${label} must be ${inches(Number(lo))}–${inches(Number(hi))} in (${lo}–${hi} mm).`;
 }
 
@@ -251,6 +251,15 @@ function dimensionReadout(
   form: ReturnType<typeof formOf>,
   p: Concept["parameters"],
 ): [number, string][] {
+  if (form === "slatbed") {
+    const l = slatbedLayout(p);
+    return [
+      [Math.round(l.width), "Width"],
+      [Math.round(l.overallLength), "Length"],
+      [p.height, "Headboard top"],
+      [Math.round(l.railZ), "Clear under rails"],
+    ];
+  }
   if (form === "credenza") {
     const l = credenzaLayout(p);
     return [
@@ -730,7 +739,7 @@ export function FurnitureStudio() {
                       <td className="px-5 py-2 tabular-nums">
                         {[part.w, part.d, part.h].map(inches).join(" × ")}
                       </td>
-                      <td className="text-body-subtle px-5 py-2 tabular-nums">
+                      <td className="px-5 py-2 text-body-subtle tabular-nums">
                         {[part.w, part.d, part.h].map(mm).join(" × ")}
                       </td>
                     </tr>

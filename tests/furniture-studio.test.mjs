@@ -31,6 +31,8 @@ import {
   partVolume,
   renderPrompt,
   SEED_CONCEPT,
+  SLATBED_SEED,
+  slatbedLayout,
   toCadQuery,
   toCsv,
   toDxf,
@@ -477,6 +479,7 @@ test("render prompts quote inches, never mm", () => {
     BED_SEED,
     FACETED_SEED,
     CREDENZA_SEED,
+    SLATBED_SEED,
   ])
     assert.doesNotMatch(renderPrompt(d), /\d\s*mm\b/);
 });
@@ -714,6 +717,87 @@ test("credenza exports: splayed legs in the DXF, SCAD and CadQuery", () => {
   assert.match(toDxf(CREDENZA_SEED), /\nLINE\n/);
 });
 
+test("slat bed seed: the queen Warwick's 64 x 86 x 37 in, parts don't collide", () => {
+  assert.deepEqual(conceptErrors(SLATBED_SEED), []);
+  assert.deepEqual(designIssues(SLATBED_SEED), []);
+  const p = SLATBED_SEED.parameters;
+  const l = slatbedLayout(p);
+  assert.deepEqual(overallSize(SLATBED_SEED), {
+    width: 1626,
+    depth: 2181,
+    height: 940,
+  });
+  assert.deepEqual(
+    [l.width, l.overallLength, p.height, l.railZ, p.deckHeight].map(inchText),
+    ["64 in", "86 in", "37 in", "10 in", "15 in"],
+  );
+  const parts = conceptParts(SLATBED_SEED);
+  // 4 rails, 2 cleats, spine, 2 centre legs, 14 bed slats, 2 foot legs,
+  // 4 post lengths, top rail, mullion, 2 × 11 headboard slats,
+  // 2 × (front, 2 sides, back, bottom)
+  assert.equal(parts.length, 63);
+  for (let i = 0; i < parts.length; i++)
+    for (let j = i + 1; j < parts.length; j++)
+      assert.ok(
+        !overlap(parts[i], parts[j]),
+        `${parts[i].label} overlaps ${parts[j].label}`,
+      );
+  // Head posts: floor to headboard top, widest at the rails, leaning back.
+  const lower = find(parts, "Left head post (floor to rails)");
+  const upper = find(parts, "Left head post (rails to top)");
+  assert.equal(lower.h + upper.h, p.height);
+  assert.deepEqual(lower.frustum.top, upper.frustum.foot);
+  assert.equal(lower.frustum.top[3], p.postDepth);
+  assert.ok(near(upper.y + upper.d, l.overallLength));
+  assert.ok(upper.frustum.top[1] > upper.frustum.foot[1]);
+  // Side rails stop at the posts; rail tops at 15 in.
+  const rail = find(parts, "Left side rail");
+  assert.ok(near(rail.y + rail.d, l.length - p.postDepth));
+  assert.equal(rail.z + rail.h, p.deckHeight);
+  // Headboard slats step back with the lean and stay under the top rail.
+  const s1 = find(parts, "Left headboard slat 1");
+  const s11 = find(parts, "Left headboard slat 11");
+  assert.ok(s11.y > s1.y);
+  assert.ok(s11.z + s11.h < p.height - p.top);
+  assert.ok(l.slatGap > 6);
+  assert.equal(costEstimate(SLATBED_SEED).drawers, 2);
+  const prompt = renderPrompt(SLATBED_SEED);
+  assert.match(prompt, /exactly 11 slim horizontal slats on each side/);
+  assert.match(prompt, /Exactly 2 low wooden storage boxes/);
+});
+
+test("slat bed checks and options", () => {
+  const issue = (patch) =>
+    designIssues(applyConceptPatch(SLATBED_SEED, { parameters: patch }));
+  const blocked = (patch) =>
+    isBlocked(applyConceptPatch(SLATBED_SEED, { parameters: patch }));
+  assert.match(
+    issue({ slats: 20 }).join(" "),
+    /Headboard slats are \d+ mm apart/,
+  );
+  assert.ok(blocked({ slats: 20 }));
+  assert.ok(blocked({ deckHeight: 250, railHeight: 200 }));
+  assert.ok(blocked({ postFoot: 200 }));
+  assert.match(issue({ headboardTilt: 20 }).join(" "), /Head post feet reach/);
+  assert.ok(blocked({ drawerWidth: 900 }));
+  assert.ok(blocked({ legFoot: 60 }));
+  // A thick mattress under a low headboard only advises.
+  const low = { mattressThickness: 400, height: 800, slatRise: 0 };
+  assert.match(issue(low).join(" "), /Headboard rises only/);
+  assert.equal(blocked(low), false);
+  // No drawers, upright headboard.
+  const plain = applyConceptPatch(SLATBED_SEED, {
+    parameters: { drawers: 0, headboardTilt: 0 },
+  });
+  assert.deepEqual(designIssues(plain), []);
+  assert.equal(conceptParts(plain).length, 53);
+  assert.equal(overallSize(plain).depth, 2083);
+  assert.match(renderPrompt(plain), /no drawers/);
+  assert.doesNotMatch(renderPrompt(plain), /leans back/);
+  assert.equal(unitOf("headboardTilt"), "°");
+  assert.match(toCadQuery(SLATBED_SEED), /makeLoft/);
+});
+
 test("bed prompt and form switching", () => {
   const prompt = renderPrompt(BED_SEED);
   assert.match(prompt, /platform bed with floating nightstands/);
@@ -870,7 +954,17 @@ test("MCP server lists tools and saves, revises and exports a concept", async ()
       "bed",
       "faceted",
       "credenza",
+      "slatbed",
     ]);
+    const king = await s.call("save_concept", {
+      form: "slatbed",
+      name: "King Warwick",
+      parameters: { mattressWidth: 1930 },
+    });
+    assert.ok(!king.isError, king.content[0].text);
+    assert.equal(king.structuredContent.derived.form, "slatbed");
+    assert.equal(king.structuredContent.derived.frameMm.width, 2031.6);
+    assert.equal(king.structuredContent.derived.clearUnderRailsMm, 254);
     const credenza = await s.call("save_concept", {
       form: "credenza",
       name: "Six-door credenza",
