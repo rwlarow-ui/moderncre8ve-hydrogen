@@ -1,5 +1,7 @@
 # Bosco bed concept renders — 2026-12-05
 
+**Superseded:** the owner flagged these as incorrect (low stretchers, mattress on top of the rails). Use the [set made from the product photos](../panelbed-reference-2026-12-05/README.md) instead.
+
 **Concept visualization only.** These are AI images made from a text prompt. They are not product photos and they do not match the model's dimensions. Do not use them on the storefront, in Shopify or in marketing.
 
 - **Concept:** the `panelbed` form's seed (Bosco bed with side tables, queen, solid American black walnut), not saved as a revision. `concept-seed.json` is its portable export: import it at `/ops/design` or with the `import_concept` MCP tool.

@@ -12,7 +12,8 @@ one set per form's seed:
 [faceted cabinet](renders/faceted-seed-2026-12-04/README.md),
 [Haven credenza](renders/credenza-seed-2026-12-05/README.md),
 [Warwick bed](renders/slatbed-seed-2026-12-05/README.md),
-[Bosco bed](renders/panelbed-seed-2026-12-05/README.md).
+[Bosco bed](renders/panelbed-seed-2026-12-05/README.md) (text prompt only; superseded),
+[Bosco bed from product photos](renders/panelbed-reference-2026-12-05/README.md).
 
 Shared 2026-12-02. They are concept sketches, not measured drawings: the only
 dimension on any of them is the faceted cabinet's 64 in height (revised from 60 in) and
