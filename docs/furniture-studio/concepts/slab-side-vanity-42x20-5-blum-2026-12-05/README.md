@@ -3,9 +3,18 @@
 **Concept study, not for manufacture.** Owner revision of the `apron` form's seed
 (slab-side oak vanity). `concept-r2.json` is the current revision's portable
 export: import it at `/ops/design` or with the `import_concept` MCP tool.
-`r2-cut-sheet.html` is its printable build pack (Letter landscape, 100%) and
-`r2-cut-list.csv` the cut list. `concept-r1.json` is the first revision, kept
-for the record.
+`concept-r1.json` is the first revision, kept for the record.
+
+The revision 2 build pack is in `build-pack-r2/`:
+
+| File | What it is |
+|---|---|
+| `cut-sheet.html` | Printable build pack (Letter landscape, print at 100%) |
+| `cut-list.csv` | Lettered cut list, inches (exact and nearest 1/16) and mm |
+| `ply-22mm-sheet-1.dxf`, `ply-20mm-sheet-1.dxf`, `ply-25mm-sheet-1.dxf` | CNC nests, one 48 × 96 in sheet per plywood thickness (top, deck / rail / fronts / divider, slab sides). Net part outlines, inches |
+| `luan-sheet-1.dxf` | CNC nest of the two 1/4 in drawer bottoms on a 24 × 48 in sheet |
+| `assembly.glb` | 3D assembly (carcass, drawer boxes, placeholder runners), mm |
+| `assembly.json` | The same assembly as named boxes, mm |
 
 ## Revision 2 against the seed
 
