@@ -77,6 +77,7 @@ import {
   renderPrompt,
   seedFor,
   slatbedLayout,
+  UNDERMOUNT,
   unitOf,
   upgradeConcept,
 } from "../app/utils/furniture-studio.js";
@@ -140,7 +141,7 @@ function parameterProperties() {
 const parameterSchema = {
   type: "object",
   description:
-    "Any subset of the parameters of the concept's form, in mm (drawer, door, bay, facet and shelf counts are whole numbers; legSplay and headboardTilt are degrees). Each form (cabinet, apron, bed, faceted, credenza, slatbed, panelbed) has its own parameter set; get_design_template lists them.",
+    "Any subset of the parameters of the concept's form, in mm (drawer, door, bay, facet and shelf counts are whole numbers, and the apron's undermount is 0 or 1; legSplay and headboardTilt are degrees). Each form (cabinet, apron, bed, faceted, credenza, slatbed, panelbed) has its own parameter set; get_design_template lists them.",
   properties: parameterProperties(),
   additionalProperties: false,
 };
@@ -303,7 +304,7 @@ const TOOLS = [
   },
   {
     name: "get_build_pack",
-    description: `Shop build pack for an apron- or bed-form concept (saved revision, or that form's seed when id is omitted: form "apron" by default, or "bed"): each drawer box sized from its opening with the side-mount slide fit (1/2 in clearance each side, longest standard slide 10–22 in that fits), the lettered cut list (inches exact + nearest 1/16, mm, material, grain, sheet), the guillotine nest of the 3/4 ply on 48 × 96 sheets and the 1/4 luan bottoms on 24 × 48, with crosscut order and offcuts. For a saved concept it also writes the printable cut sheet (HTML, Letter landscape) and the cut list CSV under exports/<id>/r<N>/build-pack/. The bed adds solid-wood stock (rails, spine, cleats, leg blanks, French cleat). Cabinet- and faceted-form concepts have no build pack. ${BUILD_PACK_NOTE}`,
+    description: `Shop build pack for an apron- or bed-form concept (saved revision, or that form's seed when id is omitted: form "apron" by default, or "bed"): each drawer box sized from its opening with the side-mount slide fit (1/2 in clearance each side, longest standard slide 10–22 in that fits) or, for an apron concept with undermount = 1, the Blum TANDEM 563H undermount fit (inside drawer width = opening − 42 mm, longest 9–21 in drawer whose minimum inside depth fits, 1/2 in bottom recess), the lettered cut list (inches exact + nearest 1/16, mm, material, grain, sheet), the guillotine nest of the 3/4 ply on 48 × 96 sheets and the 1/4 luan bottoms on 24 × 48, with crosscut order and offcuts. For a saved concept it also writes the printable cut sheet (HTML, Letter landscape) and the cut list CSV under exports/<id>/r<N>/build-pack/. The bed adds solid-wood stock (rails, spine, cleats, leg blanks, French cleat). Cabinet- and faceted-form concepts have no build pack. ${BUILD_PACK_NOTE}`,
     inputSchema: {
       type: "object",
       properties: {
@@ -550,6 +551,15 @@ function derived(document) {
       drawerOpeningWidthsMm: l.openings.map((o) => round(o.w)),
       drawerFrontHeightMm: round(l.openingH - 2 * p.gap),
       drawerBoxMm: { height: round(l.boxH), depth: round(l.boxD) },
+      insideDepthMm: round(l.insideDepth),
+      runners: l.undermount ? "undermount" : "side-mount",
+      ...(l.runner
+        ? {
+            undermountDrawerLengthMm: l.runner.drawer,
+            undermountMinInsideDepthMm: l.runner.minDepth,
+            undermountSpareDepthMm: round(l.spareDepth),
+          }
+        : {}),
       partCount: conceptParts(document).length,
     };
   }
@@ -619,8 +629,17 @@ function packSummary(document) {
     })),
     slide: {
       lengthIn: f.slide,
-      type: "side-mount",
-      clearanceEachSideIn: BUILD_PACK_SPEC.slideClearance,
+      type: f.kind,
+      ...(f.runner
+        ? {
+            runner: UNDERMOUNT.name,
+            drawerLengthMm: f.runner.drawer,
+            minInsideDepthMm: f.runner.minDepth,
+            bottomRecessIn: in3(f.grooveUp),
+            boxAboveFloorIn: in3(f.lift),
+          }
+        : {}),
+      clearanceEachSideIn: in3(f.clearance),
       insideDepthIn: in3(f.insideDepth),
       spareDepthIn: in3(f.spareDepth),
       spareDepth: frac16(f.spareDepth),

@@ -866,3 +866,43 @@ test(
     }
   },
 );
+
+test("undermount fit: boxes follow Blum's planning data", () => {
+  // 42 × 20 5/8 in, 3/4 in rails, flush front: 485.8 mm inside.
+  const d = applyConceptPatch(REF, {
+    parameters: { depth: 523.875, frontOverhang: 0, undermount: 1 },
+  });
+  const fit = drawerFit(d);
+  assert.equal(fit.kind, "undermount");
+  assert.equal(fit.slide, 18);
+  assert.equal(fit.runner.minDepth, 480);
+  assert.ok(Math.abs(fit.insideDepth * 25.4 - 485.775) < 1e-6);
+  assert.ok(Math.abs(fit.spareDepth * 25.4 - 5.775) < 1e-6);
+  // Inside drawer width = opening − 42 mm, with 1/2 in sides.
+  for (const b of fit.drawers) {
+    assert.ok(Math.abs((b.openingWidth - b.innerWidth) * 25.4 - 42) < 1e-6);
+    assert.ok(Math.abs(b.boxWidth - b.innerWidth - 1) < 1e-9);
+    assert.equal(b.boxDepth, 18);
+  }
+  // Opening 100.95 mm − 21 mm = 79.95 mm → 3 in box, 14 mm up, 13 mm recess.
+  assert.equal(fit.boxHeight, 3);
+  assert.ok(Math.abs(fit.lift * 25.4 - 14) < 1e-9);
+  assert.ok(Math.abs(fit.grooveUp * 25.4 - 13) < 1e-9);
+  assert.deepEqual(buildPackUnavailable(d), []);
+
+  const html = toBuildPackHtml(d);
+  assert.match(html, /18 in undermount \(Blum TANDEM plus BLUMOTION 563H\)/);
+  assert.match(html, /Inside drawer width = opening − 42 mm/);
+  assert.doesNotMatch(html, /side-mount/i);
+
+  // Slides sit under the box sides, on the deck.
+  const asm = buildAssembly(d);
+  const slides = asm.filter((b) => b.material === "slide");
+  assert.equal(slides.length, 4);
+  const side = asm.find((b) => b.name.includes("drawer_1_box_side_left"));
+  for (const s of slides) assert.ok(Math.abs(s.z + s.h - side.z) < 1e-6);
+
+  // Side-mount stays as it was.
+  assert.equal(drawerFit(REF).kind, "side-mount");
+  assert.equal(drawerFit(REF).clearance, 0.5);
+});

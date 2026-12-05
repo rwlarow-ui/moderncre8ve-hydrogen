@@ -13,7 +13,7 @@
  * movement, runner machining, loads and tolerances are unresolved.
  */
 
-/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"|"mattressWidth"|"mattressLength"|"mattressThickness"|"reveal"|"deckHeight"|"railHeight"|"deck"|"legInset"|"legFoot"|"legSplay"|"headboardWidth"|"headboardHeight"|"headboardBottom"|"panel"|"standWidth"|"standDepth"|"standHeight"|"standTop"|"standGap"|"case"|"blank"|"relief"|"doors"|"facets"|"shelves"|"standFoot"|"stretcher"|"legTop"|"drawerBays"|"postDepth"|"postFoot"|"postTop"|"headboardTilt"|"slats"|"slatRise"|"drawerWidth"|"drawerDepth"|"headboardFoot"|"stands"} ParamKey */
+/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"|"mattressWidth"|"mattressLength"|"mattressThickness"|"reveal"|"deckHeight"|"railHeight"|"deck"|"legInset"|"legFoot"|"legSplay"|"headboardWidth"|"headboardHeight"|"headboardBottom"|"panel"|"standWidth"|"standDepth"|"standHeight"|"standTop"|"standGap"|"case"|"blank"|"relief"|"doors"|"facets"|"shelves"|"standFoot"|"stretcher"|"legTop"|"drawerBays"|"postDepth"|"postFoot"|"postTop"|"headboardTilt"|"slats"|"slatRise"|"drawerWidth"|"drawerDepth"|"headboardFoot"|"stands"|"frontOverhang"|"undermount"} ParamKey */
 /** @typedef {Record<ParamKey, number>} Parameters */
 /** @typedef {"cabinet"|"apron"|"bed"|"faceted"|"credenza"|"slatbed"|"panelbed"} Form */
 /** @typedef {{oak:number; drawer:number; cane:number; leather:number; slide:number; other:number; finish:number; hours:number; rate:number; packaging:number; contingency:number}} Costs */
@@ -64,14 +64,60 @@ export const APRON_FIELDS = [
   ["height", "Work surface height", 700, 800],
   ["top", "Top thickness", 18, 40],
   ["side", "Side panel thickness", 18, 45],
-  ["overhang", "Top overhang (ends and front)", 0, 60],
+  ["overhang", "Top overhang at the ends", 0, 60],
+  ["frontOverhang", "Top overhang at the front", 0, 60],
   ["apron", "Apron (drawer band) height", 100, 220],
   ["rail", "Deck, divider and front thickness", 18, 30],
   ["drawers", "Drawer count", 1, 3],
   ["leadShare", "Right (lead) drawer share %", 20, 80],
   ["gap", "Drawer front gap", 2, 5],
   ["slideAllowance", "Total runner width allowance", 20, 60],
+  ["undermount", "Undermount runners (0 = side-mount, 1 = undermount)", 0, 1],
 ];
+
+/**
+ * Undermount runner planning data, mm: Blum TANDEM plus BLUMOTION 563H
+ * (Blum, Inc. 2017 specification sheet, "Drawer and Cabinet Specifications").
+ * `drawer` is the drawer box length, `runner` the runner body, and `minDepth` /
+ * `maxDepth` the inside cabinet depth Blum lists for it. Inside drawer width
+ * must be the opening minus `insideDeduction`; the drawer side is at most
+ * `maxSide` thick; the box sits `bottomClearance` above the opening floor with
+ * `topClearance` over it, and its bottom panel is recessed `bottomRecess` up
+ * from the bottom edge of the sides.
+ */
+export const UNDERMOUNT = Object.freeze({
+  name: "Blum TANDEM plus BLUMOTION 563H",
+  lengths: Object.freeze([
+    Object.freeze({ drawer: 229, runner: 259, minDepth: 266, maxDepth: 299 }),
+    Object.freeze({ drawer: 305, runner: 319, minDepth: 328, maxDepth: 370 }),
+    Object.freeze({ drawer: 381, runner: 395, minDepth: 404, maxDepth: 446 }),
+    Object.freeze({ drawer: 457, runner: 471, minDepth: 480, maxDepth: 522 }),
+    Object.freeze({ drawer: 533, runner: 548, minDepth: 557, maxDepth: 599 }),
+  ]),
+  insideDeduction: 42,
+  minInsideWidth: 170,
+  minSide: 12,
+  maxSide: 16,
+  bottomClearance: 14,
+  topClearance: 7,
+  bottomRecess: 13,
+  /** Rear notch for the runner, each side of the drawer back: width × height. */
+  rearNotch: Object.freeze({ width: 35, height: 13 }),
+  /** Spare inside depth below which the fit is flagged as tight. */
+  tightDepth: 3,
+});
+
+/**
+ * Longest undermount drawer length whose minimum inside cabinet depth fits.
+ * @param {number} insideDepth mm, behind the drawer front to the rear member
+ */
+export function undermountFit(insideDepth) {
+  return (
+    [...UNDERMOUNT.lengths]
+      .reverse()
+      .find((r) => r.minDepth <= insideDepth + 1e-6) ?? null
+  );
+}
 
 /**
  * Platform bed with a wall-hung headboard panel and two floating nightstands
@@ -260,7 +306,7 @@ export const FORMS = /** @type {const} */ ({
     description:
       "Top on two full-height slab side panels, side-by-side drawers in an apron under the top, open knee space.",
     fields: APRON_FIELDS,
-    integerFields: ["drawers"],
+    integerFields: /** @type {ParamKey[]} */ (["drawers", "undermount"]),
   },
   bed: {
     label: "Platform bed with floating nightstands",
@@ -341,6 +387,22 @@ export const unitOf = (key) => (DEGREE_FIELDS.includes(key) ? "°" : "mm");
 const BED_UPGRADES = { legFoot: (p) => p.leg, legSplay: () => 0 };
 
 /**
+ * Apron parameters added after the form shipped: the top used to overhang the
+ * front by the same amount as the ends, and runners were side-mount.
+ * @type {Partial<Record<ParamKey, (p: Parameters) => number>>}
+ */
+const APRON_UPGRADES = {
+  frontOverhang: (p) => p.overhang,
+  undermount: () => 0,
+};
+
+/** @type {Record<string, {needs: ParamKey; fill: Partial<Record<ParamKey, (p: Parameters) => number>>}>} */
+const UPGRADES = {
+  bed: { needs: "leg", fill: BED_UPGRADES },
+  apron: { needs: "overhang", fill: APRON_UPGRADES },
+};
+
+/**
  * Fills parameters a concept saved before they existed, so older saves still
  * validate and keep their geometry. Returns the same object when nothing is
  * missing; otherwise a copy.
@@ -350,13 +412,14 @@ const BED_UPGRADES = { legFoot: (p) => p.leg, legSplay: () => 0 };
  */
 export function upgradeConcept(d) {
   const c = /** @type {any} */ (d);
-  if (!c || typeof c !== "object" || c.form !== "bed") return d;
+  if (!c || typeof c !== "object" || !Object.hasOwn(UPGRADES, c.form)) return d;
+  const { needs, fill } = UPGRADES[c.form];
   const p = c.parameters;
   if (!p || typeof p !== "object") return d;
-  const missing = Object.keys(BED_UPGRADES).filter((k) => !(k in p));
-  if (!missing.length || !Number.isFinite(p.leg)) return d;
+  const missing = Object.keys(fill).filter((k) => !(k in p));
+  if (!missing.length || !Number.isFinite(p[needs])) return d;
   const parameters = { ...p };
-  for (const k of missing) parameters[k] = BED_UPGRADES[k](p);
+  for (const k of missing) parameters[k] = fill[k](p);
   return /** @type {T} */ ({ ...c, parameters });
 }
 
@@ -457,12 +520,14 @@ export const APRON_SEED = {
     top: 22,
     side: 25,
     overhang: 15,
+    frontOverhang: 15,
     apron: 120,
     rail: 20,
     drawers: 2,
     leadShare: 55,
     gap: 3,
     slideAllowance: 26,
+    undermount: 0,
   },
   checks: {},
   costs: {
@@ -911,6 +976,9 @@ export function designIssues(d) {
   return warnings;
 }
 
+/** Advisory: the inside depth clears the runner's minimum by a hair. */
+const UNDERMOUNT_TIGHT = "Undermount runner fit is tight:";
+
 /** Seated clearance under the apron for a vanity stool (≈ 24 in). */
 const APRON_KNEE_TARGET = 610;
 
@@ -918,6 +986,9 @@ const APRON_KNEE_TARGET = 610;
  * Derived apron-desk geometry shared by the checks, parts and summaries.
  * @param {Parameters} p
  */
+/** Study drawer box side thickness in the apron model, mm. */
+const APRON_BOX_SIDE = 15;
+
 export function apronLayout(p) {
   const x0 = p.overhang + p.side;
   const span = p.width - 2 * x0;
@@ -933,6 +1004,10 @@ export function apronLayout(p) {
   }
   const deckZ = p.height - p.top - p.apron;
   const openingH = p.apron - p.rail;
+  // Behind the inset drawer front, to the rear apron rail.
+  const insideDepth = p.depth - p.frontOverhang - 2 * p.rail;
+  const undermount = p.undermount === 1;
+  const runner = undermount ? undermountFit(insideDepth) : null;
   return {
     x0,
     span,
@@ -940,8 +1015,21 @@ export function apronLayout(p) {
     deckZ,
     openingH,
     kneeClearance: deckZ,
-    boxH: openingH - 25,
-    boxD: p.depth - p.overhang - 2 * p.rail - 20,
+    insideDepth,
+    undermount,
+    runner,
+    /** Inside depth left over the runner's minimum (undermount only). */
+    spareDepth: runner ? insideDepth - runner.minDepth : 0,
+    /** Opening width minus this is the study box's outside width. */
+    boxAllowance: undermount
+      ? UNDERMOUNT.insideDeduction - 2 * APRON_BOX_SIDE
+      : p.slideAllowance,
+    /** Box bottom edge above the deck. */
+    boxLift: undermount ? UNDERMOUNT.bottomClearance : 10,
+    boxH: undermount
+      ? openingH - UNDERMOUNT.bottomClearance - UNDERMOUNT.topClearance
+      : openingH - 25,
+    boxD: undermount ? (runner?.drawer ?? 0) : insideDepth - 20,
   };
 }
 
@@ -954,7 +1042,7 @@ function apronIssues(d) {
     warnings.push(
       `Knee clearance under the apron is below the ${APRON_KNEE_TARGET} mm / 24 in study target.`,
     );
-  if (Math.min(...l.openings.map((o) => o.w)) - p.slideAllowance < 150)
+  if (Math.min(...l.openings.map((o) => o.w)) - l.boxAllowance < 150)
     warnings.push(
       "A drawer opening is too narrow for a box and runners. Widen the piece, use fewer drawers or rebalance the lead drawer share.",
     );
@@ -962,9 +1050,17 @@ function apronIssues(d) {
     warnings.push(
       "Apron is too shallow for a drawer box. Increase apron height or reduce deck thickness.",
     );
-  if (l.boxD < 250)
+  if (l.undermount && !l.runner)
+    warnings.push(
+      `Depth is too shallow for undermount runners: ${Math.round(l.insideDepth)} mm inside, and the shortest (${UNDERMOUNT.lengths[0].drawer} mm drawer) needs ${UNDERMOUNT.lengths[0].minDepth} mm. Increase depth or reduce the front overhang.`,
+    );
+  else if (!l.undermount && l.boxD < 250)
     warnings.push(
       "Depth is too shallow for drawer boxes. Increase depth or reduce the front overhang.",
+    );
+  else if (l.runner && l.spareDepth < UNDERMOUNT.tightDepth)
+    warnings.push(
+      `${UNDERMOUNT_TIGHT} ${Math.round(l.insideDepth * 10) / 10} mm inside against the ${l.runner.minDepth} mm minimum for a ${l.runner.drawer} mm drawer. Add depth or use thinner front and rear stock.`,
     );
   return warnings;
 }
@@ -1770,6 +1866,7 @@ const ADVISORY_PREFIXES = [
   "Each door",
   "Tall for its depth",
   "Case overhangs",
+  "Undermount runner fit is tight",
 ];
 
 /** @param {string} warning */
@@ -2069,7 +2166,7 @@ export function conceptParts(d) {
  */
 function apronParts(p, add) {
   const l = apronLayout(p);
-  const front = p.overhang;
+  const front = p.frontOverhang;
   const underTop = p.height - p.top;
   add("Top", "oak", 0, 0, underTop, p.width, p.depth, p.top);
   for (const [label, x] of [
@@ -2136,20 +2233,24 @@ function apronParts(p, add) {
       l.openingH - 2 * p.gap,
       "Slab front, handle-free; finger-grip profile under the front pending",
     );
-    const boxX = o.x + p.slideAllowance / 2;
-    const boxW = o.w - p.slideAllowance;
-    const boxY = front + p.rail + 5;
+    const boxX = o.x + l.boxAllowance / 2;
+    const boxW = o.w - l.boxAllowance;
+    // An undermount box is fixed to the back of its front.
+    const boxY = front + p.rail + (l.undermount ? 0 : 5);
+    const boxZ = z + l.boxLift;
     for (const sx of [boxX, boxX + boxW - 15])
       add(
         `${name} box side`,
         "drawer",
         sx,
         boxY,
-        z + 10,
+        boxZ,
         15,
         l.boxD,
         l.boxH,
-        "15 mm study box; slide notches and dovetails unresolved",
+        l.undermount
+          ? `15 mm study box for ${UNDERMOUNT.name} runners; rear notches, hook bores and locking devices per the maker's drawing`
+          : "15 mm study box; slide notches and dovetails unresolved",
       );
     for (const sy of [boxY, boxY + l.boxD - 15])
       add(
@@ -2157,7 +2258,7 @@ function apronParts(p, add) {
         "drawer",
         boxX + 15,
         sy,
-        z + 10,
+        boxZ,
         boxW - 30,
         15,
         l.boxH,
@@ -2167,7 +2268,7 @@ function apronParts(p, add) {
       "drawer",
       boxX,
       boxY,
-      z + 10,
+      boxZ + (l.undermount ? UNDERMOUNT.bottomRecess : 0),
       boxW,
       l.boxD,
       6,

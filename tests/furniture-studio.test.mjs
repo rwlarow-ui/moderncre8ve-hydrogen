@@ -39,6 +39,7 @@ import {
   toCsv,
   toDxf,
   toScad,
+  undermountFit,
   unitOf,
   upgradeConcept,
   validConcept,
@@ -1292,4 +1293,74 @@ test("concurrent saves from the same revision never both land", async () => {
     b.child.kill();
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("apron: an older save keeps its front overhang and side-mount runners", () => {
+  const old = structuredClone(APRON_SEED);
+  delete old.parameters.frontOverhang;
+  delete old.parameters.undermount;
+  old.parameters.overhang = 30;
+  const up = upgradeConcept(old);
+  assert.equal(up.parameters.frontOverhang, 30);
+  assert.equal(up.parameters.undermount, 0);
+  assert.deepEqual(conceptErrors(up), []);
+  assert.equal(upgradeConcept(up), up);
+});
+
+test("apron: the front overhang is separate from the ends", () => {
+  const flushFront = applyConceptPatch(APRON_SEED, {
+    parameters: { frontOverhang: 0 },
+  });
+  const seed = apronLayout(APRON_SEED.parameters);
+  const l = apronLayout(flushFront.parameters);
+  // Ends unchanged: same knee span. Front flush: 15 mm more inside depth.
+  assert.equal(l.span, seed.span);
+  assert.equal(l.insideDepth, seed.insideDepth + 15);
+  const side = conceptParts(flushFront).find(
+    (x) => x.label === "Left slab side",
+  );
+  assert.equal(side.x, 15);
+  assert.equal(side.y, 0);
+  assert.equal(side.d, flushFront.parameters.depth);
+});
+
+test("apron: undermount runners size the box from Blum's table", () => {
+  const at = (depth, extra = {}) =>
+    applyConceptPatch(APRON_SEED, {
+      parameters: { depth, frontOverhang: 0, undermount: 1, ...extra },
+    });
+  // 525 − 2 × 20 = 485 inside: the 457 mm (18 in) drawer needs 480.
+  const d = at(525);
+  const l = apronLayout(d.parameters);
+  assert.equal(l.runner.drawer, 457);
+  assert.equal(l.boxD, 457);
+  assert.equal(l.spareDepth, 5);
+  // Inside drawer width = opening − 42: 15 mm study sides leave 12 mm.
+  assert.equal(l.boxAllowance, 12);
+  // 14 mm under the box and 7 mm over it.
+  assert.equal(l.boxLift, 14);
+  assert.equal(l.boxH, l.openingH - 21);
+  assert.deepEqual(designIssues(d), []);
+  const side = conceptParts(d).find((x) => x.label === "Drawer 1 box side");
+  assert.equal(side.d, 457);
+  assert.equal(side.z, l.deckZ + d.parameters.rail + 14);
+
+  // 519 inside is one size down; 0.7 mm spare is flagged but not blocking.
+  assert.equal(apronLayout(at(519).parameters).runner.drawer, 381);
+  const tight = at(520.7);
+  assert.match(
+    designIssues(tight).join(" "),
+    /^Undermount runner fit is tight: 480.7 mm/,
+  );
+  assert.equal(isBlocked(tight), false);
+
+  // Too shallow for the shortest runner blocks exports.
+  const shallow = at(380, { rail: 30, frontOverhang: 60 });
+  assert.match(
+    designIssues(shallow).join(" "),
+    /too shallow for undermount runners/,
+  );
+  assert.equal(isBlocked(shallow), true);
+  assert.equal(undermountFit(265.9), null);
+  assert.equal(undermountFit(266).drawer, 229);
 });
