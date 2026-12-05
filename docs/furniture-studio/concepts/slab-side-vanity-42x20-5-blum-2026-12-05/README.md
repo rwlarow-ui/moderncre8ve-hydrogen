@@ -54,7 +54,7 @@ clear height. Cost estimate $2,156 (the allowances do not scale with size).
   Blum's current drawing.
 - The model uses 20, 22 and 25 mm stock, which are not shop sheet thicknesses.
   Decide the real sheet goods before nesting.
-- No renders yet for this revision.
+- Concept renders: [renders-r2](renders-r2/README.md). All four show a rail below the drawer fronts that the model does not have.
 
 Source for the runner data: Blum, Inc., TANDEM plus BLUMOTION 563H specification
 sheet (2017), "Drawer and Cabinet Specifications".
