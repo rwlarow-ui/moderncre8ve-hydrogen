@@ -4,8 +4,13 @@ Owner sketches for future Furniture Studio forms (`/ops/design`, the
 `furniture-studio` MCP server, model in `app/utils/furniture-studio.js`). Decisions,
 current status and open items: [ADR-0012](../adr/0012-furniture-studio.md).
 
-Concept renders (fal, concept visualization only) are kept under `renders/`:
-the first set is the bed seed, [`renders/bed-seed-2026-12-04/`](renders/bed-seed-2026-12-04/README.md).
+Concept renders (fal, concept visualization only) are kept under `renders/`,
+one set per form's seed:
+[bed](renders/bed-seed-2026-12-04/README.md),
+[cabinet vanity](renders/cabinet-seed-2026-12-04/README.md),
+[slab-side vanity](renders/apron-seed-2026-12-04/README.md),
+[faceted cabinet](renders/faceted-seed-2026-12-04/README.md).
+
 Shared 2026-12-02. They are concept sketches, not measured drawings: the only
 dimension on any of them is the faceted cabinet's 64 in height (revised from 60 in) and
 the 8 in gap note on sketch 09.

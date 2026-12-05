@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "notice": "CONCEPT STUDY — NOT FOR MANUFACTURE. All dimensions mm. Joinery, runner machining, sculpted profiles, loads and tolerances require engineering and prototype validation.",
+  "id": "oak-and-rattan-vanity-3bc902f9",
+  "revision": 1,
+  "document": {
+    "name": "Oak and rattan vanity",
+    "brief": "Higher-end MODERNCRE8VE vanity / desk. Four drawers in a taller left tower, two on the right, sculpted sled bases, elevated rear shelf. Slim light tan leather pulls with discreet fasteners. Mirror is a separate accessory pending scope approval.",
+    "wood": "Light natural white oak",
+    "finish": "Low sheen clear finish — sample pending",
+    "cane": "Pale natural woven rattan",
+    "leather": "Slim light tan leather",
+    "parameters": {
+      "width": 1727,
+      "depth": 610,
+      "height": 762,
+      "leftWidth": 420,
+      "rightWidth": 420,
+      "towerRise": 150,
+      "top": 25,
+      "wall": 20,
+      "base": 160,
+      "rightCase": 390,
+      "leg": 40,
+      "frame": 40,
+      "shelfRise": 110,
+      "shelfDepth": 140,
+      "gap": 3,
+      "slideAllowance": 42,
+      "leftDrawers": 4,
+      "rightDrawers": 2
+    },
+    "checks": {},
+    "costs": {
+      "oak": 575,
+      "drawer": 140,
+      "cane": 100,
+      "leather": 11.25,
+      "slide": 47.5,
+      "other": 65,
+      "finish": 110,
+      "hours": 25,
+      "rate": 65,
+      "packaging": 170,
+      "contingency": 15
+    }
+  }
+}
