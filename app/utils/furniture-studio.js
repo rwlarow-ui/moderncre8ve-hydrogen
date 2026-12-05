@@ -1320,6 +1320,76 @@ export function holedPanelMesh(a, cx, cz, diameter, sides = 24) {
   return { vertices, faces };
 }
 
+/**
+ * An upright panel (thickness along y) with a scoop cut through its top edge,
+ * centred: flat-bottomed, each end a quarter round of the scoop's depth. A
+ * closed mesh whose every face fans from its first vertex.
+ * @param {{x:number; y:number; z:number; w:number; d:number; h:number}} a
+ * @param {number} width Scoop width at the top edge. @param {number} depth
+ * @param {number} [sides] Flats per rounded end.
+ * @returns {Mesh}
+ */
+export function notchedPanelMesh(a, width, depth, sides = 6) {
+  const [x0, x1, z0, z1] = [a.x, a.x + a.w, a.z, a.z + a.h];
+  const [nl, nr] = [a.x + (a.w - width) / 2, a.x + (a.w + width) / 2];
+  /** Along the scoop from its right end to just short of its left. */
+  const scoop = [];
+  for (let k = 1; k <= sides; k++) {
+    const t = (Math.PI / 2) * (k / sides);
+    scoop.push([nr - depth + depth * Math.cos(t), z1 - depth * Math.sin(t)]);
+  }
+  for (let k = 0; k < sides; k++) {
+    const t = (Math.PI / 2) * (1 - k / sides);
+    scoop.push([nl + depth - depth * Math.cos(t), z1 - depth * Math.sin(t)]);
+  }
+  const layer = [
+    [x0, z0],
+    [nl, z0],
+    [nr, z0],
+    [x1, z0],
+    [x1, z1],
+    [nr, z1],
+    [nl, z1],
+    [x0, z1],
+    ...scoop,
+    [nr, z1 - depth],
+    [nl, z1 - depth],
+  ];
+  const n = layer.length;
+  /** @type {[number, number, number][]} */
+  const vertices = [a.y, a.y + a.d].flatMap((y) =>
+    layer.map(([x, z]) => /** @type {[number, number, number]} */ ([x, y, z])),
+  );
+  const [BL, NLB, NRB, BR, TR, NRT, NLT, TL] = [0, 1, 2, 3, 4, 5, 6, 7];
+  /** The scoop's edge, right end to left end; its flat runs from A to B. */
+  const path = [NRT, ...scoop.map((_, i) => 8 + i), NLT];
+  const [A, B] = [8 + sides - 1, 8 + sides];
+  /** Under each end of the scoop, level with its flat. */
+  const [CR, CL] = [n - 2, n - 1];
+  // Front face (-y), counter-clockwise seen from the front: a block either
+  // side, one under the scoop and a corner piece outside each rounded end.
+  const front = [
+    [BL, NLB, CL, NLT, TL],
+    [NLB, NRB, CR, A, B, CL],
+    [NRB, BR, TR, NRT, CR],
+    [CR, ...path.slice(0, sides + 1)],
+    [CL, ...path.slice(sides + 1)],
+  ];
+  /** @type {number[][]} */
+  const faces = [
+    ...front,
+    ...front.map((f) => [f[0], ...f.slice(1).reverse()].map((i) => i + n)),
+    [BR, NRB, NLB, BL, BL + n, NLB + n, NRB + n, BR + n],
+    [TR, BR, BR + n, TR + n],
+    [NRT, TR, TR + n, NRT + n],
+    [TL, NLT, NLT + n, TL + n],
+    [BL, TL, TL + n, BL + n],
+  ];
+  for (let i = 0; i < path.length - 1; i++)
+    faces.push([path[i + 1], path[i], path[i] + n, path[i + 1] + n]);
+  return { vertices, faces };
+}
+
 /** @param {Concept} d */
 function bedIssues(d) {
   const p = d.parameters;
@@ -1811,6 +1881,10 @@ const PANELBED_STAND = {
   legRake: 10.5,
   /** Apron between each pair of legs, tight under the case. */
   apron: 57.15,
+  /** Finger notch cut through the top edge of the drawer front, centred: width (7 3/4 in), depth (7/8 in, also its end radius) and the least wood left each side. */
+  notchW: 196.85,
+  notchD: 22.225,
+  notchEdge: 25.4,
   /** Drawer front height and thickness; drawer box depth, front included. */
   frontH: 200.025,
   front: 19.05,
@@ -3389,7 +3463,8 @@ function panelbedParts(p, add) {
       );
     const frontW = p.standWidth - 2 * t - 2 * S.gap;
     const frontZ = p.standHeight - t - S.gap - S.frontH;
-    add(
+    const notched = frontW >= S.notchW + 2 * S.notchEdge;
+    const drawerFront = add(
       `${name} drawer front`,
       "oak",
       sx + t + S.gap,
@@ -3398,8 +3473,10 @@ function panelbedParts(p, add) {
       frontW,
       S.front,
       S.frontH,
-      "Finger notch routed in the top edge; the model file laps the front over the case sides, drawn here inset",
+      `${notched ? "7 3/4 x 7/8 in finger notch cut through the top edge, centred, ends rounded" : "No finger notch drawn: the front is too narrow for it"}; the model file laps the front over the case sides, drawn here inset`,
     );
+    if (drawerFront && notched)
+      drawerFront.mesh = notchedPanelMesh(drawerFront, S.notchW, S.notchD);
     const boxW = p.standWidth - 2 * t - 2 * S.runner;
     const boxX = sx + t + S.runner;
     const boxH = S.frontH - 25.4;

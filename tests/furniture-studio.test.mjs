@@ -995,6 +995,56 @@ test("panel bed seed: the queen Bosco, 64 in wide and 36 in tall, with two side 
     assert.ok(near(partVolume(back), back.w * back.d * back.h - prism, 1e-3));
     assert.match(back.note, /1 3\/4 in cable hole/);
   }
+  // Each drawer front has its finger notch cut through the top edge: 7 3/4 in
+  // wide, 7/8 in deep, centred, ends rounded. Closed, fan-safe, less wood.
+  for (const side of ["Left", "Right"]) {
+    const df = find(parts, `${side} nightstand drawer front`);
+    const { vertices, faces } = df.mesh;
+    const topEdge = df.z + df.h;
+    const low = vertices.filter(
+      ([, y, z]) => y === df.y && z > df.z && z < topEdge,
+    );
+    assert.ok(near(Math.min(...low.map((v) => v[2])), topEdge - 22.225));
+    const ends = vertices
+      .filter(([, y, z]) => y === df.y && z === topEdge)
+      .map((v) => v[0])
+      .sort((a, b) => a - b);
+    assert.equal(ends.length, 4);
+    assert.ok(near(ends[2] - ends[1], 196.85));
+    assert.ok(near(ends[1] - ends[0], ends[3] - ends[2]));
+    const edges = new Map();
+    for (const f of faces)
+      f.forEach((i, k) => {
+        const key = `${i}>${f[(k + 1) % f.length]}`;
+        edges.set(key, (edges.get(key) ?? 0) + 1);
+      });
+    for (const [key, count] of edges) {
+      assert.equal(count, 1, key);
+      assert.equal(edges.get(key.split(">").reverse().join(">")), 1, key);
+    }
+    for (const f of faces) {
+      const n = faceNormal(vertices, f);
+      for (let k = 1; k < f.length - 1; k++) {
+        const t = faceNormal(vertices, [f[0], f[k], f[k + 1]]);
+        const dot = t[0] * n[0] + t[1] * n[1] + t[2] * n[2];
+        assert.ok(dot > -1e-9 * Math.hypot(...n) ** 2, f.join(" "));
+      }
+    }
+    const blank = df.w * df.d * df.h;
+    const cut = blank - partVolume(df);
+    assert.ok(cut < 196.85 * 22.225 * df.d);
+    assert.ok(cut > (196.85 - 2 * 22.225) * 22.225 * df.d);
+    assert.match(df.note, /7 3\/4 x 7\/8 in finger notch/);
+  }
+  // A narrow nightstand keeps a plain front.
+  const narrow = structuredClone(PANELBED_SEED);
+  narrow.parameters.standWidth = 300;
+  narrow.parameters.standGap = 100;
+  const plainFront = find(conceptParts(narrow), "Left nightstand drawer front");
+  if (plainFront.w < 196.85 + 50.8) {
+    assert.equal(plainFront.mesh, undefined);
+    assert.match(plainFront.note, /No finger notch/);
+  } else assert.ok(plainFront.mesh);
   // The front elevation draws the hole, not the seams the face is split on.
   const lines = toDxf(PANELBED_SEED).split("0\nLINE\n").slice(1);
   const back = find(parts, "Left nightstand back");
