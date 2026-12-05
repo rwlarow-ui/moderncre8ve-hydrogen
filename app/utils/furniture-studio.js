@@ -1042,7 +1042,17 @@ function apronIssues(d) {
     warnings.push(
       `Knee clearance under the apron is below the ${APRON_KNEE_TARGET} mm / 24 in study target.`,
     );
-  if (Math.min(...l.openings.map((o) => o.w)) - l.boxAllowance < 150)
+  const narrowest = Math.min(...l.openings.map((o) => o.w));
+  // Undermount runners need a minimum inside box width for their locking
+  // devices (inside width = opening − insideDeduction, whatever the sides).
+  if (
+    l.undermount &&
+    narrowest - UNDERMOUNT.insideDeduction < UNDERMOUNT.minInsideWidth - 1e-6
+  )
+    warnings.push(
+      `A drawer box is too narrow inside for undermount runners: ${Math.round((narrowest - UNDERMOUNT.insideDeduction) * 10) / 10} mm inside, and the locking devices need ${UNDERMOUNT.minInsideWidth} mm. Widen the piece, use fewer drawers or rebalance the lead drawer share.`,
+    );
+  else if (narrowest - l.boxAllowance < 150)
     warnings.push(
       "A drawer opening is too narrow for a box and runners. Widen the piece, use fewer drawers or rebalance the lead drawer share.",
     );
