@@ -912,7 +912,67 @@ export function FurnitureStudio() {
    ~/utils/furniture-build-pack*.js, shared with the furniture-studio MCP.
 --------------------------------------------------------------------------- */
 
-function BuildPackTab({
+/**
+ * Finished build packs kept outside the repo, linked here so they stay one
+ * click away whatever draft is open. Each link points at the owner's private
+ * Google Drive (owner-only sharing), so the address in this public repo opens
+ * nothing for anyone else. Add a row per finished pack; never link a file
+ * shared "anyone with the link".
+ */
+const SAVED_BUILD_PACKS: {
+  title: string;
+  concept: string;
+  revision: number;
+  summary: string;
+  href: string;
+}[] = [
+  {
+    title: "Slab-side oak vanity",
+    concept: "arched-mirror-oak-vanity-idea-fbad2d96",
+    revision: 4,
+    summary:
+      "42 × 17 × 29 15/16 in, 3/4 in ply, two drawers on 14 in side-mount slides. One zip: cut sheet, cut list CSV, CNC DXFs (ply + luan), STEP / GLB / STL, concept JSON, render. Exported 2026-12-05.",
+    href: "https://drive.google.com/file/d/1DvIzQF_g14MaTjVA7oid6U9ebxsNJoYG/view",
+  },
+];
+
+function SavedBuildPacks() {
+  return (
+    <OpsCard>
+      <OpsSectionHeading
+        title="Saved build packs"
+        description="Finished packs in the owner's private Google Drive. Opens only for accounts the file is shared with."
+      />
+      <ul className="grid gap-4 p-5 text-sm md:p-6">
+        {SAVED_BUILD_PACKS.map((p) => (
+          <li key={`${p.concept}-r${p.revision}`} className="space-y-1">
+            <a
+              href={p.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={opsTextLinkClass}
+            >
+              {p.title} — revision {p.revision} (zip)
+            </a>
+            <p className="text-body-subtle">{p.summary}</p>
+            <p className="text-body-subtle">Concept {p.concept}</p>
+          </li>
+        ))}
+      </ul>
+    </OpsCard>
+  );
+}
+
+function BuildPackTab(props: { draft: Concept; revision: number }) {
+  return (
+    <div className="space-y-6">
+      <SavedBuildPacks />
+      <BuildPackBody {...props} />
+    </div>
+  );
+}
+
+function BuildPackBody({
   draft,
   revision,
 }: {
