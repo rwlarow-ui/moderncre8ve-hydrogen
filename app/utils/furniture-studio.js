@@ -169,34 +169,40 @@ export const CREDENZA_FIELDS = [
 
 /**
  * Platform bed with a leaning, louvred headboard, taken from the owner's
- * Warwick bed (queen 86 L x 64 W x 37 H in, 10 in clear under the rails and
- * 15 in to their tops, on the product listing). A rail box around the
- * mattress on bed slats; two slim tapered legs at the foot; at the head, two
- * wide board posts that run from the floor to the top of the headboard,
- * widest where the rails meet them and leaning back above the rails by
- * `headboardTilt`. Between the posts: a top rail, a centre mullion and
- * `slats` horizontal slats each side of it. `drawers` rolling storage boxes
- * sit under the foot. y = 0 is the foot.
+ * Warwick bed. Sizes follow the product listing (queen 86 L x 64 W x 37 H in,
+ * 10 in clear under the rails and 15 in to their tops); the construction
+ * follows the owner's 3D model (The Warwick.glb). A rail box around the
+ * mattress on bed slats. At the foot, two flat board legs on the outside of
+ * the side rails, set in from the foot by `legInset` and raked toward the head
+ * by `legSplay`. At the head, a board post at each corner from the floor to the
+ * top of the headboard, widest at the rails and leaning back above them by
+ * `headboardTilt`, and a third, thinner post at the centre. Between the outer
+ * posts: a top rail and `slats` louvre blades that run the full width through
+ * the centre post. `drawers` rolling storage boxes can sit under the foot.
+ * y = 0 is the foot.
  * @type {ReadonlyArray<readonly [ParamKey, string, number, number]>}
  */
 export const SLATBED_FIELDS = [
   ["mattressWidth", "Mattress width", 990, 1940],
   ["mattressLength", "Mattress length", 1900, 2140],
   ["mattressThickness", "Mattress thickness", 150, 400],
-  ["reveal", "Frame beyond mattress (sides and foot)", 25, 120],
+  ["reveal", "Rail outer face beyond the mattress", 18, 120],
   ["height", "Headboard top above floor", 700, 1300],
   ["deckHeight", "Rail top above floor", 250, 500],
   ["railHeight", "Rail height", 90, 250],
   ["rail", "Rail thickness", 18, 45],
-  ["leg", "Foot leg section", 30, 90],
-  ["legFoot", "Foot leg section at the floor (taper)", 20, 90],
+  ["leg", "Foot leg thickness", 18, 60],
+  ["legTop", "Foot leg width at the rail top", 50, 250],
+  ["legFoot", "Foot leg width at the floor (taper)", 30, 250],
+  ["legInset", "Foot leg from the foot end (at the floor)", 0, 600],
+  ["legSplay", "Foot leg rake toward the head (degrees)", 0, 30],
   ["side", "Head post thickness", 25, 60],
   ["postDepth", "Head post width at the rails", 80, 250],
   ["postFoot", "Head post width at the floor", 40, 250],
   ["postTop", "Head post width at the top", 30, 250],
   ["headboardTilt", "Headboard lean back (degrees)", 0, 20],
   ["top", "Headboard top rail height", 30, 150],
-  ["slats", "Headboard slats per side", 3, 20],
+  ["slats", "Headboard slats", 3, 20],
   ["slatRise", "First headboard slat above the rails", 0, 400],
   ["drawers", "Under-bed storage drawers (foot)", 0, 2],
   ["drawerWidth", "Storage drawer width", 300, 900],
@@ -248,7 +254,7 @@ export const FORMS = /** @type {const} */ ({
   slatbed: {
     label: "Slat-headboard platform bed",
     description:
-      "Rail-box platform bed on bed slats with a leaning louvred headboard between two full-height board posts, slim tapered foot legs and optional rolling storage drawers under the foot.",
+      "Rail-box platform bed on bed slats with a leaning louvred headboard on three full-height board posts, raked board legs outside the rails near the foot and optional rolling storage drawers under the foot.",
     fields: SLATBED_FIELDS,
     integerFields: /** @type {ParamKey[]} */ (["slats", "drawers"]),
   },
@@ -577,15 +583,16 @@ export const CREDENZA_SEED = {
 
 /**
  * The Warwick bed, queen. Overall size, clearance and rail height are the
- * product listing; the headboard, post and leg sizes are read off the product
- * photos, and the costs are placeholders.
+ * product listing; the post, leg, slat and top-rail sections and the slat
+ * count are measured from the owner's 3D model (The Warwick.glb, a king-size
+ * file). The costs are placeholders.
  * @type {Concept}
  */
 export const SLATBED_SEED = {
   form: "slatbed",
   name: "Warwick bed",
   brief:
-    "The Warwick: a Scandinavian MODERNCRE8VE platform bed in solid walnut. A low rail box holds the mattress on bed slats. At the head, two wide board posts rise from the floor to the top of a louvred headboard that leans gently back: a top rail, a centre mullion and rows of slim horizontal slats with open gaps. Two slim tapered legs at the foot, open space under the bed.",
+    "The Warwick: a Scandinavian MODERNCRE8VE platform bed in solid walnut. A low rail box holds the mattress on bed slats. At the head, three flat board posts rise from the floor to the top of a louvred headboard that leans gently back: a top rail over angled slats that run the full width with open gaps. Two raked board legs on the outside of the rails near the foot, open space under the bed.",
   wood: "Solid American black walnut",
   finish: "Hand-rubbed oil finish",
   cane: "None",
@@ -594,21 +601,24 @@ export const SLATBED_SEED = {
     mattressWidth: 1524,
     mattressLength: 2032,
     mattressThickness: 254,
-    reveal: 50.8,
+    reveal: 25.4,
     height: 939.8,
     deckHeight: 381,
     railHeight: 127,
     rail: 25.4,
-    leg: 44.45,
-    legFoot: 25.4,
-    side: 38.1,
-    postDepth: 152.4,
-    postFoot: 76.2,
-    postTop: 63.5,
-    headboardTilt: 10,
-    top: 63.5,
-    slats: 11,
-    slatRise: 152.4,
+    leg: 25.4,
+    legTop: 106.3625,
+    legFoot: 58.7375,
+    legInset: 155.575,
+    legSplay: 19,
+    side: 41.275,
+    postDepth: 119.0625,
+    postFoot: 65.0875,
+    postTop: 76.2,
+    headboardTilt: 10.3,
+    top: 73.025,
+    slats: 10,
+    slatRise: 82.55,
     drawers: 0,
     drawerWidth: 609.6,
     drawerDepth: 609.6,
@@ -1371,10 +1381,37 @@ function credenzaIssues(d) {
   return warnings;
 }
 
-/** Headboard slat section: 5/8 in tall, 1 in deep. */
-const SLATBED_SLAT = { h: 15.875, d: 25.4 };
-/** Bed slat section (3/4 x 3 in) and how far its top sits below the rail tops. */
-const SLATBED_DECK = { h: 19.05, w: 76.2, drop: 38.1, count: 14 };
+/**
+ * Headboard slat: a 7/16 x 1 7/8 in louvre blade pitched 30° from level, its
+ * upper edge toward the bed. `h` and `d` are the pitched blade's envelope.
+ */
+const SLATBED_SLAT = (() => {
+  const t = 11.1125;
+  const w = 47.625;
+  const a = 30 * DEG;
+  return {
+    t,
+    w,
+    /** Height the blade's faces climb, and how far forward they travel. */
+    rise: w * Math.sin(a),
+    run: w * Math.cos(a),
+    /** A level cut through the blade, front to back. */
+    cut: t / Math.sin(a),
+    h: w * Math.sin(a) + t * Math.cos(a),
+    d: w * Math.cos(a) + t * Math.sin(a),
+    /** Blade's back edge, in from the back of the posts. */
+    inset: 10,
+  };
+})();
+/** Headboard top rail depth (2 11/16 in). */
+const SLATBED_TOP_DEPTH = 68.2625;
+/** Centre post thickness (1 1/16 in). */
+const SLATBED_CENTRE = 26.9875;
+/** Bed slat section (5/8 x 2 in) and how far its top sits below the rail tops. */
+const SLATBED_DECK = { h: 15.875, w: 50.8, drop: 44.45, count: 10 };
+/** Slat cleat (5/8 x 2 1/2 in) and centre beam (4 x 2 in) under the bed slats. */
+const SLATBED_CLEAT = { w: 15.875, h: 63.5 };
+const SLATBED_BEAM = { w: 101.6, h: 50.8 };
 /** Smallest open gap between headboard slats. */
 const SLATBED_MIN_GAP = 6;
 
@@ -1383,39 +1420,47 @@ const SLATBED_MIN_GAP = 6;
  * @param {Parameters} p
  */
 export function slatbedLayout(p) {
-  const width = p.mattressWidth + 2 * p.reveal;
-  const length = p.mattressLength + p.reveal;
+  /** Rail box, outside faces. */
+  const boxW = p.mattressWidth + 2 * p.reveal;
+  const length = p.mattressLength + 2 * p.reveal;
+  /** Overall width: the foot legs stand outside the side rails. */
+  const width = boxW + 2 * p.leg;
   const tan = Math.tan(p.headboardTilt * DEG);
   const railZ = p.deckHeight - p.railHeight;
-  /** Back edge of the posts at height z: flush with the head rail at the rail tops. */
-  const backY = (z) => length + (z - p.deckHeight) * tan;
+  /** Back edge of the posts at height z: plumb to the rail tops, leaning above. */
+  const backY = (z) => length + Math.max(0, z - p.deckHeight) * tan;
   const slatZ0 = p.deckHeight + p.slatRise;
   const slatZ1 = p.height - p.top;
   const pitch = (slatZ1 - slatZ0) / p.slats;
   const deckZ = p.deckHeight - SLATBED_DECK.drop - SLATBED_DECK.h;
   const sideRailL = length - p.postDepth;
+  /** How far the foot leg's centre line travels toward the head, floor to rail top. */
+  const legRake = p.deckHeight * Math.tan(p.legSplay * DEG);
   return {
     width,
+    boxW,
     length,
     /** Underside of the rails: the clearance under the bed. */
     railZ,
     backY,
     /** Overall length, the leaning headboard included. */
-    overallLength: Math.max(length, backY(p.height)),
+    overallLength: backY(p.height),
     sideRailL,
-    /** How far the post's foot reaches forward of where the side rail ends. */
-    postFootForward: p.postFoot + p.deckHeight * tan - p.postDepth,
+    legRake,
+    /** Clear opening for the mattress between the rails. */
+    openW: boxW - 2 * p.rail,
+    openL: length - 2 * p.rail,
     slatZ0,
     slatPitch: pitch,
     slatGap: pitch - SLATBED_SLAT.h,
-    /** Each headboard slat's length: post to mullion. */
-    slatW: (width - 3 * p.side) / 2,
+    /** Headboard slat length: outer post to outer post. */
+    slatW: width - 2 * p.side,
     deckZ,
     mattressTop: deckZ + SLATBED_DECK.h + p.mattressThickness,
     deckPitch: (sideRailL - p.rail - SLATBED_DECK.w) / (SLATBED_DECK.count - 1),
     drawerH: railZ - 30,
-    /** Clear floor between the foot legs for the drawers. */
-    drawerZone: width - 2 * (p.rail + p.leg) - 50,
+    /** Clear floor between the side rails for the drawers. */
+    drawerZone: boxW - 2 * p.rail - 50,
   };
 }
 
@@ -1436,24 +1481,36 @@ function slatbedIssues(d) {
     warnings.push(
       `Headboard slats are ${Math.round(l.slatGap)} mm apart (${SLATBED_MIN_GAP} mm or more). Use fewer slats or a taller headboard.`,
     );
-  if (p.legFoot > p.leg)
+  if (p.reveal < p.rail)
     warnings.push(
-      "Foot legs are larger at the floor than at the top. Set the floor section to the leg section or less.",
+      `Mattress opening is ${Math.round(l.openW)} mm wide, narrower than the mattress. Set the rail's outer face beyond the mattress to the rail thickness or more.`,
+    );
+  if (p.legFoot > p.legTop)
+    warnings.push(
+      "Foot legs are wider at the floor than at the rail top. Set the floor width to the rail-top width or less.",
+    );
+  if (SLATBED_CLEAT.h > p.railHeight - SLATBED_DECK.drop - SLATBED_DECK.h)
+    warnings.push(
+      `Slat cleats hang below the rails. Use a rail ${Math.ceil(SLATBED_CLEAT.h + SLATBED_DECK.drop + SLATBED_DECK.h)} mm tall or more.`,
+    );
+  if (p.postTop < SLATBED_TOP_DEPTH)
+    warnings.push(
+      `Head posts are narrower at the top than the ${Math.round(SLATBED_TOP_DEPTH)} mm top rail. Widen the post top.`,
+    );
+  if (p.side > p.leg + p.rail)
+    warnings.push(
+      "Head posts are thicker than the foot leg and rail together and would press into the mattress. Reduce the post thickness.",
     );
   if (p.postFoot > p.postDepth || p.postTop > p.postDepth)
     warnings.push(
       "Head posts are widest at the rails. Set the floor and top widths to the width at the rails or less.",
-    );
-  if (l.postFootForward > 0)
-    warnings.push(
-      `Head post feet reach ${Math.round(l.postFootForward)} mm forward of the rail joint. Reduce the lean or the post's floor width.`,
     );
   if (
     p.drawers > 0 &&
     p.drawers * p.drawerWidth + (p.drawers - 1) * 50 > l.drawerZone
   )
     warnings.push(
-      "Storage drawers are wider than the space between the foot legs. Narrow them or use fewer.",
+      "Storage drawers are wider than the space between the side rails. Narrow them or use fewer.",
     );
   if (p.drawers > 0 && l.railZ < 150)
     warnings.push(
@@ -2391,10 +2448,12 @@ function slatbedParts(p, add) {
   const l = slatbedLayout(p);
   const W = l.width;
   const L = l.length;
-  add("Foot rail", "oak", 0, 0, l.railZ, W, p.rail, p.railHeight);
+  /** Outside face of the left side rail. */
+  const x0 = p.leg;
+  add("Foot rail", "oak", x0, 0, l.railZ, l.boxW, p.rail, p.railHeight);
   for (const [side, x] of /** @type {const} */ ([
-    ["Left", 0],
-    ["Right", W - p.rail],
+    ["Left", x0],
+    ["Right", W - p.leg - p.rail],
   ]))
     add(
       `${side} side rail`,
@@ -2416,79 +2475,74 @@ function slatbedParts(p, add) {
     W - 2 * p.side,
     p.rail,
     p.railHeight,
+    "Runs post to post; let into the centre post",
   );
-  // Bed slats on cleats, a centre spine and two centre legs under it.
-  const cleat = 19.05;
-  const cleatZ = l.deckZ - 38.1;
+  // Bed slats on side cleats and a centre beam.
   const innerL = l.sideRailL - p.rail;
+  const inner = x0 + p.rail;
   for (const [side, x] of /** @type {const} */ ([
-    ["Left", p.rail],
-    ["Right", W - p.rail - cleat],
+    ["Left", inner],
+    ["Right", W - inner - SLATBED_CLEAT.w],
   ]))
     add(
       `${side} slat cleat`,
       "drawer",
       x,
       p.rail,
-      cleatZ,
-      cleat,
+      l.deckZ - SLATBED_CLEAT.h,
+      SLATBED_CLEAT.w,
       innerL,
-      38.1,
-      "Secondary hardwood cleat screwed to the side rail",
+      SLATBED_CLEAT.h,
+      "5/8 x 2 1/2 in secondary hardwood cleat screwed to the side rail",
     );
-  const spineW = 38.1;
-  const spineH = 76.2;
-  const spineZ = l.deckZ - spineH;
   add(
-    "Centre spine",
+    "Centre beam",
     "drawer",
-    (W - spineW) / 2,
+    (W - SLATBED_BEAM.w) / 2,
     p.rail,
-    spineZ,
-    spineW,
+    l.deckZ - SLATBED_BEAM.h,
+    SLATBED_BEAM.w,
     innerL,
-    spineH,
-    "Centre support under the slats; hangers at the foot and head pending",
+    SLATBED_BEAM.h,
+    "Foot rail to centre post on metal hangers; the model file shows no centre legs, confirm for the shop build",
   );
-  for (const [name, y] of /** @type {const} */ ([
-    ["Centre leg (foot)", p.rail + innerL / 3],
-    ["Centre leg (head)", p.rail + (2 * innerL) / 3],
-  ]))
-    add(name, "drawer", (W - spineW) / 2, y, 0, spineW, spineW, spineZ);
   for (let k = 0; k < SLATBED_DECK.count; k++)
     add(
       `Bed slat ${k + 1}`,
       "drawer",
-      p.rail + cleat,
+      inner,
       p.rail + k * l.deckPitch,
       l.deckZ,
-      W - 2 * (p.rail + cleat),
+      l.openW,
       SLATBED_DECK.w,
       SLATBED_DECK.h,
-      "3/4 x 3 in secondary hardwood slat",
+      "5/8 x 2 in secondary hardwood slat, rail to rail on the cleats",
     );
-  // Foot legs: slim, tapered, under the foot corners.
-  for (const [name, cx] of /** @type {const} */ ([
-    ["Foot left leg", p.rail + p.leg / 2],
-    ["Foot right leg", W - p.rail - p.leg / 2],
+  // Foot legs: flat boards outside the side rails, raked toward the head.
+  for (const [name, x] of /** @type {const} */ ([
+    ["Foot left leg", 0],
+    ["Foot right leg", W - p.leg],
   ])) {
-    const cy = p.rail + p.leg / 2;
+    const cx = x + p.leg / 2;
+    const cy = p.legInset + p.legFoot / 2;
+    /** @type {Frustum} */
+    const f = {
+      foot: [cx, cy, p.leg, p.legFoot],
+      top: [cx, cy + l.legRake, p.leg, p.legTop],
+    };
+    const b = frustumBox(f, 0, p.deckHeight);
     const part = add(
       name,
       "oak",
-      cx - p.leg / 2,
-      cy - p.leg / 2,
-      0,
-      p.leg,
-      p.leg,
-      l.railZ,
-      "Tapered leg under the rail corner; fixing pending",
+      b.x,
+      b.y,
+      b.z,
+      b.w,
+      b.d,
+      b.h,
+      "Board leg on the outside face of the side rail, floor to rail top; fixing pending",
     );
-    if (part && p.legFoot !== p.leg)
-      part.frustum = {
-        foot: [cx, cy, p.legFoot, p.legFoot],
-        top: [cx, cy, p.leg, p.leg],
-      };
+    if (part) part.frustum = f;
   }
   // Head posts: one board each, drawn as a lower and an upper tapered solid.
   /** @param {number} z @param {number} depth @returns {[number, number]} centre y and depth */
@@ -2531,62 +2585,85 @@ function slatbedParts(p, add) {
       if (part) part.frustum = f;
     }
   }
-  // Headboard between the posts, following the lean.
-  const hbW = W - 2 * p.side;
+  // Centre post: thinner, cut around the head rail so the mattress reaches it.
   const topZ = p.height - p.top;
+  const ccx = W / 2;
+  for (const [name, frustum, z, h, note] of /** @type {const} */ ([
+    [
+      "Centre post (floor to rails)",
+      {
+        foot: [ccx, ...section(0, p.postFoot)],
+        top: [ccx, ...section(l.railZ, p.postDepth)],
+      },
+      0,
+      l.railZ,
+      "Under the head rail; carries the centre beam",
+    ],
+    [
+      "Centre post (rails to top rail)",
+      {
+        foot: [ccx, ...section(p.deckHeight, p.rail)],
+        top: [ccx, ...section(topZ, Math.min(p.postTop, SLATBED_TOP_DEPTH))],
+      },
+      p.deckHeight,
+      topZ - p.deckHeight,
+      "One board with the lower length in the model file; here it is no deeper than the head rail at the rails so the mattress reaches the rail. Notched for the slats",
+    ],
+  ])) {
+    const [fc, fd] = [frustum.foot[1], frustum.foot[2]];
+    const [tc, td] = [frustum.top[1], frustum.top[2]];
+    /** @type {Frustum} */
+    const f = {
+      foot: [ccx, fc, SLATBED_CENTRE, fd],
+      top: [ccx, tc, SLATBED_CENTRE, td],
+    };
+    const b = frustumBox(f, z, h);
+    const part = add(name, "oak", b.x, b.y, b.z, b.w, b.d, b.h, note);
+    if (part) part.frustum = f;
+  }
+  // Headboard between the outer posts, following the lean.
   add(
     "Headboard top rail",
     "oak",
     p.side,
-    l.backY(topZ) - SLATBED_SLAT.d,
+    l.backY(topZ) - SLATBED_TOP_DEPTH,
     topZ,
-    hbW,
-    SLATBED_SLAT.d,
+    l.slatW,
+    SLATBED_TOP_DEPTH,
     p.top,
     "Leans with the posts; drawn upright at its lower edge",
   );
-  const mullion = add(
-    "Headboard mullion",
-    "oak",
-    (W - p.side) / 2,
-    Math.min(l.backY(p.deckHeight), l.backY(topZ)) - SLATBED_SLAT.d,
-    p.deckHeight,
-    p.side,
-    Math.abs(l.backY(topZ) - l.backY(p.deckHeight)) + SLATBED_SLAT.d,
-    topZ - p.deckHeight,
-    "Centre upright from the head rail to the top rail",
-  );
-  if (mullion)
-    mullion.frustum = {
-      foot: [
+  for (let k = 0; k < p.slats; k++) {
+    const z =
+      l.slatZ0 + k * l.slatPitch + (l.slatPitch - SLATBED_SLAT.rise) / 2;
+    const back = l.backY(z) - SLATBED_SLAT.inset;
+    /** @type {Frustum} */
+    const f = {
+      foot: [W / 2, back - SLATBED_SLAT.cut / 2, l.slatW, SLATBED_SLAT.cut],
+      top: [
         W / 2,
-        l.backY(p.deckHeight) - SLATBED_SLAT.d / 2,
-        p.side,
-        SLATBED_SLAT.d,
-      ],
-      top: [W / 2, l.backY(topZ) - SLATBED_SLAT.d / 2, p.side, SLATBED_SLAT.d],
-    };
-  for (const [side, x] of /** @type {const} */ ([
-    ["Left", p.side],
-    ["Right", (W + p.side) / 2],
-  ]))
-    for (let k = 0; k < p.slats; k++) {
-      const z = l.slatZ0 + k * l.slatPitch + l.slatGap / 2;
-      add(
-        `${side} headboard slat ${k + 1}`,
-        "oak",
-        x,
-        l.backY(z) - SLATBED_SLAT.d,
-        z,
+        back - SLATBED_SLAT.run - SLATBED_SLAT.cut / 2,
         l.slatW,
-        SLATBED_SLAT.d,
-        SLATBED_SLAT.h,
-        "5/8 x 1 in slat let into the post and mullion; mortise detail pending",
-      );
-    }
+        SLATBED_SLAT.cut,
+      ],
+    };
+    const b = frustumBox(f, z, SLATBED_SLAT.rise);
+    const part = add(
+      `Headboard slat ${k + 1}`,
+      "oak",
+      b.x,
+      b.y,
+      b.z,
+      b.w,
+      b.d,
+      b.h,
+      "7/16 x 1 7/8 in louvre blade pitched 30°, one length post to post through the centre post; housing detail pending",
+    );
+    if (part) part.frustum = f;
+  }
   // Rolling storage drawers under the foot.
   const span = p.drawers * p.drawerWidth + (p.drawers - 1) * 50;
-  const zone0 = p.rail + p.leg + 25;
+  const zone0 = p.leg + p.rail + 25;
   const step =
     p.drawers > 1
       ? (l.drawerZone - span) / (p.drawers - 1) + p.drawerWidth + 50
@@ -2760,9 +2837,9 @@ export function renderPrompt(d) {
       p.drawers === 0
         ? "Open floor under the bed, no drawers."
         : `Exactly ${p.drawers} low wooden storage ${p.drawers === 1 ? "box" : "boxes"} on the floor under the foot rail, ${p.drawers === 1 ? "its" : "each"} plain slab front ${inchText(p.drawerWidth)} wide with one small recessed wood pull.`;
-    return `Photorealistic interior product visualization of a premium MODERNCRE8VE platform bed with a slatted headboard. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Bed ${inchText(l.width)} wide and ${inchText(l.overallLength)} long overall, headboard top ${inchText(p.height)} above the floor. A plain rail box of boards ${inchText(p.railHeight)} tall, its top edge ${inchText(p.deckHeight)} above the floor with ${inchText(l.railZ)} of open space beneath; the mattress sits down inside the rails, plain white bedding. The headboard is an open louvre: a top rail, one centre upright, and exactly ${p.slats} slim horizontal slats on each side of it with open gaps between them, the wall visible through the gaps${p.headboardTilt ? `; the whole headboard leans back about ${p.headboardTilt}°` : ""}. At each head corner one wide flat board post runs from the floor to the top of the headboard, widest (${inchText(p.postDepth)}) where the side rail meets it and narrowing toward the floor and toward the top. At the foot, two slim square tapered legs under the corners. ${storage} Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
+    return `Photorealistic interior product visualization of a premium MODERNCRE8VE platform bed with a slatted headboard. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Bed ${inchText(l.width)} wide and ${inchText(l.overallLength)} long overall, headboard top ${inchText(p.height)} above the floor. A plain rail box of boards ${inchText(p.railHeight)} tall, its top edge ${inchText(p.deckHeight)} above the floor with ${inchText(l.railZ)} of open space beneath; the mattress sits down inside the rails, plain white bedding. The headboard is an open louvre: a top rail over exactly ${p.slats} slim angled slats, each one long piece running the full width, open gaps between them with the wall visible through${p.headboardTilt ? `; the whole headboard leans back about ${Math.round(p.headboardTilt)}°` : ""}. Exactly three flat board posts carry it, one at each head corner and a thinner one at the centre, each from the floor to the top of the headboard: edge-on from the foot, ${inchText(p.postDepth)} wide from the side at the rails, narrowing toward the floor and the top. No legs under the foot corners: one flat board leg is fixed to the outside face of each side rail about ${inchText(p.legInset)} in from the foot end, thin from the front, ${inchText(p.legTop)} wide at the rail and narrower at the floor${p.legSplay ? ", raked so its foot sits nearer the foot of the bed" : ""}. ${storage} Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
       0,
-      1700,
+      1900,
     );
   }
   if (formOf(d) === "credenza") {

@@ -37,7 +37,7 @@ If fal tools are missing or return 401, ask the user to run `/mcp`, choose **fal
    - cane inserts and leather pulls (cabinet form); apron-form fronts have no hardware
    - faceted form: door count, facet columns per door (triangular facets that meet in a V between a pair of doors), no handles, the stand's two tapered slab ends
    - credenza form: door count, all doors the same width and no drawers showing outside, one small flush pull per door, four board legs set in from the ends, tapering and leaning toward the ends, the rail under the case
-   - slatbed form: headboard slat count each side of the one centre upright, open gaps, the lean, one wide board post per head corner from floor to headboard top, two slim foot legs, storage drawer count under the foot, rails with open space beneath
+   - slatbed form: headboard slat count (full-width angled slats, not split at the centre), open gaps, the lean, three board posts from floor to headboard top (one per head corner, a thinner one at the centre), no legs under the foot corners but one raked board leg outside each side rail set in from the foot, storage drawer count under the foot, rails with open space beneath
 
    Renders don't lock geometry. A good-looking image with the wrong drawer count is a failed render.
 

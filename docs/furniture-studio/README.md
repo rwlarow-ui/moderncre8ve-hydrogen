@@ -52,7 +52,7 @@ Forms taken from an existing product instead of a sketch:
 | Form | Source | In the studio |
 |------|--------|---------------|
 | Credenza on a splayed leg base | The Haven credenza (product listing, the owner's dimension sheet, product photo) | **Yes** — `credenza` form (no build pack yet) |
-| Slat-headboard platform bed | The Warwick bed (product listing, three product photos from the owner) | **Yes** — `slatbed` form (no build pack yet) |
+| Slat-headboard platform bed | The Warwick bed (product listing, the owner's GLB model, three product photos) | **Yes** — `slatbed` form (no build pack yet) |
 
 ## Index
 
@@ -188,36 +188,63 @@ splay, slide spacers that clear the hinges, and a shop build pack.
 
 Sources: the product listing (queen 86 L x 64 W x 37 H in, king 86 x 80 x
 37 in, 10 in clear under the bed, 15 in from the floor to the top of the
-footboard and side rails) and three product photos the owner supplied on
-2026-12-05. The Rhino model has not been measured. Everything the listing
-does not state is read off the photos: the 5 in rail follows from 15 in less
-10 in, but the post widths (6 in at the rails, 3 in at the floor, 2 1/2 in at
-the top), the 10 degree lean, the 11 slats each side, the 2 1/2 in top rail
-and the leg sections are estimates.
+footboard and side rails), three product photos, and the owner's 3D model
+`The Warwick.glb` from Google Drive, measured on 2026-12-05.
 
-A rail box holds the mattress on 14 bed slats, which rest on a cleat inside
-each side rail and a centre spine on two legs. Two slim tapered legs stand
-under the foot corners. At the head, each corner has one wide board post from
-the floor to the top of the headboard. It is widest where the side rail
-meets it, narrows to the floor and to the top, and its back edge leans back
-by `headboardTilt` (flush with the head rail at the rail tops). Between the
-posts are a top rail, a centre mullion and `slats` horizontal slats each
-side, stepping back with the lean. The seed has no storage drawers (owner, 2026-12-05): the space under the bed
-is open, as the listing describes it. `drawers` can still be set to 1 or 2
-for the rolling storage boxes shown in the photos.
+The two sources disagree on size, and the owner's rule (2026-12-05) is:
+**construction from the GLB, sizes from the listing.** The GLB is a king-size
+file, 85 1/4 in wide, 84 7/16 in long and 36 1/2 in tall, with rails 5 3/4 in
+tall whose tops are 14 in off the floor, and an opening between the rails of
+81 1/4 x 74 5/8 in, too short for an 80 in mattress. So the seed keeps the
+listing's 64 x 86 x 37 in, 15 in rail top and 10 in clearance (a 5 in rail),
+and takes these from the GLB:
 
-Seed (queen): frame 64 x 82 in (1626 x 2083 mm), 86 in (2181 mm) long
-overall with the lean, headboard top 37 in (940 mm), rails 5 in (127 mm)
-tall with 10 in (254 mm) clear beneath. Change `mattressWidth` to 1930 for
-the king (80 in wide). The seed's cost allowances are placeholders.
+| Part | From the GLB |
+|------|--------------|
+| Head posts | 1 5/8 in thick boards, floor to headboard top: 4 11/16 in wide at the rails, 2 9/16 in at the floor, 3 in at the top |
+| Centre post | a third post at the centre, 1 1/16 in thick |
+| Headboard slats | 10 louvre blades, 7/16 x 1 7/8 in, pitched about 30 degrees, each one length through the centre post |
+| Top rail | 2 7/8 in tall, 2 11/16 in deep |
+| Lean | about 10 1/2 degrees at the posts (10.3 in the seed, which lands the length on 86 in) |
+| Foot legs | 1 in boards on the outside of the side rails, 6 1/8 in in from the foot at the floor, 4 3/16 in wide at the rail top and 2 5/16 in at the floor, raked about 19 degrees toward the head |
+| Bed slats | 10 slats, 5/8 x 2 in, on 5/8 x 2 1/2 in cleats and a 4 x 2 in centre beam; no centre legs |
+
+Keeping the listing length changes three things from the GLB, where the
+head posts stand behind the head rail and add about 4 in:
+
+- The corner posts stand in line with the side rails, their backs flush with
+  the head rail at the rail tops, and lean back only above the rails.
+- The centre post is no deeper than the head rail between the rail top and
+  the mattress, so the mattress reaches the rail. Below the rail it is a
+  full-depth board that carries the centre beam.
+- The bed slats sit 1 3/4 in below the rail tops (2 5/16 in in the GLB), so
+  the cleats stay inside the shorter 5 in rail.
+
+A queen mattress fits the opening between the rails exactly (60 x 80 in),
+with no clearance. The posts' outer faces line up with the foot legs' outer
+faces, which is what makes the bed 64 in wide. The seed has no storage
+drawers (owner, 2026-12-05): the space under the bed is open, as the listing
+describes it. `drawers` can still be set to 1 or 2 for the rolling storage
+boxes shown in the photos.
+
+Seed (queen): 64 in (1626 mm) wide over the foot legs and posts, rail box
+62 x 82 in (1575 x 2083 mm), 86 in (2184 mm) long overall with the lean,
+headboard top 37 in (940 mm), rails 5 in (127 mm) tall with 10 in (254 mm)
+clear beneath. Change `mattressWidth` to 1930 for the king (80 in wide). The
+seed's cost allowances are placeholders.
 
 Blocking checks: under 100 mm clear beneath the rails, headboard slats less
-than 6 mm apart or with no room, foot legs or posts that flare the wrong
-way, post feet that reach forward of the rail joint, storage drawers wider
-than the space between the foot legs or under rails less than 150 mm off the
-floor. Advisory: a headboard that rises less than 150 mm above the mattress.
+than 6 mm apart or with no room, a mattress opening narrower than the
+mattress, foot legs or posts that flare the wrong way, posts thicker than
+the foot leg and rail together or narrower at the top than the top rail,
+slat cleats that hang below the rails, storage drawers wider than the space
+between the side rails or under rails less than 150 mm off the floor.
+Advisory: a headboard that rises less than 150 mm above the mattress.
 
-Not modelled yet: the post as a single shaped board (it is listed as a lower
-and an upper length for the drawing), the bevels on the post and top rail,
-slat mortises, bed-rail fasteners, drawer pulls and casters, and a shop build
-pack. The top rail and slats are drawn upright, stepped along the lean.
+Not modelled yet: each post as a single shaped board (it is listed as a lower
+and an upper length for the drawing), the rounded post tops and the bevel on
+the top rail, the slat housings and the notches in the centre post, the metal
+slat brackets and beam hangers the GLB shows, bed-rail fasteners, drawer
+pulls and casters, and a shop build pack. The top rail is drawn upright; the
+slats are drawn pitched, stepped along the lean. The GLB itself is not in the
+repo (72 MB).
