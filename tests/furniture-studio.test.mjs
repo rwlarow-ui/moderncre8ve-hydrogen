@@ -821,14 +821,75 @@ test("panel bed seed: the queen Bosco, 64 in wide and 36 in tall, with two side 
   // headboard = 26. Each nightstand: 5 case panels, drawer front, 4 drawer
   // box parts, 2 trestles of 3 = 16.
   assert.equal(parts.length, 26 + 2 * 16);
+  // A trestle's stretcher or apron is cut to its legs' lean, so their
+  // bounding boxes overlap; those pairs are checked edge to edge below.
+  const trestle = (label) =>
+    / (left|right) leg$| stretcher$| apron$/.test(label)
+      ? label.replace(/ (left leg|right leg|stretcher|apron)$/, "")
+      : undefined;
   for (let i = 0; i < parts.length; i++)
-    for (let j = i + 1; j < parts.length; j++)
+    for (let j = i + 1; j < parts.length; j++) {
+      const [a, b] = [trestle(parts[i].label), trestle(parts[j].label)];
+      if (a && a === b) continue;
       assert.ok(
         !overlap(parts[i], parts[j]),
         `${parts[i].label} overlaps ${parts[j].label}`,
       );
+    }
   for (const part of parts)
     assert.ok(part.x >= -1e-9 && part.x + part.w <= l.width + 1e-9, part.label);
+  // Each stretcher or apron meets its legs' inside edges, top and bottom.
+  for (const [name, rail] of [
+    ["Foot", "stretcher"],
+    ["Head", "stretcher"],
+    ["Left nightstand front", "apron"],
+    ["Right nightstand back", "apron"],
+  ]) {
+    const r = find(parts, `${name} ${rail}`);
+    for (const [side, sign] of [
+      ["left", 1],
+      ["right", -1],
+    ]) {
+      const leg = find(parts, `${name} ${side} leg`);
+      const t = (r.z - leg.z) / leg.h;
+      /** The leg's inside edge and the rail's end at the rail's bottom and top. */
+      const inside = (e) => e[0] + (sign * e[2]) / 2;
+      const end = (e) => e[0] - (sign * e[2]) / 2;
+      const { foot, top } = leg.frustum;
+      assert.ok(near(end(r.frustum.top), inside(top)), `${name} ${side}`);
+      assert.ok(
+        near(
+          end(r.frustum.foot),
+          inside(foot) + t * (inside(top) - inside(foot)),
+        ),
+        `${name} ${side}`,
+      );
+      assert.equal(r.frustum.foot[3], leg.frustum.foot[3]);
+    }
+  }
+  // Nightstand base, from the nightstand listing's photos: board legs 3 3/4
+  // in wide under the case tapering to 1 7/8 in at the floor, 1 1/2 in thick,
+  // the outside edge raked out 10.5°, the foot still inside the case side; a
+  // 2 1/4 in apron between each pair.
+  const sLeg = find(parts, "Left nightstand front left leg");
+  assert.deepEqual(
+    [sLeg.frustum.top[2], sLeg.frustum.foot[2], sLeg.frustum.top[3]],
+    [95.25, 47.625, 38.1],
+  );
+  const outer = (e) => e[0] - e[2] / 2;
+  assert.ok(
+    near(
+      Math.atan((outer(sLeg.frustum.top) - outer(sLeg.frustum.foot)) / sLeg.h) *
+        (180 / Math.PI),
+      10.5,
+    ),
+  );
+  assert.ok(near(outer(sLeg.frustum.top), 47.625));
+  assert.ok(outer(sLeg.frustum.foot) > 0);
+  assert.ok(l.standFootInset > 0);
+  assert.equal(find(parts, "Left nightstand front apron").h, 57.15);
+  // The bed keeps its own slimmer legs.
+  assert.equal(find(parts, "Foot left leg").frustum.top[2], p.legTop);
   // Headboard: one panel between the side rails, from the rail underside to
   // 36 in, its face leaning 10° back and the blank thinning toward the top.
   const hb = find(parts, "Headboard panel");
@@ -879,8 +940,9 @@ test("panel bed seed: the queen Bosco, 64 in wide and 36 in tall, with two side 
   const front = find(parts, "Left nightstand drawer front");
   assert.ok(front.z - find(parts, "Left nightstand bottom").z > 200);
   assert.equal(costEstimate(PANELBED_SEED).drawers, 2);
-  // Each nightstand back has a 1 3/4 in cable hole through it, centred in
-  // the open shelf under the drawer: a closed mesh, less wood than the blank.
+  // Each nightstand back has a 1 3/4 in cable hole through it, centred across
+  // the open shelf under the drawer and high in it, as the listing's photos
+  // show: a closed mesh, less wood than the blank.
   const bottom = find(parts, "Left nightstand bottom");
   for (const side of ["Left", "Right"]) {
     const back = find(parts, `${side} nightstand back`);
@@ -895,7 +957,7 @@ test("panel bed seed: the queen Bosco, 64 in wide and 36 in tall, with two side 
     );
     assert.equal(ring.length, 24);
     const cx = back.x + back.w / 2;
-    const cz = bottom.z + p.case + l.shelfH / 2;
+    const cz = bottom.z + p.case + 0.72 * l.shelfH;
     for (const [x, , z] of ring)
       assert.ok(near(Math.hypot(x - cx, z - cz), 44.45 / 2));
     assert.ok(Math.max(...ring.map((v) => v[2])) < front.z);

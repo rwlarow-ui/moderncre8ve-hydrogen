@@ -91,11 +91,18 @@ Open points for the owner:
   the case sides (the GLB laps it over them); the 12 bed slats are spaced
   evenly (the GLB leaves about 7 in open at the head); the slat ledge is a
   separate strip (the GLB draws it as one piece with the rail).
-- **Cable hole.** Each nightstand back has a 1 3/4 in (44 mm) round hole
-  through it, centred in the open shelf, as the product photos show. The size
-  and position are not measured from a built piece. It is real geometry in the
-  drawings and the CAD study exports; it is left out when the open shelf is
-  under 3 1/4 in (83 mm) tall.
+- **Nightstand base and cable hole: from the listing photos, not measured.**
+  The GLB draws the nightstands on the bed's slim legs. The photos of the
+  nightstand's own listing ("Mid-Century Modern Walnut Nightstand") show two
+  trestles of board legs, about 3 3/4 in (95 mm) wide under the case tapering
+  to 1 7/8 in (48 mm) at the floor, 1 1/2 in (38 mm) thick, the outside edge
+  raked out about 10.5 degrees, with a 2 1/4 in (57 mm) apron pegged between
+  each pair. The model follows the photos; the sizes are scaled from them by
+  eye. Each back has a 1 3/4 in (44 mm) round cable hole, centred across the
+  open shelf and high in it. It is left out when the open shelf is under about
+  5 3/4 in (147 mm) tall.
+- **Nightstand size.** That listing gives 17 W x 18 D x 26 H in; the GLB gives
+  16 9/16 x 15 7/8 x 24 7/8 in. The seed follows the GLB.
 - Costs are placeholders.
 
 ## Index

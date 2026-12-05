@@ -695,7 +695,7 @@ export const PANELBED_SEED = {
   form: "panelbed",
   name: "Bosco bed with side tables",
   brief:
-    "The Bosco: a mid-century modern MODERNCRE8VE bed in solid walnut. The mattress sits down inside a plain rail box. The headboard is one solid walnut panel that leans gently back and thins toward its top edge. Tapered legs splay out to the sides under a straight stretcher at the foot and the head.\n\nSold with two matching side tables: one drawer over an open shelf, on the same splayed legs.",
+    "The Bosco: a mid-century modern MODERNCRE8VE bed in solid walnut. The mattress sits down inside a plain rail box. The headboard is one solid walnut panel that leans gently back and thins toward its top edge. Tapered legs splay out to the sides under a straight stretcher at the foot and the head.\n\nSold with two matching side tables: one drawer over an open shelf, on wide board legs that taper to the floor and lean out to the sides.",
   wood: "Solid American black walnut",
   finish: "Three-part oil and wax finish",
   cane: "None",
@@ -1698,11 +1698,23 @@ const PANELBED_BEAM = { w: 142.875, h: 25.4, leg: 31.75 };
 const PANELBED_FIT = 12.7;
 /** Top outside edge of a bed leg, in from the rail's outside face (1 11/16 in). */
 const PANELBED_LEG_SIDE = 42.8625;
-/** Nightstand: leg height, leg inset from the case sides and from its front and back. */
+/**
+ * Nightstand. Its base follows the product photos of the nightstand listing,
+ * not the 3D file (which draws the bed's slim legs): two trestles of wide
+ * board legs that taper to the floor, a short apron between each pair.
+ */
 const PANELBED_STAND = {
+  /** Leg height; the leg's top outside edge in from the case side; trestles in from the front and back. */
   legH: 179.3875,
-  legSide: 36.5125,
+  legSide: 47.625,
   legEnd: 19.05,
+  /** Board leg: width under the case and at the floor, thickness, and how far its outside edge rakes out (degrees). */
+  legTop: 95.25,
+  legFoot: 47.625,
+  leg: 38.1,
+  legRake: 10.5,
+  /** Apron between each pair of legs, tight under the case. */
+  apron: 57.15,
   /** Drawer front height and thickness; drawer box depth, front included. */
   frontH: 200.025,
   front: 19.05,
@@ -1711,8 +1723,9 @@ const PANELBED_STAND = {
   box: 12.7,
   runner: 12.7,
   gap: 3.175,
-  /** Cable hole through the back, centred in the open shelf (1 3/4 in), and the least wood left around it. */
+  /** Cable hole through the back (1 3/4 in), centred across the open shelf and this share of the way up it, and the least wood left around it. */
   cable: 44.45,
+  cableRise: 0.72,
   cableEdge: 19.05,
 };
 
@@ -1733,7 +1746,10 @@ export function panelbedLayout(p) {
   /** Left rail's outside face: a left nightstand shifts the bed to the right. */
   const x0 = stands > 0 ? p.standWidth + p.standGap : 0;
   const legRun = railZ * Math.tan(p.legSplay * DEG);
-  const standRun = PANELBED_STAND.legH * Math.tan(p.legSplay * DEG);
+  /** A nightstand foot's centre sits this far outside its top's centre. */
+  const standRun =
+    PANELBED_STAND.legH * Math.tan(PANELBED_STAND.legRake * DEG) +
+    (PANELBED_STAND.legTop - PANELBED_STAND.legFoot) / 2;
   const caseH = p.standHeight - PANELBED_STAND.legH;
   const shelfH =
     caseH - 2 * p.case - PANELBED_STAND.frontH - 2 * PANELBED_STAND.gap;
@@ -1761,8 +1777,12 @@ export function panelbedLayout(p) {
     /** How far a leg's foot sits outside its top, and the foot's outside edge in from the rail face. */
     legRun,
     footInset: PANELBED_LEG_SIDE + p.legTop / 2 - legRun - p.legFoot / 2,
+    standRun,
     standFootInset:
-      PANELBED_STAND.legSide + p.legTop / 2 - standRun - p.legFoot / 2,
+      PANELBED_STAND.legSide +
+      PANELBED_STAND.legTop / 2 -
+      standRun -
+      PANELBED_STAND.legFoot / 2,
     /** Back of the nightstands: in line with the back of the headboard at the rails. */
     standBack: length - p.rail + p.headboardFoot,
     caseH,
@@ -1770,7 +1790,10 @@ export function panelbedLayout(p) {
     shelfH,
     /** Cable hole diameter in each nightstand back; 0 when the open shelf or the back is too small for it. */
     cable:
-      Math.min(shelfH, p.standWidth - 2 * p.case) >=
+      Math.min(
+        2 * (1 - PANELBED_STAND.cableRise) * shelfH,
+        p.standWidth - 2 * p.case,
+      ) >=
       PANELBED_STAND.cable + 2 * PANELBED_STAND.cableEdge
         ? PANELBED_STAND.cable
         : 0,
@@ -3036,22 +3059,26 @@ function slatbedParts(p, add) {
 }
 
 /**
- * A leg trestle: two tapered legs under a stretcher, floor to `h`. The legs'
- * top outside edges are at `xa` and `xb`; their feet splay out past them.
- * @param {Parameters} p @param {ReturnType<typeof partAdder>} add
- * @param {string} name @param {number} xa @param {number} xb @param {number} y @param {number} h
+ * A pair of legs splayed out to the sides with a stretcher between them, tight
+ * under the piece: the bed's trestles and the nightstands'. The stretcher's
+ * ends follow the legs' inside edges.
+ * @param {ReturnType<typeof partAdder>} add @param {string} name
+ * @param {number} xa @param {number} xb Outside edges of the leg tops.
+ * @param {number} y Front face. @param {number} h Height.
+ * @param {{legTop:number; legFoot:number; leg:number; run:number; stretcher:number; rail:string}} g
+ *   Leg width at the top and the floor, thickness, how far a foot's centre
+ *   sits outside its top's, the stretcher's height and what the notes call it.
  */
-function panelbedTrestle(p, add, name, xa, xb, y, h) {
-  const run = h * Math.tan(p.legSplay * DEG);
-  const cy = y + p.leg / 2;
+function panelbedTrestle(add, name, xa, xb, y, h, g) {
+  const cy = y + g.leg / 2;
   for (const [side, top, sign] of /** @type {const} */ ([
-    ["left", xa + p.legTop / 2, -1],
-    ["right", xb - p.legTop / 2, 1],
+    ["left", xa + g.legTop / 2, -1],
+    ["right", xb - g.legTop / 2, 1],
   ])) {
     /** @type {Frustum} */
     const f = {
-      foot: [top + sign * run, cy, p.legFoot, p.leg],
-      top: [top, cy, p.legTop, p.leg],
+      foot: [top + sign * g.run, cy, g.legFoot, g.leg],
+      top: [top, cy, g.legTop, g.leg],
     };
     const b = frustumBox(f, 0, h);
     const part = add(
@@ -3063,21 +3090,33 @@ function panelbedTrestle(p, add, name, xa, xb, y, h) {
       b.w,
       b.d,
       b.h,
-      "Tapered leg splayed out to the side; joint to the stretcher pending",
+      `Tapered leg splayed out to the side; joint to the ${g.rail} pending`,
     );
     if (part) part.frustum = f;
   }
-  add(
-    `${name} stretcher`,
+  // The legs' inside edges lean out toward the floor by this much per mm, so
+  // the stretcher is longer along its bottom edge than under the piece.
+  const lean = (g.run + (g.legTop - g.legFoot) / 2) / h;
+  const span = xb - xa - 2 * g.legTop;
+  const cx = (xa + xb) / 2;
+  /** @type {Frustum} */
+  const f = {
+    foot: [cx, cy, span + 2 * lean * g.stretcher, g.leg],
+    top: [cx, cy, span, g.leg],
+  };
+  const b = frustumBox(f, h - g.stretcher, g.stretcher);
+  const part = add(
+    `${name} ${g.rail}`,
     "oak",
-    xa + p.legTop,
-    y,
-    h - p.stretcher,
-    xb - xa - 2 * p.legTop,
-    p.leg,
-    p.stretcher,
+    b.x,
+    b.y,
+    b.z,
+    b.w,
+    b.d,
+    b.h,
     "Between the legs, tight under the piece; ends cut to the leg splay",
   );
+  if (part && lean > 0) part.frustum = f;
 }
 
 /**
@@ -3158,8 +3197,16 @@ function panelbedParts(p, add) {
     );
   const xa = x0 + PANELBED_LEG_SIDE;
   const xb = x0 + l.boxW - PANELBED_LEG_SIDE;
-  panelbedTrestle(p, add, "Foot", xa, xb, p.legInset, l.railZ);
-  panelbedTrestle(p, add, "Head", xa, xb, L - p.rail, l.railZ);
+  const bedLeg = {
+    legTop: p.legTop,
+    legFoot: p.legFoot,
+    leg: p.leg,
+    run: l.legRun,
+    stretcher: p.stretcher,
+    rail: "stretcher",
+  };
+  panelbedTrestle(add, "Foot", xa, xb, p.legInset, l.railZ, bedLeg);
+  panelbedTrestle(add, "Head", xa, xb, L - p.rail, l.railZ, bedLeg);
   // Headboard: one panel between the side rails, leaning back and thinning.
   const hbH = p.height - l.railZ;
   const cx = x0 + l.boxW / 2;
@@ -3229,14 +3276,14 @@ function panelbedParts(p, add) {
       t,
       l.caseH - 2 * t,
       l.cable
-        ? "1 3/4 in cable hole through the panel, centred in the open shelf"
+        ? "1 3/4 in cable hole through the panel, centred across the open shelf and high in it"
         : "No cable hole: the open shelf is too small for one",
     );
     if (back && l.cable)
       back.mesh = holedPanelMesh(
         back,
         sx + p.standWidth / 2,
-        z0 + t + l.shelfH / 2,
+        z0 + t + S.cableRise * l.shelfH,
         l.cable,
       );
     const frontW = p.standWidth - 2 * t - 2 * S.gap;
@@ -3290,16 +3337,23 @@ function panelbedParts(p, add) {
     );
     for (const [end, y] of /** @type {const} */ ([
       ["front", sy + S.legEnd],
-      ["back", l.standBack - S.legEnd - p.leg],
+      ["back", l.standBack - S.legEnd - S.leg],
     ]))
       panelbedTrestle(
-        p,
         add,
         `${name} ${end}`,
         sx + S.legSide,
         sx + p.standWidth - S.legSide,
         y,
         S.legH,
+        {
+          legTop: S.legTop,
+          legFoot: S.legFoot,
+          leg: S.leg,
+          run: l.standRun,
+          stretcher: S.apron,
+          rail: "apron",
+        },
       );
   }
 }
@@ -3417,7 +3471,7 @@ export function inchText(mm) {
 const panelbedStandsText = (p, l) =>
   l.stands === 0
     ? "No nightstands."
-    : `Exactly ${l.stands} matching freestanding ${l.stands === 1 ? "nightstand stands" : "nightstands stand"} beside the head of the bed${l.stands === 2 ? ", one each side" : ""}, not attached to it: a small plain square case ${inchText(p.standWidth)} wide, ${inchText(p.standDepth)} deep and ${inchText(p.standHeight)} tall overall, with exactly 1 flat drawer at the top over 1 open shelf${l.cable ? " with a small round cable hole in its back" : ""}, a small finger notch in the top edge of the drawer front and no other hardware, on four short tapered legs splayed out to the sides.`;
+    : `Exactly ${l.stands} matching freestanding ${l.stands === 1 ? "nightstand stands" : "nightstands stand"} beside the head of the bed${l.stands === 2 ? ", one each side" : ""}, not attached to it: a small plain square case ${inchText(p.standWidth)} wide, ${inchText(p.standDepth)} deep and ${inchText(p.standHeight)} tall overall, with exactly 1 flat drawer at the top over 1 open shelf${l.cable ? " with a small round cable hole in its back" : ""}, a small finger notch in the top edge of the drawer front and no other hardware, on four wide flat board legs that taper toward the floor and lean out to the sides, each pair joined by a short apron under the case.`;
 
 /**
  * Photoreal render prompt for an image model, dimensions in inches. Does not
