@@ -47,6 +47,12 @@ unchanged. Counts and angles keep plain number inputs.
 | Bench / table base with Y ends; frame profiles | 15, 10 | No |
 | Folding bar cart X-base study | 05 | No |
 
+Forms taken from an existing product instead of a sketch:
+
+| Form | Source | In the studio |
+|------|--------|---------------|
+| Credenza on a splayed leg base | The Haven credenza (product listing, the owner's dimension sheet, product photo) | **Yes** — `credenza` form (no build pack yet) |
+
 ## Index
 
 | # | File | What it shows |
@@ -139,3 +145,40 @@ per door.
 Not modelled yet: a shop build pack (door blank glue-up, CNC facet toolpath,
 case cut list), hinge boring and shelf-pin spacing, and grain direction on
 the carved faces.
+
+## The `credenza` form (from the Haven)
+
+The first form taken from a piece already in the catalog. Sources, in order
+of trust: the product listing (72 in long, 20 in deep, 36 in high; four
+sections, two with adjustable shelves and two with solid wood drawers;
+soft-close doors with integrated walnut pulls; cord cut-outs in the back),
+the owner's dimension sheet `haven Measurements.pdf` (72, 20, 18, 17 and 3/4
+with no labels: read here as a 20 in tall case in 3/4 in stock), and the
+product photo for the base. The Rhino model itself has not been measured:
+the leg sizes, the 12 in leg inset and the 28 degree splay are read off the
+photo, and which two bays hold the drawers is an assumption (the centre two).
+
+A plain case sits behind full-overlay slab doors, one bay per door, with a
+1/4 in back. The centre-most `drawerBays` bays hold `drawers` interior drawer
+boxes each, behind the doors; the other bays hold `shelves` adjustable
+shelves. The base is four board legs, `legTop` wide under the case and
+tapering to `legFoot` at the floor, set `legInset` in from the case ends and
+leaning toward the ends by `legSplay`, with a front and a rear rail between
+the leg pairs and a cross rail at each pair.
+
+Seed: 72 x 20 x 36 in (1829 x 508 x 914 mm), case 20 in (508 mm) tall on a
+16 in (406 mm) base, four doors about 17 7/8 in (453 mm) wide, legs 6 in
+(152 mm) tapering to 1 1/2 in (38 mm). The seed's cost allowances are
+placeholders, not shop figures.
+
+Blocking checks: more drawer bays than doors, leg pairs that meet in the
+middle, legs wider at the floor than at the top, base rails within 100 mm of
+the floor, drawer openings under 100 mm tall, drawer boxes under 150 mm
+wide, shelves closer than 150 mm. Advisory: a door wider than 610 mm (24 in),
+leg feet that reach past the case ends, and a case that overhangs the legs by
+more than a quarter of its width. Cost: the `slide` allowance is counted once
+per door (hinge pair) and once per drawer (runner set).
+
+Not modelled yet: the integrated pulls and the cord cut-outs (notes on the
+parts only), the shaped base rail (drawn straight), any front-to-back leg
+splay, slide spacers that clear the hinges, and a shop build pack.

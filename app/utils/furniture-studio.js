@@ -13,9 +13,9 @@
  * movement, runner machining, loads and tolerances are unresolved.
  */
 
-/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"|"mattressWidth"|"mattressLength"|"mattressThickness"|"reveal"|"deckHeight"|"railHeight"|"deck"|"legInset"|"legFoot"|"legSplay"|"headboardWidth"|"headboardHeight"|"headboardBottom"|"panel"|"standWidth"|"standDepth"|"standHeight"|"standTop"|"standGap"|"case"|"blank"|"relief"|"doors"|"facets"|"shelves"|"standFoot"|"stretcher"} ParamKey */
+/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"|"mattressWidth"|"mattressLength"|"mattressThickness"|"reveal"|"deckHeight"|"railHeight"|"deck"|"legInset"|"legFoot"|"legSplay"|"headboardWidth"|"headboardHeight"|"headboardBottom"|"panel"|"standWidth"|"standDepth"|"standHeight"|"standTop"|"standGap"|"case"|"blank"|"relief"|"doors"|"facets"|"shelves"|"standFoot"|"stretcher"|"legTop"|"drawerBays"} ParamKey */
 /** @typedef {Record<ParamKey, number>} Parameters */
-/** @typedef {"cabinet"|"apron"|"bed"|"faceted"} Form */
+/** @typedef {"cabinet"|"apron"|"bed"|"faceted"|"credenza"} Form */
 /** @typedef {{oak:number; drawer:number; cane:number; leather:number; slide:number; other:number; finish:number; hours:number; rate:number; packaging:number; contingency:number}} Costs */
 /** @typedef {{form?:Form; name:string; brief:string; wood:string; finish:string; cane:string; leather:string; parameters:Parameters; checks:Record<string, boolean>; costs:Costs}} Concept */
 /** Horizontal end of a tapered solid: centre x, centre y, size x, size y (mm). @typedef {[number, number, number, number]} RectEnd */
@@ -136,6 +136,37 @@ export const FACETED_FIELDS = [
   ["gap", "Door gap", 2, 5],
 ];
 
+/**
+ * Credenza on a splayed leg base, taken from the owner's Haven credenza
+ * (72 x 20 x 36 in on the product listing). A plain case behind full-overlay
+ * doors, one bay per door; the centre-most `drawerBays` bays hold `drawers`
+ * interior drawers each and the rest hold `shelves` adjustable shelves. The
+ * base is two pairs of board legs that taper from `legTop` under the case to
+ * `legFoot` at the floor and lean outward toward the case ends by `legSplay`,
+ * joined by rails under the case. y = 0 is the door faces.
+ * @type {ReadonlyArray<readonly [ParamKey, string, number, number]>}
+ */
+export const CREDENZA_FIELDS = [
+  ["width", "Overall width", 1000, 2500],
+  ["depth", "Overall depth (doors included)", 350, 650],
+  ["height", "Overall height", 600, 1100],
+  ["base", "Leg base height (floor to case)", 150, 500],
+  ["case", "Case thickness", 15, 25],
+  ["panel", "Door thickness", 15, 30],
+  ["doors", "Door count (one bay each)", 2, 6],
+  ["drawerBays", "Bays with drawers (centre first)", 0, 6],
+  ["drawers", "Drawers per drawer bay", 1, 5],
+  ["shelves", "Shelves per shelf bay", 0, 4],
+  ["leg", "Leg and rail thickness", 25, 80],
+  ["legTop", "Leg width under the case", 50, 250],
+  ["legFoot", "Leg width at the floor (taper)", 25, 150],
+  ["legInset", "Leg inset from the case end", 0, 600],
+  ["legSplay", "Leg splay toward the case ends (degrees)", 0, 35],
+  ["stretcher", "Base rail height", 40, 150],
+  ["gap", "Door gap", 2, 5],
+  ["slideAllowance", "Total runner width allowance", 20, 60],
+];
+
 /** Template forms. A concept without `form` is a cabinet (older saves). */
 export const FORMS = /** @type {const} */ ({
   cabinet: {
@@ -166,13 +197,28 @@ export const FORMS = /** @type {const} */ ({
     fields: FACETED_FIELDS,
     integerFields: /** @type {ParamKey[]} */ (["doors", "facets", "shelves"]),
   },
+  credenza: {
+    label: "Credenza on a splayed leg base",
+    description:
+      "Long low case behind full-overlay doors with integrated pulls, drawer bays and shelf bays inside, on tapered board legs that lean out toward the ends.",
+    fields: CREDENZA_FIELDS,
+    integerFields: /** @type {ParamKey[]} */ ([
+      "doors",
+      "drawerBays",
+      "drawers",
+      "shelves",
+    ]),
+  },
 });
 
 export const FORM_KEYS = /** @type {Form[]} */ (Object.keys(FORMS));
 
 /** @param {{form?: unknown}} d @returns {Form} */
 export function formOf(d) {
-  return d?.form === "apron" || d?.form === "bed" || d?.form === "faceted"
+  return d?.form === "apron" ||
+    d?.form === "bed" ||
+    d?.form === "faceted" ||
+    d?.form === "credenza"
     ? d.form
     : "cabinet";
 }
@@ -434,11 +480,63 @@ export const FACETED_SEED = {
   },
 };
 
+/**
+ * The Haven credenza. Overall 72 x 20 x 36 in is the product listing; the
+ * 20 in case height is the owner's dimension sheet. Leg sizes, inset and
+ * splay are read off the product photo, and the costs are placeholders.
+ * @type {Concept}
+ */
+export const CREDENZA_SEED = {
+  form: "credenza",
+  name: "Haven credenza",
+  brief:
+    "The Haven: a mid-century modern MODERNCRE8VE credenza in solid walnut, 72 in long. A plain rectangular case with four flush slab doors and a small integrated wood pull routed into each door near its opening edge, on a low base of four tapered board legs that lean outward toward the ends, joined by a rail under the case. Two bays of drawers and two of adjustable shelves inside.",
+  wood: "Solid American black walnut",
+  finish: "Hand-rubbed oil finish",
+  cane: "None",
+  leather: "None — integrated walnut pulls",
+  parameters: {
+    width: 1828.8,
+    depth: 508,
+    height: 914.4,
+    base: 406.4,
+    case: 19.05,
+    panel: 19.05,
+    doors: 4,
+    drawerBays: 2,
+    drawers: 3,
+    shelves: 1,
+    leg: 44.45,
+    legTop: 152.4,
+    legFoot: 38.1,
+    legInset: 304.8,
+    legSplay: 28,
+    stretcher: 76.2,
+    gap: 3,
+    slideAllowance: 26,
+  },
+  checks: {},
+  costs: {
+    oak: 900,
+    drawer: 120,
+    cane: 0,
+    leather: 0,
+    slide: 25,
+    other: 40,
+    finish: 90,
+    hours: 24,
+    rate: 65,
+    packaging: 200,
+    contingency: 15,
+  },
+};
+
 const SEEDS = {
   cabinet: SEED_CONCEPT,
   apron: APRON_SEED,
   bed: BED_SEED,
   faceted: FACETED_SEED,
+  credenza: CREDENZA_SEED,
 };
 
 /** @param {Form} form */
@@ -568,6 +666,7 @@ export function designIssues(d) {
   if (formOf(d) === "apron") return apronIssues(d);
   if (formOf(d) === "bed") return bedIssues(d);
   if (formOf(d) === "faceted") return facetedIssues(d);
+  if (formOf(d) === "credenza") return credenzaIssues(d);
   const p = d.parameters;
   const warnings = [];
   if (p.width <= p.leftWidth + p.rightWidth)
@@ -1041,6 +1140,137 @@ function facetedIssues(d) {
   return warnings;
 }
 
+/** Credenza legs sit this far in from the case front and back (1 in). */
+const CREDENZA_LEG_SETBACK = 25.4;
+/** Shortest interior drawer opening worth building. */
+const CREDENZA_MIN_DRAWER = 100;
+
+/**
+ * Derived credenza geometry shared by the checks, parts and summaries.
+ * @param {Parameters} p
+ */
+export function credenzaLayout(p) {
+  const caseH = p.height - p.base;
+  const caseD = p.depth - p.panel;
+  const innerW = p.width - 2 * p.case;
+  const innerH = caseH - 2 * p.case;
+  const bayW = (innerW - (p.doors - 1) * p.case) / p.doors;
+  const doorW = (p.width - (p.doors + 1) * p.gap) / p.doors;
+  const drawerBays = Math.min(p.drawerBays, p.doors);
+  const firstDrawerBay = Math.floor((p.doors - drawerBays) / 2);
+  const run = p.base * Math.tan(p.legSplay * DEG);
+  const topCx = p.legInset + p.legTop / 2;
+  const frontY = p.panel + CREDENZA_LEG_SETBACK;
+  const rearY = p.depth - CREDENZA_LEG_SETBACK - p.leg;
+  /** @param {string} label @param {number} side -1 left, 1 right @param {number} y */
+  const leg = (label, side, y) => {
+    const cx = side < 0 ? topCx : p.width - topCx;
+    const cy = y + p.leg / 2;
+    return {
+      label,
+      side,
+      /** @type {RectEnd} */
+      top: [cx, cy, p.legTop, p.leg],
+      /** @type {RectEnd} */
+      foot: [cx + side * run, cy, p.legFoot, p.leg],
+    };
+  };
+  return {
+    caseH,
+    /** The case starts behind the doors. */
+    caseY: p.panel,
+    caseD,
+    innerW,
+    innerH,
+    bayW,
+    baysX: Array.from(
+      { length: p.doors },
+      (_, k) => p.case + k * (bayW + p.case),
+    ),
+    /** Per bay, left to right: true when it holds drawers. */
+    drawerBay: Array.from(
+      { length: p.doors },
+      (_, k) => k >= firstDrawerBay && k < firstDrawerBay + drawerBays,
+    ),
+    drawerCount: drawerBays * p.drawers,
+    doorW,
+    doorH: caseH - 2 * p.gap,
+    doorZ: p.base + p.gap,
+    doorsX: Array.from(
+      { length: p.doors },
+      (_, k) => p.gap + k * (doorW + p.gap),
+    ),
+    shelfPitch: innerH / (p.shelves + 1),
+    shelfD: caseD - FACETED_BACK - 20,
+    openingH: innerH / p.drawers,
+    boxW: bayW - p.slideAllowance,
+    boxD: caseD - FACETED_BACK - 30,
+    boxH: innerH / p.drawers - 25,
+    /** How far a foot's centre sits outboard of the leg's top. */
+    legRun: run,
+    /** Outer edge of a foot, measured in from the case end (negative: past it). */
+    footInset: topCx - run - p.legFoot / 2,
+    frontLegY: frontY,
+    rearLegY: rearY,
+    /** Clear span of the long rails between the two leg pairs. */
+    railSpan: p.width - 2 * (p.legInset + p.legTop),
+    legs: [
+      leg("Front left leg", -1, frontY),
+      leg("Front right leg", 1, frontY),
+      leg("Rear left leg", -1, rearY),
+      leg("Rear right leg", 1, rearY),
+    ],
+  };
+}
+
+/** @param {Concept} d */
+function credenzaIssues(d) {
+  const p = d.parameters;
+  const l = credenzaLayout(p);
+  const warnings = [];
+  if (p.drawerBays > p.doors)
+    warnings.push(
+      "More drawer bays than doors. There is one bay behind each door.",
+    );
+  if (l.railSpan < 100)
+    warnings.push(
+      "The two leg pairs meet in the middle. Reduce the leg inset or the leg width under the case.",
+    );
+  if (p.legFoot > p.legTop)
+    warnings.push(
+      "Legs are wider at the floor than under the case. Set the floor width to the top width or less.",
+    );
+  if (p.base - p.stretcher < 100)
+    warnings.push(
+      "Base rails come within 100 mm of the floor. Lower the rail height or raise the base.",
+    );
+  if (p.drawerBays > 0 && l.openingH < CREDENZA_MIN_DRAWER)
+    warnings.push(
+      `Drawer openings are ${Math.round(l.openingH)} mm tall (${CREDENZA_MIN_DRAWER} mm or more). Use fewer drawers or a taller case.`,
+    );
+  if (p.drawerBays > 0 && l.boxW < 150)
+    warnings.push(
+      "Drawer boxes are narrower than 150 mm. Use fewer doors or a wider case.",
+    );
+  if (p.drawerBays < p.doors && p.shelves > 0 && l.shelfPitch < 150)
+    warnings.push(
+      "Shelves are closer than 150 mm apart. Use fewer shelves or a taller case.",
+    );
+  if (l.doorW > FACETED_DOOR_MAX)
+    warnings.push(
+      `Each door is ${Math.round(l.doorW)} mm wide (study target ${FACETED_DOOR_MAX} mm or less for two concealed hinges). Add a door or narrow the credenza.`,
+    );
+  if (l.footInset < 0)
+    warnings.push(
+      `Leg feet reach ${Math.round(-l.footInset)} mm outside the case ends: a trip point. Reduce the splay or move the legs in.`,
+    );
+  if (p.legInset > p.width / 4)
+    warnings.push(
+      `Case overhangs the legs by ${Math.round(p.legInset)} mm at each end, more than a quarter of its width. Check for tipping when an end is leaned on.`,
+    );
+  return warnings;
+}
+
 /** Warnings that advise but don't block saving or exports. */
 const ADVISORY_PREFIXES = [
   "Knee",
@@ -1049,6 +1279,7 @@ const ADVISORY_PREFIXES = [
   "Leg feet",
   "Each door",
   "Tall for its depth",
+  "Case overhangs",
 ];
 
 /** @param {string} warning */
@@ -1122,6 +1353,10 @@ export function conceptParts(d) {
   }
   if (formOf(d) === "faceted") {
     facetedParts(p, add);
+    return out;
+  }
+  if (formOf(d) === "credenza") {
+    credenzaParts(p, add);
     return out;
   }
   add(
@@ -1771,6 +2006,183 @@ function facetedParts(p, add) {
   });
 }
 
+/**
+ * Credenza components: case, dividers, back, shelves, interior drawers,
+ * doors and the leg base.
+ * @param {Parameters} p @param {ReturnType<typeof partAdder>} add
+ */
+function credenzaParts(p, add) {
+  const l = credenzaLayout(p);
+  for (const [side, x] of /** @type {const} */ ([
+    ["Left", 0],
+    ["Right", p.width - p.case],
+  ]))
+    add(
+      `${side} case side`,
+      "oak",
+      x,
+      l.caseY,
+      p.base,
+      p.case,
+      l.caseD,
+      l.caseH,
+    );
+  for (const [name, z] of /** @type {const} */ ([
+    ["Case bottom", p.base],
+    ["Case top", p.height - p.case],
+  ]))
+    add(
+      name,
+      "oak",
+      p.case,
+      l.caseY,
+      z,
+      l.innerW,
+      l.caseD - FACETED_BACK,
+      p.case,
+    );
+  add(
+    "Back panel",
+    "oak",
+    p.case,
+    p.depth - FACETED_BACK,
+    p.base + p.case,
+    l.innerW,
+    FACETED_BACK,
+    l.innerH,
+    "1/4 in back panel; cord cut-outs, rabbet and fixing pending",
+  );
+  const floorZ = p.base + p.case;
+  l.baysX.forEach((bx, k) => {
+    if (k > 0)
+      add(
+        `Divider ${k}`,
+        "oak",
+        bx - p.case,
+        l.caseY,
+        floorZ,
+        p.case,
+        l.caseD - FACETED_BACK,
+        l.innerH,
+      );
+    const bay = `Bay ${k + 1}`;
+    if (!l.drawerBay[k]) {
+      for (let s = 1; s <= p.shelves; s++)
+        add(
+          `${bay} shelf ${s}`,
+          "oak",
+          bx + 1,
+          l.caseY + 20,
+          floorZ + s * l.shelfPitch - p.case / 2,
+          l.bayW - 2,
+          l.shelfD,
+          p.case,
+          "Adjustable shelf on pins; pin spacing pending",
+        );
+      return;
+    }
+    const boxX = bx + p.slideAllowance / 2;
+    const boxY = l.caseY + 10;
+    for (let n = 0; n < p.drawers; n++) {
+      const name = `${bay} drawer ${n + 1}`;
+      const boxZ = floorZ + n * l.openingH + 10;
+      for (const sx of [boxX, boxX + l.boxW - 15])
+        add(
+          `${name} box side`,
+          "drawer",
+          sx,
+          boxY,
+          boxZ,
+          15,
+          l.boxD,
+          l.boxH,
+          "15 mm study box behind the door; slide spacers to clear the hinges and dovetails unresolved",
+        );
+      for (const by of [boxY, boxY + l.boxD - 15])
+        add(
+          `${name} box end`,
+          "drawer",
+          boxX + 15,
+          by,
+          boxZ,
+          l.boxW - 30,
+          15,
+          l.boxH,
+        );
+      add(
+        `${name} bottom`,
+        "drawer",
+        boxX,
+        boxY,
+        boxZ,
+        l.boxW,
+        l.boxD,
+        6,
+        "6 mm bottom study; groove allowance and load capacity unresolved",
+      );
+    }
+  });
+  l.doorsX.forEach((x, k) =>
+    add(
+      `Door ${k + 1}`,
+      "oak",
+      x,
+      0,
+      l.doorZ,
+      l.doorW,
+      p.panel,
+      l.doorH,
+      "Slab door on concealed soft-close hinges; integrated pull routed near the opening edge, hinge boring and grain match pending",
+    ),
+  );
+  for (const g of l.legs) {
+    const frustum = { foot: g.foot, top: g.top };
+    const b = frustumBox(frustum, 0, p.base);
+    const part = add(
+      g.label,
+      "oak",
+      b.x,
+      b.y,
+      b.z,
+      b.w,
+      b.d,
+      b.h,
+      "Board leg tapering to the floor and leaning toward the case end; angles and leg-to-rail joint pending",
+    );
+    if (part) part.frustum = frustum;
+  }
+  const railZ = p.base - p.stretcher;
+  for (const [name, y] of /** @type {const} */ ([
+    ["Base front rail", l.frontLegY],
+    ["Base rear rail", l.rearLegY],
+  ]))
+    add(
+      name,
+      "oak",
+      p.legInset + p.legTop,
+      y,
+      railZ,
+      l.railSpan,
+      p.leg,
+      p.stretcher,
+      "Rail between the leg pairs under the case; the product's rail is shaped, drawn straight here",
+    );
+  for (const [side, x] of /** @type {const} */ ([
+    ["Left", p.legInset + (p.legTop - p.leg) / 2],
+    ["Right", p.width - p.legInset - (p.legTop + p.leg) / 2],
+  ]))
+    add(
+      `${side} base cross rail`,
+      "oak",
+      x,
+      l.frontLegY + p.leg,
+      railZ,
+      p.leg,
+      l.rearLegY - l.frontLegY - p.leg,
+      p.stretcher,
+    );
+}
+
 export function overallSize(d) {
   const parts = conceptParts(d);
   const span = (lo, size) => {
@@ -1828,9 +2240,12 @@ export function costEstimate(d) {
         ? 2
         : form === "faceted"
           ? 0
-          : d.parameters.leftDrawers + d.parameters.rightDrawers;
-  // Faceted doors: `slide` is the hinge pair + push latch for each door.
-  const doors = form === "faceted" ? d.parameters.doors : 0;
+          : form === "credenza"
+            ? credenzaLayout(d.parameters).drawerCount
+            : d.parameters.leftDrawers + d.parameters.rightDrawers;
+  // Doors: `slide` is the hinge pair (and push latch, faceted) for each door.
+  const doors =
+    form === "faceted" || form === "credenza" ? d.parameters.doors : 0;
   const materials =
     c.oak +
     c.drawer +
@@ -1877,6 +2292,13 @@ export function inchText(mm) {
  */
 export function renderPrompt(d) {
   const p = d.parameters;
+  if (formOf(d) === "credenza") {
+    const l = credenzaLayout(p);
+    return `Photorealistic studio product visualization of a premium MODERNCRE8VE credenza. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Credenza ${inchText(p.width)} wide, ${inchText(p.depth)} deep and ${inchText(p.height)} tall overall: a plain rectangular case ${inchText(l.caseH)} tall, clearly longer than it is high, raised ${inchText(p.base)} off the floor. The front is exactly ${p.doors} flat slab doors side by side, all the same width, covering the whole case with thin even gaps and continuous horizontal grain; no drawers show on the outside. Each door has one small vertical wood pull set flush into its face near the top of its opening edge. The base is four flat board legs set well in from the ends, each about ${inchText(p.legTop)} wide under the case and tapering to ${inchText(p.legFoot)} at the floor${p.legSplay ? `, leaning outward toward the ends of the credenza by about ${p.legSplay}°` : ", standing straight"}, joined by a straight rail tight under the case. Warm neutral seamless background, soft daylight, straight-on front view at case height, full piece in frame. No text, labels, props covering the piece or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
+      0,
+      1500,
+    );
+  }
   if (formOf(d) === "faceted") {
     const l = facetedLayout(p);
     const doors =
