@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "notice": "CONCEPT STUDY — NOT FOR MANUFACTURE. All dimensions mm. Joinery, runner machining, sculpted profiles, loads and tolerances require engineering and prototype validation.",
+  "id": "",
+  "revision": 0,
+  "document": {
+    "form": "credenza",
+    "name": "Haven credenza",
+    "brief": "The Haven: a mid-century modern MODERNCRE8VE credenza in solid walnut, 72 in long. A plain rectangular case with four flush slab doors and a small integrated wood pull routed into each door near its opening edge, on a low base of four tapered board legs that lean outward toward the ends, joined by a rail under the case. Two bays of drawers and two of adjustable shelves inside.",
+    "wood": "Solid American black walnut",
+    "finish": "Hand-rubbed oil finish",
+    "cane": "None",
+    "leather": "None — integrated walnut pulls",
+    "parameters": {
+      "width": 1828.8,
+      "depth": 508,
+      "height": 914.4,
+      "base": 406.4,
+      "case": 19.05,
+      "panel": 19.05,
+      "doors": 4,
+      "drawerBays": 2,
+      "drawers": 3,
+      "shelves": 1,
+      "leg": 44.45,
+      "legTop": 152.4,
+      "legFoot": 38.1,
+      "legInset": 304.8,
+      "legSplay": 28,
+      "stretcher": 76.2,
+      "gap": 3,
+      "slideAllowance": 26
+    },
+    "checks": {},
+    "costs": {
+      "oak": 900,
+      "drawer": 120,
+      "cane": 0,
+      "leather": 0,
+      "slide": 25,
+      "other": 40,
+      "finish": 90,
+      "hours": 24,
+      "rate": 65,
+      "packaging": 200,
+      "contingency": 15
+    }
+  }
+}
