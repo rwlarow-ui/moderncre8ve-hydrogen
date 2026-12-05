@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "notice": "CONCEPT STUDY — NOT FOR MANUFACTURE. All dimensions mm. Joinery, runner machining, sculpted profiles, loads and tolerances require engineering and prototype validation.",
+  "id": "faceted-front-oak-cabinet-b4641f1e",
+  "revision": 1,
+  "document": {
+    "form": "faceted",
+    "name": "Faceted-front oak cabinet",
+    "brief": "Tall MODERNCRE8VE cabinet, 64 in overall. A plain oak case on a low stand of two tapered slab ends, and a pair of handle-free, push-to-open doors whose faces are CNC-carved into long triangular facets that meet in a V at the centre and catch the light at different angles. Adjustable shelves inside.",
+    "wood": "Light natural white oak",
+    "finish": "Matte clear finish — sample pending",
+    "cane": "None",
+    "leather": "None — push-to-open doors",
+    "parameters": {
+      "width": 914.4,
+      "depth": 457.2,
+      "height": 1625.6,
+      "base": 330.2,
+      "case": 19.05,
+      "blank": 38.1,
+      "relief": 12.7,
+      "doors": 2,
+      "facets": 4,
+      "shelves": 3,
+      "leg": 44.45,
+      "standFoot": 304.8,
+      "stretcher": 101.6,
+      "gap": 3
+    },
+    "checks": {},
+    "costs": {
+      "oak": 650,
+      "drawer": 0,
+      "cane": 0,
+      "leather": 0,
+      "slide": 35,
+      "other": 40,
+      "finish": 110,
+      "hours": 30,
+      "rate": 65,
+      "packaging": 200,
+      "contingency": 15
+    }
+  }
+}

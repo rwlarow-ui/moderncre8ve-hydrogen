@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "notice": "CONCEPT STUDY — NOT FOR MANUFACTURE. All dimensions mm. Joinery, runner machining, sculpted profiles, loads and tolerances require engineering and prototype validation.",
+  "id": "slab-side-oak-vanity-9a1fc9b5",
+  "revision": 1,
+  "document": {
+    "form": "apron",
+    "name": "Slab-side oak vanity",
+    "brief": "Compact MODERNCRE8VE vanity / dressing table. Thin top on two full-height slab side panels, two handle-free drawers side by side in a shallow apron (the right one larger), open knee space for a low stool. Mirror and stool are separate accessories.",
+    "wood": "Light natural white oak",
+    "finish": "Matte clear finish — sample pending",
+    "cane": "None",
+    "leather": "None — handle-free fronts (finger grip under the front)",
+    "parameters": {
+      "width": 1050,
+      "depth": 450,
+      "height": 760,
+      "top": 22,
+      "side": 25,
+      "overhang": 15,
+      "apron": 120,
+      "rail": 20,
+      "drawers": 2,
+      "leadShare": 55,
+      "gap": 3,
+      "slideAllowance": 26
+    },
+    "checks": {},
+    "costs": {
+      "oak": 420,
+      "drawer": 70,
+      "cane": 0,
+      "leather": 0,
+      "slide": 47.5,
+      "other": 40,
+      "finish": 80,
+      "hours": 16,
+      "rate": 65,
+      "packaging": 130,
+      "contingency": 15
+    }
+  }
+}
