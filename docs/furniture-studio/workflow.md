@@ -74,7 +74,7 @@ Follow the `fal-render` skill. In short: `build_render_prompt` → fal `recommen
 | Step | Command / tool |
 |---|---|
 | Branch | `claude/<topic>` from `origin/main` |
-| Checks before pushing | `npm run test:furniture`; plus `npm run typecheck` (run `npx react-router typegen` first in a fresh checkout) and `npx biome check --diagnostic-level=error <changed files>` when code changed |
+| Checks before pushing | `npm run test:furniture` and `npm run biome` (also catches concept JSON and docs formatting); plus `npm run typecheck` (run `npx react-router typegen` first in a fresh checkout) when code changed |
 | Push | `git push -u origin claude/<topic>`. **This alone builds an Oxygen preview** |
 | PR | Draft, via `gh api repos/rwlarow-ui/moderncre8ve-hydrogen/pulls`. The body has: what changed, the Source table, the open points, the checks run (and what was **not** checked, e.g. "not seen in a browser"), "Docs only; no code changes" where true |
 | Watch | The session calls `subscribe_pr_activity`, so CI results, reviews and comments come back to it |
@@ -84,12 +84,12 @@ Follow the `fal-render` skill. In short: `build_render_prompt` → fal `recommen
 | Runs | When | What it does |
 |---|---|---|
 | **Storefront 1000097972** (`oxygen-deployment-1000097972.yml`) | Every push to any branch | `npx shopify hydrogen deploy` → Oxygen preview. `shopify[bot]` comments the preview link. One deploy per branch at a time |
-| **Typecheck** (`typecheck.yml`) | PRs to `main` | typegen, `npm run typecheck`, `test:trust`, `test:ops-hub`, `test:furniture`, `test:held-products` |
+| **Typecheck** (`typecheck.yml`) | PRs to `main` | typegen, `npm run typecheck`, `npm run biome` (errors only), `test:trust`, `test:ops-hub`, `test:furniture`, `test:held-products` |
 | **Claude Code Review** (`claude-code-review.yml`) | PRs touching `app/`, `scripts/`, `tests/`, build config or workflows. **Not** docs-, render- or concept-only PRs | `/code-review` plugin |
 | **Codex review** (`chatgpt-codex-connector[bot]`) | Every PR | Review summary comment |
 | **Claude Code** (`claude.yml`) | An `@claude` mention in an issue, PR comment or review | Acts on the comment |
 
-Not in CI: Biome (ADR-0013 Open items 1). `main` has no required status checks and no required reviews, so a red PR *can* be merged. Don't.
+Biome runs in the Typecheck workflow at error level (ADR-0013 Open items 1): a formatting miss such as a missing trailing newline fails the PR; warnings don't. Run `npm run biome` before pushing, `npm run biome:fix` to fix. `main` has no required status checks and no required reviews, so a red PR *can* be merged. Don't.
 
 ## 7. Fixing, merging and deploying
 
@@ -117,4 +117,5 @@ Not in CI: Biome (ADR-0013 Open items 1). `main` has no required status checks a
 | Date | Change |
 |---|---|
 | 2026-12-06 | First version, from the review in ADR-0013 (#238–#289) |
+| 2026-12-06 | Biome (`npm run biome`, error level) added to the Typecheck workflow; § 6 and the pre-push checks updated |
 | 2026-12-06 | Vanity lineages settled: Blum r3 current, side-mount r4 retired; `SAVED_BUILD_PACKS` rows can be repo folders |
