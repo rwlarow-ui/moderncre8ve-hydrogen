@@ -913,26 +913,29 @@ export function FurnitureStudio() {
 --------------------------------------------------------------------------- */
 
 /**
- * Finished build packs kept outside the repo, linked here so they stay one
- * click away whatever draft is open. Each link points at the owner's private
- * Google Drive (owner-only sharing), so the address in this public repo opens
- * nothing for anyone else. Add a row per finished pack; never link a file
- * shared "anyone with the link".
+ * Finished build packs, one click away whatever draft is open. A pack is either
+ * a folder committed under docs/furniture-studio/concepts/ (public on purpose)
+ * or a zip in the owner's private Google Drive (owner-only sharing, so the
+ * address opens nothing for anyone else). Never link a Drive file shared
+ * "anyone with the link". One row per current pack: when a concept is
+ * superseded, replace its row (ADR-0013).
  */
 const SAVED_BUILD_PACKS: {
   title: string;
   concept: string;
   revision: number;
+  format: "folder" | "zip";
   summary: string;
   href: string;
 }[] = [
   {
     title: "Slab-side oak vanity",
-    concept: "arched-mirror-oak-vanity-idea-fbad2d96",
-    revision: 4,
+    concept: "slab-side-oak-vanity-42-x-20-1-2-blum-undermount-de923444",
+    revision: 3,
+    format: "folder",
     summary:
-      "42 × 17 × 29 15/16 in, 3/4 in ply, two drawers on 14 in side-mount slides. One zip: cut sheet, cut list CSV, CNC DXFs (ply + luan), STEP / GLB / STL, concept JSON, render. Exported 2026-12-05.",
-    href: "https://drive.google.com/file/d/1DvIzQF_g14MaTjVA7oid6U9ebxsNJoYG/view",
+      "42 × 20 5/8 × 29 15/16 in, 3/4 in ply throughout, two drawers on 18 in Blum TANDEM 563H undermounts. Cut sheet, cut list CSV, CNC DXFs (one 3/4 ply sheet + luan), GLB and assembly JSON, with the concept JSON beside it. Exported 2026-12-05.",
+    href: "https://github.com/rwlarow-ui/moderncre8ve-hydrogen/tree/main/docs/furniture-studio/concepts/slab-side-vanity-42x20-5-blum-2026-12-05/build-pack-r3",
   },
 ];
 
@@ -941,7 +944,7 @@ function SavedBuildPacks() {
     <OpsCard>
       <OpsSectionHeading
         title="Saved build packs"
-        description="Finished packs in the owner's private Google Drive. Opens only for accounts the file is shared with."
+        description="Current finished packs: folders in the repo, or zips in the owner's private Google Drive that open only for accounts they are shared with."
       />
       <ul className="grid gap-4 p-5 text-sm md:p-6">
         {SAVED_BUILD_PACKS.map((p) => (
@@ -952,7 +955,7 @@ function SavedBuildPacks() {
               rel="noopener noreferrer"
               className={opsTextLinkClass}
             >
-              {p.title} — revision {p.revision} (zip)
+              {p.title} — revision {p.revision} ({p.format})
             </a>
             <p className="text-body-subtle">{p.summary}</p>
             <p className="text-body-subtle">Concept {p.concept}</p>
