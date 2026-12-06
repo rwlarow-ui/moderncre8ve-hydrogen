@@ -37,7 +37,7 @@ flowchart TD
 | An existing catalog product | Listing and photos: claude.ai **Shopify** connector (`graphql_query`) or **ops-dashboard** MCP (`get_product_detail`, `list_products`); the live page on moderncre8ve.com | The listing is the source. Photos may be used as fal reference images |
 | The owner's 3D model (GLB, Rhino) in Google Drive | **Google Drive** connector (`search_files`, `download_file_content`), then a scratch script to read the meshes and set the scale from parts that should be stock sizes (#277) | Drive only. Never commit it (public repo, size). If a file can't be read in the session, say so in the PR (#270) |
 | Concept JSON exported from `/ops/design` | **furniture-studio** `import_concept` | The concept folder (step 4) |
-| "Change the vanity to …" (a revision) | `import_concept` on the committed `concept-r<N>.json` | The same concept folder, as revision N+1 |
+| "Change the vanity to …" (a revision) | `import_concept` on the committed `concept-r<N>.json` (keeps its id and revision), then `save_concept` with that `id` | The same concept folder, as revision N+1 |
 
 Before modelling, check whether the idea already exists: `ls docs/furniture-studio/concepts/`, and `list_concepts` for this session's store.
 
@@ -45,7 +45,7 @@ Before modelling, check whether the idea already exists: `ls docs/furniture-stud
 
 1. `get_design_template`: fields, ranges and the seed for each form. Pick the closest form.
 2. If no form fits, adding one is a code change. Follow ADR-0012 → How to pick this up (`FORMS`, layout, `designIssues`, `conceptParts`, `renderPrompt`, the page drawing, tests, the README status table and the `fal-render` review list).
-3. `save_concept` (a new idea) or `import_concept` (an existing one). **Don't `save_concept` an idea that already has a folder.** That mints a second id (ADR-0013 F1).
+3. A new idea: `save_concept` without an `id`. An existing idea: `import_concept` on its latest committed `concept-r<N>.json`, which restores the export's own id at revision N (checks included), then `save_concept` with that `id` (and `expectedRevision: N`) to write N+1. **Don't `save_concept` without an `id` for an idea that already has a folder**, and don't pass `as_new: true` to continue one: both mint a second id (ADR-0013 F1). `as_new` is only for deliberately forking a copy. If the id is already in this session's store, `import_concept` refuses; continue with `save_concept` instead.
 4. `evaluate_concept`. Blocking issues stop everything after this step. Advisories go to the owner.
 5. `get_cut_list`, plus `get_build_pack` for forms with a pack (`apron`, `bed`).
 
@@ -117,3 +117,4 @@ Not in CI: Biome (ADR-0013 Open items 1). `main` has no required status checks a
 | Date | Change |
 |---|---|
 | 2026-12-06 | First version, from the review in ADR-0013 (#238–#289) |
+| 2026-12-06 | `import_concept` now restores an export's id and revision (`as_new: true` for a separate copy), so § 2 step 3 is import, then `save_concept` with the `id`. Fixes the lineage split behind ADR-0013 F1 |

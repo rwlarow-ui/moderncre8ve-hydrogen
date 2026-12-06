@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -1461,6 +1461,78 @@ test("MCP server lists tools and saves, revises and exports a concept", async ()
 
     const prompt = await s.call("build_render_prompt", { id, revision: 2 });
     assert.match(prompt.structuredContent.prompt, /71 in wide/);
+  } finally {
+    s.child.kill();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("import_concept continues a committed concept's lineage", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "furniture-studio-import-"));
+  const committed = fileURLToPath(
+    new URL(
+      "../docs/furniture-studio/concepts/slab-side-vanity-42x20-5-blum-2026-12-05/concept-r3.json",
+      import.meta.url,
+    ),
+  );
+  const exported = JSON.parse(readFileSync(committed, "utf8"));
+  const s = startServer(dir);
+  try {
+    const restored = await s.call("import_concept", { path: committed });
+    assert.ok(!restored.isError, restored.content[0].text);
+    assert.equal(restored.structuredContent.id, exported.id);
+    assert.equal(restored.structuredContent.revision, 3);
+    assert.equal(restored.structuredContent.imported, "restored");
+    assert.deepEqual(
+      restored.structuredContent.document.checks,
+      exported.document.checks,
+    );
+
+    const got = await s.call("get_concept", { id: exported.id });
+    assert.equal(got.structuredContent.revision, 3);
+
+    const next = await s.call("save_concept", {
+      id: exported.id,
+      expectedRevision: 3,
+      brief: "Continued after import.",
+    });
+    assert.ok(!next.isError, next.content[0].text);
+    assert.equal(next.structuredContent.id, exported.id);
+    assert.equal(next.structuredContent.revision, 4);
+
+    // A second import of the same id never overwrites the store.
+    const again = await s.call("import_concept", { path: committed });
+    assert.equal(again.isError, true);
+    assert.match(again.content[0].text, /already in this store.*revision 4/);
+
+    // as_new keeps the old behaviour: a fresh id at revision 1, checks cleared.
+    const copy = await s.call("import_concept", {
+      path: committed,
+      as_new: true,
+    });
+    assert.ok(!copy.isError, copy.content[0].text);
+    assert.notEqual(copy.structuredContent.id, exported.id);
+    assert.match(copy.structuredContent.id, /-[0-9a-f]{8}$/);
+    assert.equal(copy.structuredContent.revision, 1);
+    assert.equal(copy.structuredContent.imported, "new");
+    assert.deepEqual(copy.structuredContent.document.checks, {});
+
+    // An export with no id (a fresh /ops/design draft) is also a new concept.
+    const draftPath = join(dir, "draft.json");
+    writeFileSync(
+      draftPath,
+      JSON.stringify({ ...exported, id: "", revision: 0 }),
+    );
+    const draft = await s.call("import_concept", { path: draftPath });
+    assert.ok(!draft.isError, draft.content[0].text);
+    assert.notEqual(draft.structuredContent.id, exported.id);
+    assert.equal(draft.structuredContent.revision, 1);
+
+    const listed = await s.call("list_concepts");
+    const lineage = listed.structuredContent.concepts.find(
+      (c) => c.id === exported.id,
+    );
+    assert.equal(lineage.latestRevision, 4);
   } finally {
     s.child.kill();
     rmSync(dir, { recursive: true, force: true });

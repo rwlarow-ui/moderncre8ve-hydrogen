@@ -290,13 +290,18 @@ const TOOLS = [
   {
     name: "import_concept",
     description:
-      "Save a JSON export (from /ops/design or export_concept) as a new concept. Review checks are cleared.",
+      "Load a JSON export (from /ops/design or export_concept, e.g. a committed docs/furniture-studio/concepts/<id>/concept-r<N>.json). When the export carries an id and revision, the concept is restored under that same id and revision, review checks included, so the next save_concept with that id writes revision N+1 of the same lineage. That is how to continue an existing idea. If the id is already in the store this fails instead of overwriting: continue it with save_concept, or pass as_new. With as_new: true, or for an export with no id (a fresh /ops/design draft), it is saved as a new concept with a new id at revision 1 and review checks cleared.",
     inputSchema: {
       type: "object",
       properties: {
         path: {
           type: "string",
           description: "Absolute path to the .json export (under 100 KB).",
+        },
+        as_new: {
+          type: "boolean",
+          description:
+            "Import as a separate new concept (new id, revision 1, checks cleared) instead of restoring the export's id and revision. Defaults to false.",
         },
       },
       required: ["path"],
@@ -1005,13 +1010,38 @@ async function callTool(name, args) {
       } catch {
         throw new ToolError("File is not valid JSON.");
       }
-      const document = upgradeConcept({ ...data?.document, checks: {} });
+      const keep =
+        !args.as_new &&
+        typeof data?.id === "string" &&
+        data.id !== "" &&
+        Number.isInteger(data?.revision) &&
+        data.revision > 0;
+      const document = upgradeConcept({
+        ...data?.document,
+        checks: keep ? (data?.document?.checks ?? {}) : {},
+      });
       const errors = conceptErrors(document);
       if (errors.length)
         throw new ToolError(`Not a valid concept export. ${errors.join(" ")}`);
+      if (keep) {
+        // Restore the exported lineage so the next save_concept is N+1 of the
+        // same id instead of a second lineage (ADR-0013 F1).
+        const existing = revisionsOf(data.id);
+        if (existing.length)
+          throw new ToolError(
+            `Concept ${data.id} is already in this store (latest revision ${existing.at(-1)}). Continue it with save_concept { id: "${data.id}" }, or pass as_new: true to import a separate copy.`,
+          );
+        const record = writeRevision(
+          data.id,
+          data.revision - 1,
+          document,
+          `Imported from ${path}`,
+        );
+        return { ...record, imported: "restored", ...summary(document) };
+      }
       const id = `${exportStem(document).replace(/-r0$/, "").slice(0, 60)}-${randomUUID().slice(0, 8)}`;
       const record = writeRevision(id, 0, document, `Imported from ${path}`);
-      return { ...record, ...summary(document) };
+      return { ...record, imported: "new", ...summary(document) };
     }
 
     default:
