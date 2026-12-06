@@ -2,8 +2,10 @@
 
 **Current slab-side vanity (owner, 2026-12-06): revision 3 below.** It supersedes
 the 42 × 17 in side-mount lineage, `arched-mirror-oak-vanity-idea-fbad2d96`
-revision 4, which is retired: its build-pack zip in the owner's Google Drive is
-no longer linked from `/ops/design`, and that concept is not continued. To
+revision 4, which is retired: its build-pack zip
+(`arched-mirror-oak-vanity-idea-r4-build-pack.zip`) was unlinked from
+`/ops/design` and moved to the Drive trash on 2026-12-06, and that concept is
+not continued. To
 revise the vanity, `import_concept` `concept-r3.json` here (ADR-0013).
 
 **Concept study, not for manufacture.** Owner revision of the `apron` form's seed

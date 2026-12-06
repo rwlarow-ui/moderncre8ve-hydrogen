@@ -58,5 +58,5 @@ ADR-0012 describes the studio itself. It does not say how an idea gets into it, 
 ## Open items
 
 1. **Biome in CI.** Add `npx biome check --diagnostic-level=error` on changed files to `typecheck.yml` (F3). Biome currently reports 27 existing warnings and no errors.
-2. **Vanity lineages (F1).** *Settled 2026-12-06 (owner):* the 42 × 20 5/8 in Blum r3 in the repo is current. The 42 × 17 in side-mount r4 (`arched-mirror-oak-vanity-idea-fbad2d96`) is retired, and its Drive zip is no longer linked from `/ops/design`.
+2. **Vanity lineages (F1).** *Settled 2026-12-06 (owner):* the 42 × 20 5/8 in Blum r3 in the repo is current. The 42 × 17 in side-mount r4 (`arched-mirror-oak-vanity-idea-fbad2d96`) is retired. Its Drive zip was unlinked from `/ops/design` and moved to the Drive trash.
 3. **Required status checks.** `main` requires none. Making `npm run typecheck` required would stop a red PR being merged by mistake. It is the owner's decision, because it also blocks emergency merges.
