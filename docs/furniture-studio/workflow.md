@@ -67,7 +67,7 @@ Follow the `fal-render` skill. In short: `build_render_prompt` → fal `recommen
 - `renders-r<N>/`: images and their README.
 - Link the folder from `docs/furniture-studio/README.md`.
 
-**Private or large files** (the owner's models, build-pack zips, anything over about 5 MB): upload to the owner's Google Drive (Drive connector `create_file`), shared with the owner only, never "anyone with the link". Link them from the concept README or from `SAVED_BUILD_PACKS` in `app/components/ops/furniture-studio.tsx` (#289).
+**Private or large files** (the owner's models, build-pack zips, anything over about 5 MB): upload to the owner's Google Drive (Drive connector `create_file`), shared with the owner only, never "anyone with the link". Link them from the concept README or from `SAVED_BUILD_PACKS` in `app/components/ops/furniture-studio.tsx` (#289). That list holds the **current** pack per idea, as a repo folder or a Drive zip. When a concept is superseded, replace its row and say so in both concept READMEs.
 
 ## 5. Branch, push and draft PR
 
@@ -119,3 +119,4 @@ Biome runs in the Typecheck workflow at error level (ADR-0013 Open items 1): a f
 | 2026-12-06 | First version, from the review in ADR-0013 (#238–#289) |
 | 2026-12-06 | Biome (`npm run biome`, error level) added to the Typecheck workflow; § 6 and the pre-push checks updated |
 | 2026-12-06 | `import_concept` now restores an export's id and revision (`as_new: true` for a separate copy), so § 2 step 3 is import, then `save_concept` with the `id`. Fixes the lineage split behind ADR-0013 F1 |
+| 2026-12-06 | Vanity lineages settled: Blum r3 current, side-mount r4 retired; `SAVED_BUILD_PACKS` rows can be repo folders |
