@@ -57,6 +57,6 @@ ADR-0012 describes the studio itself. It does not say how an idea gets into it, 
 
 ## Open items
 
-1. **Biome in CI.** Add `npx biome check --diagnostic-level=error` on changed files to `typecheck.yml` (F3). Biome currently reports 27 existing warnings and no errors.
+1. **Biome in CI.** Done: `typecheck.yml` runs `npm run biome` (`biome check --diagnostic-level=error`) on the whole repo (F3). `main` had no errors when it was added, so no file filter is needed; warnings are reported locally but don't fail the job.
 2. **Vanity lineages (F1).** Decide which slab-side vanity is current: the 42 × 17 in side-mount r4 in Drive, or the 42 × 20 5/8 in Blum r3 in the repo. Commit the other one's JSON with a "superseded" note, or retire it.
 3. **Required status checks.** `main` requires none. Making `npm run typecheck` required would stop a red PR being merged by mistake. It is the owner's decision, because it also blocks emergency merges.
