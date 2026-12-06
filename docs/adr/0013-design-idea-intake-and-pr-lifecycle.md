@@ -46,7 +46,7 @@ ADR-0012 describes the studio itself. It does not say how an idea gets into it, 
 - A cloud session can pick up any committed idea from the repo alone. Ideas that were never committed are gone with their session; this is accepted for throwaway explorations.
 - The public repo carries concept JSON, sketches, low-resolution renders, cut sheets and DXFs for designs the owner has chosen to publish. The owner's own models stay private.
 - Concept READMEs get longer, because they carry the provenance that used to sit only in PR bodies.
-- Two follow-ups are left open, not done here: Biome in CI (F3), and merging the two vanity lineages (F1).
+- Two follow-ups were left open: Biome in CI (F3), and the two vanity lineages (F1, settled 2026-12-06).
 
 ## Alternatives considered
 
@@ -58,5 +58,5 @@ ADR-0012 describes the studio itself. It does not say how an idea gets into it, 
 ## Open items
 
 1. **Biome in CI.** Add `npx biome check --diagnostic-level=error` on changed files to `typecheck.yml` (F3). Biome currently reports 27 existing warnings and no errors.
-2. **Vanity lineages (F1).** Decide which slab-side vanity is current: the 42 × 17 in side-mount r4 in Drive, or the 42 × 20 5/8 in Blum r3 in the repo. Commit the other one's JSON with a "superseded" note, or retire it.
+2. **Vanity lineages (F1).** *Settled 2026-12-06 (owner):* the 42 × 20 5/8 in Blum r3 in the repo is current. The 42 × 17 in side-mount r4 (`arched-mirror-oak-vanity-idea-fbad2d96`) is retired, and its Drive zip is no longer linked from `/ops/design`.
 3. **Required status checks.** `main` requires none. Making `npm run typecheck` required would stop a red PR being merged by mistake. It is the owner's decision, because it also blocks emergency merges.
