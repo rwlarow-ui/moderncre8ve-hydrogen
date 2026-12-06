@@ -25,9 +25,9 @@ If fal tools are missing or return 401, ask the user to run `/mcp`, choose **fal
    - the price, if fal returns one
 
    Then wait for a yes. Default to 1–2 images per request. A yes covers that batch only; retries and new variations need another yes.
-5. **Generate** with `submit_job` (or `run_model`), then `check_job` / `get_job_result`.
-6. **Save** the outputs under `~/.moderncre8ve/furniture-studio/renders/<concept-id>/r<revision>/` (or `$FURNITURE_STUDIO_DIR/renders/...`), next to the concept files.
-   - Use `save_job_outputs` when it offers a local destination.
+5. **Generate** with `submit_jobs` (or `run_model` for one image), then `wait_for_jobs` with the returned job handles, then `show_media` to show the results. Never resubmit a job to check on it.
+6. **Save** the outputs under `~/.moderncre8ve/furniture-studio/renders/<concept-id>/r<revision>/` (or `$FURNITURE_STUDIO_DIR/renders/...`), next to the concept files. To keep them past a cloud session, commit them to the concept's `renders-r<N>/` folder (see `docs/furniture-studio/workflow.md`).
+   - fal's `library_create` (`operation: save_job_outputs`) saves to the fal library, not to disk. Use it only if the owner asks.
    - Otherwise download each returned file URL with `curl -fsSL -o <path> <url>`.
    - Write a `prompt.txt` beside the images with the exact prompt, the model id and the job id.
 7. **Review against the design.** Compare each image with `get_cut_list` and report mismatches plainly:
@@ -47,4 +47,4 @@ If fal tools are missing or return 401, ask the user to run `/mcp`, choose **fal
 ## Rules
 - Renders are **concept visualization only**: never present them as product photos, and never upload them to Shopify, the storefront or marketing channels without the user saying so.
 - Don't send customer names, order data or anything from the ops-dashboard MCP to fal. Only the design prompt and, if the user supplies one, a reference image.
-- Reference images: only upload what the user hands you (`prepare_upload`). Keep the brand palette and fonts from the `brand` skill in mind for room-setting variations.
+- Reference images: only upload what the user hands you (`request_upload` / `upload_file`). Keep the brand palette and fonts from the `brand` skill in mind for room-setting variations.

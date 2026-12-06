@@ -3,6 +3,8 @@
 Owner sketches for future Furniture Studio forms (`/ops/design`, the
 `furniture-studio` MCP server, model in `app/utils/furniture-studio.js`). Decisions,
 current status and open items: [ADR-0012](../adr/0012-furniture-studio.md).
+How a new idea is taken in and carried through a PR to production, with the
+tools each step calls: [workflow.md](workflow.md) ([ADR-0013](../adr/0013-design-idea-intake-and-pr-lifecycle.md)).
 
 Concept renders (fal, concept visualization only) are kept under `renders/`,
 one set per form's seed:
