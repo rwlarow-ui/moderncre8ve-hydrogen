@@ -31,6 +31,10 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # Errors only (formatting, lint errors); existing warnings don't fail the job. ADR-0013 F3, #274
+      - name: Biome (error level)
+        run: npm run biome
+
       # Postmortem 2026-11-03: no invented customers or unregistered sections
       - name: Trust content check
         run: npm run test:trust
