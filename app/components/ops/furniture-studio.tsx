@@ -698,117 +698,16 @@ export function FurnitureStudio({
       )}
 
       {tab === "materials" && (
-        <>
-          <div className="grid gap-6 lg:grid-cols-2">
-            <OpsCard>
-              <OpsSectionHeading
-                title="Material palette"
-                description="Drawer stock, cane retention and leather hole spacing remain engineering decisions."
-              />
-              <div className="grid gap-4 p-5 md:p-6">
-                {MATERIAL_FIELDS.map(([key, label]) => (
-                  <OpsField key={key} label={label}>
-                    <input
-                      className={opsInputClass}
-                      maxLength={4000}
-                      value={draft[key]}
-                      onChange={(e) =>
-                        edit({ ...draft, [key]: e.target.value })
-                      }
-                    />
-                  </OpsField>
-                ))}
-              </div>
-            </OpsCard>
-            <OpsCard>
-              <OpsSectionHeading
-                title={
-                  budget ? `${usd(budget.total)} per unit` : "Cost allowances"
-                }
-                description="Illustrative repeat-batch budget in USD. Allowances don't scale with size. Excludes mirror, freight, taxes, tooling and profit; replace with a quote."
-              />
-              <div className="grid grid-cols-2 gap-4 p-5 md:p-6">
-                {COST_FIELDS.map(([key, label]) => (
-                  <OpsField key={key} label={label}>
-                    <input
-                      type="number"
-                      className={opsInputClass}
-                      min={0}
-                      max={100000}
-                      step={0.25}
-                      value={draft.costs[key]}
-                      onChange={(e) =>
-                        edit({
-                          ...draft,
-                          costs: {
-                            ...draft.costs,
-                            [key]: Number(e.target.value),
-                          },
-                        })
-                      }
-                    />
-                  </OpsField>
-                ))}
-                {budget && (
-                  <p className="col-span-2 text-body-subtle text-sm">
-                    {form === "faceted"
-                      ? `${budget.doors} doors / hinge sets`
-                      : form === "credenza"
-                        ? `${budget.doors} doors / hinge sets · ${budget.drawers} drawers / runner sets`
-                        : `${budget.drawers} drawers / runner sets / pulls`}{" "}
-                    · Materials {usd(budget.materials)} · Labor{" "}
-                    {usd(budget.labor)} · Before contingency{" "}
-                    {usd(budget.subtotal)}
-                  </p>
-                )}
-              </div>
-            </OpsCard>
-          </div>
-          <OpsCard>
-            <OpsSectionHeading
-              title="Component schedule"
-              description={`Net sizes only; add joint, machining, cane retention and yield allowances before buying or cutting.${schedule ? ` Oak net volume ${schedule.oakBoardFeet} board feet (not an order quantity).` : ""}`}
-              action={
-                <button
-                  type="button"
-                  className={buttonClass}
-                  disabled={blocked}
-                  onClick={() => exportFile("csv")}
-                >
-                  Export CSV
-                </button>
-              }
-            />
-            <div className="max-h-[480px] overflow-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="sticky top-0 bg-background">
-                  <tr className="border-line-subtle border-b">
-                    <th className="px-5 py-2 font-normal">Part</th>
-                    <th className="px-5 py-2 font-normal">Component</th>
-                    <th className="px-5 py-2 font-normal">Material</th>
-                    <th className="px-5 py-2 font-normal">Net W × D × H in</th>
-                    <th className="px-5 py-2 font-normal">mm</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {parts.map((part) => (
-                    <tr key={part.id} className="border-line-subtle border-b">
-                      <td className="px-5 py-2">{part.id}</td>
-                      <td className="px-5 py-2">{part.label}</td>
-                      <td className="px-5 py-2">{part.material}</td>
-                      <td className="px-5 py-2 tabular-nums">
-                        {[part.w, part.d, part.h].map(inches).join(" × ")}
-                      </td>
-                      <td className="px-5 py-2 text-body-subtle tabular-nums">
-                        {[part.w, part.d, part.h].map(mm).join(" × ")}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </OpsCard>
-        </>
+        <MaterialsTab
+          draft={draft}
+          form={form}
+          parts={parts}
+          budget={budget}
+          schedule={schedule}
+          blocked={blocked}
+          edit={edit}
+          onExportCsv={() => exportFile("csv")}
+        />
       )}
 
       {tab === "render" && (
@@ -928,6 +827,505 @@ export function FurnitureStudio({
         </div>
       )}
     </div>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   Materials & costs tab: the per-unit total and its split first, the cost
+   allowances as a build-up (each line shows its unit and what it adds), the
+   material palette with swatches, and the component schedule with identical
+   parts merged into one line. Display only: the numbers come from
+   costEstimate / materialSchedule, and the CSV export is unchanged.
+--------------------------------------------------------------------------- */
+
+type CostKey = keyof Concept["costs"];
+type Material = Part["material"];
+
+const MATERIAL_SWATCH: Record<Material, string> = {
+  oak: "#d6b68d",
+  drawer: "#8f7a5c",
+  cane: "repeating-linear-gradient(45deg,#e9dcc0 0 3px,#bfa77a 3px 4px)",
+  leather: "#5e4630",
+};
+const MATERIAL_LABEL: Record<Material, string> = {
+  oak: "Primary wood",
+  drawer: "Drawer box stock",
+  cane: "Rattan",
+  leather: "Leather",
+};
+const MATERIAL_ORDER: Material[] = ["oak", "drawer", "cane", "leather"];
+/** Which part material each palette field specifies (finish has no parts). */
+const FIELD_MATERIAL: Record<string, Material | undefined> = {
+  wood: "oak",
+  cane: "cane",
+  leather: "leather",
+};
+const COST_LABEL = Object.fromEntries(COST_FIELDS) as Record<CostKey, string>;
+const SEGMENT_COLOR = ["#c9a473", "#1a1a1a", "#8a8880", "#e3e0d8"];
+
+const usd2 = (n: number) =>
+  n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+/** Identical parts (same material, name and net size) as one line with a quantity. */
+function mergedParts(parts: Part[]) {
+  const rows = new Map<
+    string,
+    { material: Material; label: string; size: number[]; ids: string[] }
+  >();
+  for (const part of parts) {
+    const label = part.label.replace(/\s+\d+\b/g, "").replace(/ [AB]$/, "");
+    const size = [part.w, part.d, part.h];
+    const key = [part.material, label, ...size].join("|");
+    const row = rows.get(key);
+    if (row) row.ids.push(part.id);
+    else
+      rows.set(key, { material: part.material, label, size, ids: [part.id] });
+  }
+  return [...rows.values()];
+}
+
+function Swatch(props: { fill: string; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-block shrink-0 border border-line",
+        props.className,
+      )}
+      style={{ background: props.fill }}
+    />
+  );
+}
+
+function AffixInput(props: {
+  value: number;
+  onChange: (value: number) => void;
+  prefix?: string;
+  suffix?: string;
+  max?: number;
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "flex h-11 items-center border border-line bg-background transition-colors focus-within:border-body hover:border-body",
+        props.className,
+      )}
+    >
+      {props.prefix && (
+        <span aria-hidden="true" className="pl-3 text-body-subtle">
+          {props.prefix}
+        </span>
+      )}
+      <input
+        type="number"
+        aria-label={props.label}
+        className="h-full w-full min-w-0 rounded-none border-0 bg-transparent px-2 tabular-nums focus:ring-0"
+        min={0}
+        max={props.max ?? 100000}
+        step={0.25}
+        value={props.value}
+        onChange={(e) => props.onChange(Number(e.target.value))}
+      />
+      {props.suffix && (
+        <span aria-hidden="true" className="pr-3 text-body-subtle">
+          {props.suffix}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function MaterialsTab(props: {
+  draft: Concept;
+  form: (typeof FORM_KEYS)[number];
+  parts: Part[];
+  budget: ReturnType<typeof costEstimate> | null;
+  schedule: ReturnType<typeof materialSchedule> | null;
+  blocked: boolean;
+  edit: (next: Concept) => void;
+  onExportCsv: () => void;
+}) {
+  const { draft, form, parts, budget, schedule, blocked, edit } = props;
+  const [filter, setFilter] = useState<"all" | Material>("all");
+  const c = draft.costs;
+  const setCost = (key: CostKey) => (value: number) =>
+    edit({ ...draft, costs: { ...c, [key]: value } });
+
+  // `leather` and `slide` are priced each, once per drawer and per door.
+  const units = budget ? budget.drawers + budget.doors : 0;
+  const lines = (
+    [
+      ["oak", 1],
+      ["drawer", 1],
+      ["cane", 1],
+      ["leather", units],
+      ["slide", units],
+      ["other", 1],
+      ["finish", 1],
+    ] as [CostKey, number][]
+  ).map(([key, count]) => ({
+    key,
+    each: key === "leather" || key === "slide",
+    count,
+    amount: c[key] * count,
+  }));
+  const largest = Math.max(1, ...lines.map((line) => line.amount));
+  const contingency = budget ? budget.total - budget.subtotal : 0;
+  const segments: [string, number][] = budget
+    ? [
+        ["Materials & hardware", budget.materials],
+        ["Labor", budget.labor],
+        ["Packaging", c.packaging],
+        ["Contingency", contingency],
+      ]
+    : [];
+  const share = (n: number) =>
+    budget && budget.total > 0 ? (n / budget.total) * 100 : 0;
+  const money = (n: number) => (budget ? usd2(n) : "—");
+  const fittings =
+    budget &&
+    (form === "faceted"
+      ? `${budget.doors} doors / hinge sets`
+      : form === "credenza"
+        ? `${budget.doors} doors / hinge sets · ${budget.drawers} drawers / runner sets`
+        : `${budget.drawers} drawers / runner sets / pulls`);
+
+  const merged = useMemo(() => mergedParts(parts), [parts]);
+  const countOf = (m: Material) => schedule?.byMaterial[m]?.count ?? 0;
+  const groups = MATERIAL_ORDER.filter(
+    (m) => countOf(m) > 0 && (filter === "all" || filter === m),
+  ).map((m) => ({ m, rows: merged.filter((part) => part.material === m) }));
+  const chips: ["all" | Material, string, number][] = [
+    ["all", "All parts", parts.length],
+    ...MATERIAL_ORDER.filter((m) => countOf(m) > 0).map(
+      (m): ["all" | Material, string, number] => [
+        m,
+        MATERIAL_LABEL[m],
+        countOf(m),
+      ],
+    ),
+  ];
+  const groupHeading = "font-sans text-xs tracking-widest";
+  const row = "flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-2.5 md:px-6";
+
+  return (
+    <>
+      <OpsCard className="bg-[var(--color-background-subtle,#f9f8f4)]">
+        <div className="flex flex-wrap items-center gap-x-12 gap-y-6 p-5 md:p-7">
+          <div className="min-w-[220px] flex-1">
+            <p className="text-body-subtle text-sm">Estimated cost per unit</p>
+            <p className="font-sans text-5xl tabular-nums leading-tight">
+              {budget ? usd(budget.total) : "—"}
+            </p>
+            <p className="text-body-subtle text-sm">
+              Illustrative repeat-batch budget in USD. Replace with a quote.
+            </p>
+          </div>
+          {budget && (
+            <div className="min-w-0 flex-[3_1_480px] space-y-3">
+              <div
+                role="img"
+                aria-label={`Share of unit cost: ${segments
+                  .map(([label, n]) => `${label} ${Math.round(share(n))}%`)
+                  .join(", ")}`}
+                className="flex h-7 gap-0.5"
+              >
+                {segments.map(([label, n], i) => (
+                  <span
+                    key={label}
+                    className="min-w-0.5"
+                    style={{
+                      width: `${share(n)}%`,
+                      background: SEGMENT_COLOR[i],
+                    }}
+                  />
+                ))}
+              </div>
+              <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                {segments.map(([label, n], i) => (
+                  <div key={label} className="flex items-start gap-2.5">
+                    <Swatch
+                      fill={SEGMENT_COLOR[i]}
+                      className="mt-1 size-3 border-body"
+                    />
+                    <div>
+                      <dt className="text-body-subtle text-sm">{label}</dt>
+                      <dd className="font-sans text-xl tabular-nums">
+                        {usd(n)}
+                      </dd>
+                      <dd className="text-body-subtle text-sm tabular-nums">
+                        {Math.round(share(n))}% of unit
+                      </dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </div>
+        <p className="border-line-subtle border-t px-5 py-3 text-body-subtle text-sm md:px-7">
+          <strong className="font-sans text-body">Not included:</strong> mirror
+          · freight · taxes · tooling · profit. Allowances don't scale with
+          size.
+        </p>
+      </OpsCard>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <OpsCard>
+          <OpsSectionHeading
+            title="Cost build-up"
+            description="Edit any allowance. Each line shows what it adds to the unit."
+          />
+          <div className="flex items-baseline justify-between gap-4 px-5 pt-4 pb-1 md:px-6">
+            <h3 className={groupHeading}>MATERIALS &amp; HARDWARE</h3>
+            <p className="font-sans tabular-nums">
+              {money(budget?.materials ?? 0)}
+            </p>
+          </div>
+          {fittings && (
+            <p className="px-5 pb-2 text-body-subtle text-sm md:px-6">
+              {fittings}
+            </p>
+          )}
+          {lines.map((line) => (
+            <label
+              key={line.key}
+              className={cn(row, "border-line-subtle border-t")}
+            >
+              <span className="min-w-[180px] flex-1">
+                <span className="block">{COST_LABEL[line.key]}</span>
+                <span className="mt-1.5 block h-1 bg-line-subtle">
+                  <span
+                    className="block h-1"
+                    style={{
+                      width: `${budget ? (line.amount / largest) * 100 : 0}%`,
+                      background: SEGMENT_COLOR[0],
+                    }}
+                  />
+                </span>
+              </span>
+              <span className="w-16 text-right text-body-subtle text-sm tabular-nums">
+                {line.each && budget ? `${line.count} ×` : ""}
+              </span>
+              <AffixInput
+                className="w-32"
+                prefix="$"
+                value={c[line.key]}
+                onChange={setCost(line.key)}
+              />
+              <span className="w-24 text-right tabular-nums">
+                {money(line.amount)}
+              </span>
+            </label>
+          ))}
+
+          <div className="mt-2 flex items-baseline justify-between gap-4 border-line-subtle border-t px-5 pt-4 pb-1 md:px-6">
+            <h3 className={groupHeading}>LABOR</h3>
+            <p className="font-sans tabular-nums">
+              {money(budget?.labor ?? 0)}
+            </p>
+          </div>
+          <div className={cn(row, "pb-4")}>
+            <label className="flex items-center gap-2.5">
+              {COST_LABEL.hours}
+              <AffixInput
+                className="w-28"
+                suffix="h"
+                value={c.hours}
+                onChange={setCost("hours")}
+              />
+            </label>
+            <span aria-hidden="true" className="text-body-subtle">
+              ×
+            </span>
+            <label className="flex items-center gap-2.5">
+              {COST_LABEL.rate}
+              <AffixInput
+                className="w-32"
+                prefix="$"
+                value={c.rate}
+                onChange={setCost("rate")}
+              />
+            </label>
+          </div>
+
+          <label className={cn(row, "border-line-subtle border-t py-3.5")}>
+            <span className={cn(groupHeading, "min-w-[180px] flex-1")}>
+              PACKAGING
+            </span>
+            <AffixInput
+              className="w-32"
+              prefix="$"
+              value={c.packaging}
+              onChange={setCost("packaging")}
+            />
+            <span className="w-24 text-right font-sans tabular-nums">
+              {money(c.packaging)}
+            </span>
+          </label>
+
+          <div className="flex justify-between gap-4 border-body border-t px-5 py-3.5 md:px-6">
+            <span>Before contingency</span>
+            <span className="tabular-nums">{money(budget?.subtotal ?? 0)}</span>
+          </div>
+          <label className={cn(row, "pb-4")}>
+            <span className="min-w-[180px] flex-1">Contingency</span>
+            <AffixInput
+              className="w-28"
+              suffix="%"
+              value={c.contingency}
+              onChange={setCost("contingency")}
+            />
+            <span className="w-24 text-right tabular-nums">
+              {money(contingency)}
+            </span>
+          </label>
+          <div className="flex items-baseline justify-between gap-4 bg-body px-5 py-4 text-background md:px-6">
+            <span>Per unit</span>
+            <span className="font-sans text-2xl tabular-nums">
+              {money(budget?.total ?? 0)}
+            </span>
+          </div>
+        </OpsCard>
+
+        <OpsCard>
+          <OpsSectionHeading
+            title="Material palette"
+            description="What the maker is asked to source and sample."
+          />
+          {MATERIAL_FIELDS.map(([key, label]) => {
+            const m = FIELD_MATERIAL[key];
+            return (
+              <label
+                key={key}
+                className="flex gap-4 border-line-subtle border-b px-5 py-4 md:px-6"
+              >
+                <Swatch
+                  className="size-16"
+                  fill={
+                    m
+                      ? MATERIAL_SWATCH[m]
+                      : "linear-gradient(135deg,#d6b68d 50%,#e6cda8 50%)"
+                  }
+                />
+                <span className="min-w-0 flex-1 space-y-1.5">
+                  <span className="flex flex-wrap justify-between gap-x-3 text-body-subtle text-sm">
+                    <span>{label}</span>
+                    {m && schedule && (
+                      <span className="tabular-nums">
+                        {countOf(m)
+                          ? `${countOf(m)} parts${m === "oak" ? ` · ${schedule.oakBoardFeet} bd ft net` : ""}`
+                          : "No parts in this form"}
+                      </span>
+                    )}
+                  </span>
+                  <input
+                    className={opsInputClass}
+                    maxLength={4000}
+                    value={draft[key]}
+                    onChange={(e) => edit({ ...draft, [key]: e.target.value })}
+                  />
+                </span>
+              </label>
+            );
+          })}
+          <p className="bg-[var(--color-background-subtle,#f9f8f4)] px-5 py-3 text-body-subtle text-sm md:px-6">
+            <strong className="font-sans text-body">
+              Still open for engineering:
+            </strong>{" "}
+            drawer stock, cane retention and leather hole spacing.
+          </p>
+        </OpsCard>
+      </div>
+
+      <OpsCard>
+        <OpsSectionHeading
+          title="Component schedule"
+          description={`Identical parts are merged into one line with a quantity. Net sizes only; add joint, machining, cane retention and yield allowances before buying or cutting.${schedule ? ` Oak net volume ${schedule.oakBoardFeet} board feet (not an order quantity).` : ""}`}
+          action={
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={blocked}
+              onClick={props.onExportCsv}
+            >
+              Export CSV
+            </button>
+          }
+        />
+        <div className="flex flex-wrap gap-2 border-line-subtle border-b px-5 py-3 md:px-6">
+          {chips.map(([key, label, count]) => (
+            <button
+              type="button"
+              key={key}
+              aria-pressed={filter === key}
+              onClick={() => setFilter(key)}
+              className={cn(
+                "inline-flex h-11 items-center gap-2 border px-3.5 text-sm transition-colors",
+                filter === key
+                  ? "border-body bg-body text-background"
+                  : "border-line hover:border-body",
+              )}
+            >
+              {key !== "all" && (
+                <Swatch fill={MATERIAL_SWATCH[key]} className="size-3.5" />
+              )}
+              {label}
+              <span className="tabular-nums opacity-75">{count}</span>
+            </button>
+          ))}
+        </div>
+        <div className="max-h-[640px] overflow-auto">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead className="sticky top-0 bg-background">
+              <tr className="border-line-subtle border-b text-body-subtle">
+                <th className="px-5 py-2 font-normal">Component</th>
+                <th className="px-3 py-2 text-right font-normal">Qty</th>
+                <th className="px-3 py-2 font-normal">Net W × D × H in</th>
+                <th className="px-3 py-2 font-normal">mm</th>
+                <th className="px-5 py-2 font-normal">Part</th>
+              </tr>
+            </thead>
+            {groups.map(({ m, rows }) => (
+              <tbody key={m}>
+                <tr className="border-line-subtle border-b bg-[var(--color-background-subtle,#f9f8f4)]">
+                  <th colSpan={5} scope="colgroup" className="px-5 py-2">
+                    <span className="flex items-center gap-2.5 font-sans">
+                      <Swatch fill={MATERIAL_SWATCH[m]} className="size-3.5" />
+                      {MATERIAL_LABEL[m]}
+                      <span className="font-normal text-body-subtle tabular-nums">
+                        {countOf(m)} parts in {rows.length} sizes
+                      </span>
+                    </span>
+                  </th>
+                </tr>
+                {rows.map((part) => (
+                  <tr key={part.ids[0]} className="border-line-subtle border-b">
+                    <td className="px-5 py-2">{part.label}</td>
+                    <td className="px-3 py-2 text-right font-sans tabular-nums">
+                      × {part.ids.length}
+                    </td>
+                    <td className="px-3 py-2 tabular-nums">
+                      {part.size.map(inches).join(" × ")}
+                    </td>
+                    <td className="px-3 py-2 text-body-subtle tabular-nums">
+                      {part.size.map(mm).join(" × ")}
+                    </td>
+                    <td className="px-5 py-2 text-body-subtle tabular-nums">
+                      {part.ids.length > 1
+                        ? `${part.ids[0]} +${part.ids.length - 1}`
+                        : part.ids[0]}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+      </OpsCard>
+    </>
   );
 }
 
