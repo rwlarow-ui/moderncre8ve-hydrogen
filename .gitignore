@@ -26,6 +26,10 @@ product-images-bg/*.bak
 # Claude Code worktrees
 .claude/worktrees/
 
+# Claude Code per-machine settings can hold credentials (tech debt #23).
+# Ignored here, not only by a global gitignore, so every clone is covered.
+**/.claude/settings.local.json
+
 # Stray standalone SEO Truth Layer clone — the maintained copy lives in seo-truth-layer/
 moderncre8ve-seo-truth-layer/
 
