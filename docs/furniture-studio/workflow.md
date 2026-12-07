@@ -89,7 +89,20 @@ Follow the `fal-render` skill. In short: `build_render_prompt` → fal `recommen
 | **Codex review** (`chatgpt-codex-connector[bot]`) | Every PR | Review summary comment |
 | **Claude Code** (`claude.yml`) | An `@claude` mention in an issue, PR comment or review | Acts on the comment |
 
-Biome runs in the Typecheck workflow at error level (ADR-0013 Open items 1): a formatting miss such as a missing trailing newline fails the PR; warnings don't. Run `npm run biome` before pushing, `npm run biome:fix` to fix. `main` has no required status checks and no required reviews, so a red PR *can* be merged. Don't.
+Biome runs in the Typecheck workflow at error level (ADR-0013 Open items 1): a formatting miss such as a missing trailing newline fails the PR; warnings don't. Run `npm run biome` before pushing, `npm run biome:fix` to fix.
+
+**Required on `main`** (owner decision 2026-12-07, ADR-0013 Open items 3). The target state is `scripts/branch-protection.json`, managed by `scripts/branch-protection.sh`, not by clicks in Settings → Branches:
+
+| Rule | Setting |
+|---|---|
+| Required status check | `npm run typecheck` (the job in `typecheck.yml`), from GitHub Actions (app_id 15368). A red Typecheck run blocks the merge button |
+| Up to date with `main` before merging | Off (`strict: false`) |
+| Pull request | Required, 0 approving reviews |
+| Admins | May bypass (`enforce_admins: false`): the owner can still make an emergency merge |
+| Force pushes / deletions | Not allowed |
+| Linear history / conversation resolution | Not required |
+
+The other jobs in § 6 (Oxygen preview, Claude and Codex reviews) are not required.
 
 ## 7. Fixing, merging and deploying
 
@@ -98,6 +111,7 @@ Biome runs in the Typecheck workflow at error level (ADR-0013 Open items 1): a f
 3. The push to `main` deploys to production. Concurrency keeps the newest `main` commit live. To redeploy, re-run the **newest** run.
 4. After the merge, a session that keeps working restarts its branch from the new `origin/main`.
 5. Check production if the page changed: `curl -sI https://moderncre8ve.com/ops/design` answers 302 to the Ops login when signed out.
+6. **Checking and changing branch protection.** Run `npm run branch-protection:check` (or `scripts/branch-protection.sh check`): it reads `main`'s protection, compares it with `scripts/branch-protection.json` and prints any difference. It changes nothing, so a session can run it any time. To change a rule, edit the JSON in a PR, merge it, then run `scripts/branch-protection.sh apply` **from the owner's Mac** (`gh` logged in as an admin of the repo). A cloud session's GitHub proxy refuses branch-protection writes (HTTP 403), so `apply` fails there; `check` works. Rename the `typecheck` job only together with the JSON, or every PR waits for a check that never reports.
 
 ## Tools and MCP servers at a glance
 
@@ -120,3 +134,4 @@ Biome runs in the Typecheck workflow at error level (ADR-0013 Open items 1): a f
 | 2026-12-06 | Biome (`npm run biome`, error level) added to the Typecheck workflow; § 6 and the pre-push checks updated |
 | 2026-12-06 | `import_concept` now restores an export's id and revision (`as_new: true` for a separate copy), so § 2 step 3 is import, then `save_concept` with the `id`. Fixes the lineage split behind ADR-0013 F1 |
 | 2026-12-06 | Vanity lineages settled: Blum r3 current, side-mount r4 retired; `SAVED_BUILD_PACKS` rows can be repo folders |
+| 2026-12-07 | `npm run typecheck` is a required check on `main` (owner decision); branch protection is managed by `scripts/branch-protection.sh` (`check` / `apply`) and `scripts/branch-protection.json`. § 6 and § 7 updated |
