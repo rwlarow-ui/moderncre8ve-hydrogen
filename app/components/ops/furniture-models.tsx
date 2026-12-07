@@ -156,8 +156,11 @@ function ModelStage({ model }: { model: Model }) {
     <div
       ref={stage}
       className={cn(
-        "relative aspect-[4/3] touch-none bg-[#E2E0DB]",
-        photo ? "cursor-default" : "cursor-grab active:cursor-grabbing",
+        "relative aspect-[4/3] bg-[#E2E0DB]",
+        // Touch drags orbit the drawing; over a photo they scroll the page.
+        photo
+          ? "cursor-default"
+          : "cursor-grab touch-none active:cursor-grabbing",
       )}
     >
       {failed && !photo && (
@@ -306,8 +309,8 @@ export function FurnitureModels({ onOpen }: { onOpen: (form: Form) => void }) {
           Models
         </h2>
         <p className="text-body-subtle text-sm">
-          The seven parametric models, from their seed concepts. The
-          3/4 and Front views are AI concept renders. Side, Top and 3D model are
+          The seven parametric models, from their seed concepts. The 3/4 and
+          Front views are AI concept renders. Side, Top and 3D model are
           drawings of the net part list that you can drag to turn, zoom, and
           hover for part names and sizes.
         </p>
