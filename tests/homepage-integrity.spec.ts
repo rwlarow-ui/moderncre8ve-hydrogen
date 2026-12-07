@@ -1,19 +1,36 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
+// Keep in step with requiredPaths in scripts/check-homepage-integrity.mjs.
+// The two product handles come from the best-sellers collection, so update
+// them if that collection's merchandising changes.
 const requiredHomepageLinks = [
   "/collections",
   "/collections/mid-century-modern-dining-tables",
   "/collections/scandinavian-design-furniture",
+  "/collections/best-sellers",
   "/collections/all-products",
   "/products/minimalist-bed-frame-ohio",
-  "/products/scandinavian-oval-dining-table-mar-vista",
   "/products/the-seymour-modern-dining-chair",
   "/pages/about-us",
   "/blogs/mid-century-modern-scandi-japandi-design-blog",
   "/policies/privacy-policy",
   "/sitemap-html",
 ];
+
+// Product cards link with the selected options as a query string
+// (e.g. ?Size=Twin&Material=Walnut), so compare paths without query or hash,
+// as scripts/check-homepage-integrity.mjs does.
+async function homepageLinkPaths(page: Page) {
+  const hrefs = await page
+    .locator("a[href^='/']")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  return new Set(
+    hrefs
+      .filter((href): href is string => !!href && !href.startsWith("//"))
+      .map((href) => href.split(/[?#]/)[0]),
+  );
+}
 
 async function assertHomepageIntegrity(page: Page) {
   await page.goto("/", { waitUntil: "networkidle" });
@@ -25,9 +42,7 @@ async function assertHomepageIntegrity(page: Page) {
 
   for (const href of requiredHomepageLinks) {
     await expect(async () => {
-      expect(await page.locator(`a[href="${href}"]`).count()).toBeGreaterThan(
-        0,
-      );
+      expect(await homepageLinkPaths(page)).toContain(href);
     }).toPass({ timeout: 10000 });
   }
 }
