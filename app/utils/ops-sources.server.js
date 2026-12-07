@@ -77,9 +77,9 @@ export const OPS_SOURCES = [
     "seo-visibility",
     "marketing",
     "SEO & AI visibility",
-    "Uw37XcUaVNPaSGdfHq9xzn",
-    "2026-11-18",
-    "Snapshot refreshed November 18: 13 live product pages, Wave 2 not started, Wave 1 reviews unrecorded, extra sales channels on live products and FSC claims on eight live pages. Not rechecked since; held pages got a friendly 404 on November 19.",
+    "H94tPwe4zQA9jkm3ktjMwH",
+    "2026-12-07",
+    "Snapshot rechecked December 7: all 99 URLs load, 16 live products, crawler access and structured data good. Open: Houzz still shows the old Beachwood address and phone, and Coffee Tables and Custom Made Furniture are published but empty (noindex). Next recheck December 18.",
   ),
   source(
     "trade-pipeline",
