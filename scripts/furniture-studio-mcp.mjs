@@ -141,7 +141,7 @@ function parameterProperties() {
 const parameterSchema = {
   type: "object",
   description:
-    "Any subset of the parameters of the concept's form, in mm (drawer, door, bay, facet and shelf counts are whole numbers, and the apron's undermount is 0 or 1; legSplay and headboardTilt are degrees). Each form (cabinet, apron, bed, faceted, credenza, slatbed, panelbed) has its own parameter set; get_design_template lists them.",
+    "Any subset of the parameters of the concept's form, in mm (drawer, door, bay, facet and shelf counts are whole numbers, and the apron's undermount is 0 or 1 and trayRows / trayCols are whole numbers, 0 for no divider tray; legSplay and headboardTilt are degrees). Each form (cabinet, apron, bed, faceted, credenza, slatbed, panelbed) has its own parameter set; get_design_template lists them.",
   properties: parameterProperties(),
   additionalProperties: false,
 };
@@ -309,7 +309,7 @@ const TOOLS = [
   },
   {
     name: "get_build_pack",
-    description: `Shop build pack for an apron- or bed-form concept (saved revision, or that form's seed when id is omitted: form "apron" by default, or "bed"): each drawer box sized from its opening with the side-mount slide fit (1/2 in clearance each side, longest standard slide 10–22 in that fits) or, for an apron concept with undermount = 1, the Blum TANDEM 563H undermount fit (inside drawer width = opening − 42 mm, longest 9–21 in drawer whose minimum inside depth fits, 1/2 in bottom recess), the lettered cut list (inches exact + nearest 1/16, mm, material, grain, sheet), the guillotine nest of the 3/4 ply on 48 × 96 sheets and the 1/4 luan bottoms on 24 × 48, with crosscut order and offcuts. For a saved concept it also writes the printable cut sheet (HTML, Letter landscape) and the cut list CSV under exports/<id>/r<N>/build-pack/. The bed adds solid-wood stock (rails, spine, cleats, leg blanks, French cleat). Cabinet- and faceted-form concepts have no build pack. ${BUILD_PACK_NOTE}`,
+    description: `Shop build pack for an apron- or bed-form concept (saved revision, or that form's seed when id is omitted: form "apron" by default, or "bed"): each drawer box sized from its opening with the side-mount slide fit (1/2 in clearance each side, longest standard slide 10–22 in that fits) or, for an apron concept with undermount = 1, the Blum TANDEM 563H undermount fit (inside drawer width = opening − 42 mm, longest 9–21 in drawer whose minimum inside depth fits, 1/2 in bottom recess), the lettered cut list (inches exact + nearest 1/16, mm, material, grain, sheet), the guillotine nest of the 3/4 ply on 48 × 96 sheets and the 1/4 luan bottoms on 24 × 48, with crosscut order and offcuts. An apron concept with trayRows and trayCols both above 0 adds a lift-out divider tray in every drawer (1/4 in face ply on 24 × 48 panels: bottom, walls and a half-lapped divider grid, 1/16 in clear inside the box, at most 2 in tall). For a saved concept it also writes the printable cut sheet (HTML, Letter landscape) and the cut list CSV under exports/<id>/r<N>/build-pack/. The bed adds solid-wood stock (rails, spine, cleats, leg blanks, French cleat). Cabinet- and faceted-form concepts have no build pack. ${BUILD_PACK_NOTE}`,
     inputSchema: {
       type: "object",
       properties: {
@@ -565,6 +565,9 @@ function derived(document) {
             undermountSpareDepthMm: round(l.spareDepth),
           }
         : {}),
+      dividerTray: l.tray
+        ? `${l.tray.rows} rows × ${l.tray.cols} columns, one lift-out 1/4 in ply tray per drawer (get_build_pack sizes it)`
+        : "none",
       partCount: conceptParts(document).length,
     };
   }

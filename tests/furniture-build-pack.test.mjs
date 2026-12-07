@@ -22,6 +22,7 @@ import {
   toAssemblyJson,
   toCutListCsv,
   toGlb,
+  trayFit,
 } from "../app/utils/furniture-build-pack.js";
 import {
   buildPackPages,
@@ -905,4 +906,78 @@ test("undermount fit: boxes follow Blum's planning data", () => {
   // Side-mount stays as it was.
   assert.equal(drawerFit(REF).kind, "side-mount");
   assert.equal(drawerFit(REF).clearance, 0.5);
+});
+
+test("divider trays: one per drawer, sized from the shop box, on 1/4 ply panels", () => {
+  // The slab-side vanity r3 (42 × 20 5/8 in, all 3/4 in ply, Blum) with a
+  // 2 × 3 tray.
+  const r3 = applyConceptPatch(REF, {
+    parameters: { depth: 523.875, frontOverhang: 0, undermount: 1 },
+  });
+  const d = applyConceptPatch(r3, { parameters: { trayRows: 2, trayCols: 3 } });
+  const fit = drawerFit(d);
+  const pack = buildPack(d);
+  const trays = pack.parts.filter((x) => x.group === "tray");
+  // 5 kinds per drawer: bottom, front / back, sides, cross, long dividers.
+  assert.equal(trays.length, 10);
+  for (const b of fit.drawers) {
+    const tr = trayFit(d, fit, b);
+    // 1/16 in clear all round inside the box; 2 in tall on a 1/4 in bottom.
+    assert.ok(near(tr.width, b.innerWidth - 0.125));
+    assert.ok(near(tr.depth, fit.slide - 1 - 0.125));
+    assert.ok(near(tr.height, 2));
+    assert.ok(near(tr.wall, 1.75));
+    // Box clear height above its bottom: 3 − 13 mm recess − 1/4 bottom.
+    assert.ok(tr.height <= fit.boxHeight - fit.grooveUp - 0.25 + 1e-9);
+    // Compartments + walls + dividers add back up to the tray.
+    assert.ok(near(3 * tr.cellWidth + 4 * tr.t, tr.width));
+    assert.ok(near(2 * tr.cellDepth + 3 * tr.t, tr.depth));
+    const mine = trays.filter((x) => x.drawer === b.index);
+    const qty = Object.fromEntries(
+      mine.map((x) => [x.key.replace(/-\d+$/, ""), x.qty]),
+    );
+    assert.deepEqual(qty, {
+      "tray-bottom": 1,
+      "tray-end": 2,
+      "tray-side": 2,
+      "tray-cross": 1,
+      "tray-long": 2,
+    });
+  }
+  // Own stock: 1/4 ply on 24 × 48 panels, not the luan or the 3/4 ply nest.
+  for (const x of trays) {
+    assert.equal(x.stockKey, "tray-ply-1/4");
+    assert.ok(x.sheets.every((s) => s.startsWith("1/4 tray ply")));
+  }
+  const g = pack.sheetGroups.find((q) => q.stockKey === "tray-ply-1/4");
+  assert.equal(g.spec.width, 24);
+  assert.equal(g.spec.length, 48);
+  assert.equal(g.oversize.length, 0);
+  assert.match(pack.notes.join(" "), /half-lapped/);
+  assert.match(pack.notes.join(" "), /Drawer 2 tray/);
+  assert.ok(cncDxfFiles(d).some((f) => f.name.startsWith("tray-ply-1-4")));
+
+  // Each tray sits on its box bottom, inside the box.
+  const asm = buildAssembly(d);
+  for (const n of [1, 2]) {
+    const box = asm.filter((b) => b.name.includes(`drawer_${n}_box`));
+    const bottom = box.find((b) => b.name.includes("box_bottom"));
+    const tray = asm.filter((b) => b.name.includes(`drawer_${n}_tray`));
+    assert.equal(tray.length, 1 + 2 + 2 + 1 + 2);
+    const lo = (k, s) => Math.min(...box.map((b) => b[k] + (s ? b[s] : 0)));
+    const hi = (k, s) => Math.max(...box.map((b) => b[k] + b[s]));
+    for (const t of tray) {
+      assert.ok(t.x >= lo("x") && t.x + t.w <= hi("x", "w") + 1e-6, t.name);
+      assert.ok(t.y >= lo("y") && t.y + t.d <= hi("y", "d") + 1e-6, t.name);
+      assert.ok(t.z + 1e-6 >= bottom.z + bottom.h, t.name);
+      assert.ok(t.z + t.h <= hi("z", "h") + 1e-6, t.name);
+    }
+  }
+  assert.match(toBuildPackHtml(d), /Divider trays/);
+
+  // No tray: the pack is unchanged.
+  const plain = buildPack(r3);
+  assert.equal(plain.parts.filter((x) => x.group === "tray").length, 0);
+  assert.equal(plain.parts.length, pack.parts.length - 10);
+  assert.doesNotMatch(toBuildPackHtml(r3), /Divider trays/);
 });

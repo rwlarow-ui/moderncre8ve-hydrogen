@@ -1576,10 +1576,14 @@ test("apron: an older save keeps its front overhang and side-mount runners", () 
   const old = structuredClone(APRON_SEED);
   delete old.parameters.frontOverhang;
   delete old.parameters.undermount;
+  delete old.parameters.trayRows;
+  delete old.parameters.trayCols;
   old.parameters.overhang = 30;
   const up = upgradeConcept(old);
   assert.equal(up.parameters.frontOverhang, 30);
   assert.equal(up.parameters.undermount, 0);
+  assert.equal(up.parameters.trayRows, 0);
+  assert.equal(up.parameters.trayCols, 0);
   assert.deepEqual(conceptErrors(up), []);
   assert.equal(upgradeConcept(up), up);
 });
@@ -1678,4 +1682,48 @@ test("apron: undermount runners size the box from Blum's table", () => {
   assert.deepEqual(designIssues(fit), []);
   assert.equal(undermountFit(265.9), null);
   assert.equal(undermountFit(266).drawer, 229);
+});
+
+test("apron: a divider tray in every drawer, advisory when the grid is too fine", () => {
+  const vanity = applyConceptPatch(APRON_SEED, {
+    parameters: { depth: 523.875, frontOverhang: 0, undermount: 1 },
+  });
+  assert.equal(apronLayout(vanity.parameters).tray, null);
+  const base = conceptParts(vanity).length;
+  const d = applyConceptPatch(vanity, {
+    parameters: { trayRows: 2, trayCols: 3 },
+  });
+  assert.deepEqual(designIssues(d), []);
+  const parts = conceptParts(d);
+  // Per drawer: bottom, 2 front / back, 2 sides, 1 cross and 2 long dividers.
+  assert.equal(parts.length, base + 2 * 8);
+  const p = d.parameters;
+  for (const part of parts) {
+    assert.ok(part.x >= 0 && part.x + part.w <= p.width + 1e-9, part.label);
+    assert.ok(part.y >= 0 && part.y + part.d <= p.depth + 1e-9, part.label);
+  }
+  // Each tray sits inside its drawer box, on the box bottom.
+  for (const n of ["Drawer 1", "Drawer 2 (lead)"]) {
+    const sides = parts.filter((x) => x.label === `${n} box side`);
+    const bottom = parts.find((x) => x.label === `${n} bottom`);
+    for (const t of parts.filter((x) => x.label.startsWith(`${n} tray`))) {
+      assert.ok(t.x >= sides[0].x + sides[0].w - 1e-9, t.label);
+      assert.ok(t.x + t.w <= sides[1].x + 1e-9, t.label);
+      assert.ok(t.z >= bottom.z + bottom.h - 1e-9, t.label);
+      assert.ok(t.z + t.h <= sides[0].z + sides[0].h + 1e-9, t.label);
+    }
+  }
+  // Six columns in a narrow side drawer (3 drawers, side-mount) make
+  // compartments under 1 1/2 in: advice, not a block.
+  const fine = applyConceptPatch(vanity, {
+    parameters: { drawers: 3, undermount: 0, trayRows: 2, trayCols: 6 },
+  });
+  const issues = designIssues(fine);
+  assert.ok(issues.some((w) => /divider tray compartment/.test(w)));
+  assert.ok(!isBlocked(fine));
+  // Either count at 0 means no tray.
+  assert.equal(
+    conceptParts(applyConceptPatch(d, { parameters: { trayCols: 0 } })).length,
+    base,
+  );
 });

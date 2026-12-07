@@ -1,33 +1,64 @@
 # Slab-side vanity, 42 × 20 5/8 in, Blum undermount — 2026-12-05
 
-**Current slab-side vanity (owner, 2026-12-06): revision 3 below.** It supersedes
-the 42 × 17 in side-mount lineage, `arched-mirror-oak-vanity-idea-fbad2d96`
-revision 4, which is retired: its build-pack zip
-(`arched-mirror-oak-vanity-idea-r4-build-pack.zip`) was unlinked from
-`/ops/design` and moved to the Drive trash on 2026-12-06, and that concept is
-not continued. To
-revise the vanity, `import_concept` `concept-r3.json` here (ADR-0013).
+**Current slab-side vanity: revision 4 below** (revision 3 plus a divider tray
+in each drawer, 2026-12-07). It supersedes the 42 × 17 in side-mount lineage,
+`arched-mirror-oak-vanity-idea-fbad2d96` revision 4, which is retired (owner,
+2026-12-06): its build-pack zip (`arched-mirror-oak-vanity-idea-r4-build-pack.zip`)
+was unlinked from `/ops/design` and moved to the Drive trash, and that concept
+is not continued. To revise the vanity, `import_concept` `concept-r4.json`
+here (ADR-0013).
 
 **Concept study, not for manufacture.** Owner revision of the `apron` form's seed
-(slab-side oak vanity). `concept-r3.json` is the current revision's portable
+(slab-side oak vanity). `concept-r4.json` is the current revision's portable
 export: import it at `/ops/design` or with the `import_concept` MCP tool.
-`concept-r1.json` and `concept-r2.json` are the earlier revisions, kept for the
+`concept-r1.json` to `concept-r3.json` are the earlier revisions, kept for the
 record.
 
-**Revision 3 (current): all 3/4 in plywood.** The build pack is in
-`build-pack-r3/`:
+**Revision 4 (current): revision 3 with a lift-out divider tray in each
+drawer.** The build pack is in `build-pack-r4/`:
 
 | File | What it is |
 |---|---|
 | `cut-sheet.html` | Printable build pack (Letter landscape, print at 100%) |
 | `cut-list.csv` | Lettered cut list, inches (exact and nearest 1/16) and mm |
-| `ply-3-4-sheet-1.dxf` | CNC nest of every plywood part on one 48 × 96 in sheet of 3/4 in ply. Net part outlines, inches |
+| `ply-3-4-sheet-1.dxf` | CNC nest of every 3/4 in plywood part on one 48 × 96 in sheet. Net part outlines, inches |
 | `luan-sheet-1.dxf` | CNC nest of the two 1/4 in drawer bottoms on a 24 × 48 in sheet |
-| `assembly.glb` | 3D assembly (carcass, drawer boxes, placeholder runners), mm |
+| `tray-ply-1-4-sheet-1.dxf`, `-2.dxf` | CNC nest of the tray parts (P–Y) on two 24 × 48 in panels of 1/4 in white oak ply |
+| `assembly.glb` | 3D assembly (carcass, drawer boxes, trays, placeholder runners), mm |
 | `assembly.json` | The same assembly as named boxes, mm |
 
-`build-pack-r2/` is the same set for revision 2, which used 22, 20 and 25 mm
-stock and so needed three plywood sheets.
+`build-pack-r3/` and `build-pack-r2/` are the same set for revisions 3 and 2.
+Revision 2 used 22, 20 and 25 mm stock and so needed three plywood sheets.
+
+## Revision 4: the divider trays
+
+Owner choices (2026-12-07): a tray in **both** drawers, a **grid** layout, in
+**1/4 in white oak ply**. The drawer boxes are 3 in (76 mm) tall with about
+2 1/4 in (57 mm) clear above the bottom, so a stacked sliding tray would not
+fit. Each tray is a lift-out insert that sits on the box bottom.
+
+- **Layout:** 2 rows × 3 columns, set by the apron form's new `trayRows` and
+  `trayCols` parameters (0 in either means no tray). Every drawer gets the
+  same grid.
+- **Construction:** a 1/4 in bottom with four walls glued on it. The front and
+  back walls run the full width, and the sides fit between them. Inside is a
+  half-lapped divider grid: slots half the wall height (7/8 in), cut up from
+  the bottom edge in the cross divider and down from the top edge in the long
+  dividers. Cut the slots to the ply's measured thickness (nominal 1/4 in ply
+  is usually thinner).
+- **Fit:** 1/16 in clear all round inside the box, 2 in (51 mm) tall overall,
+  which leaves about 1/4 in under the top of the box.
+
+| | Drawer 1 (P–T) | Drawer 2, lead (U–Y) |
+|---|---|---|
+| Tray W × D × H | 15 9/16 × 16 7/8 × 2 in (395.7 × 428.6 × 50.8 mm) | 19 7/16 × 16 7/8 × 2 in (493.6 × 428.6 × 50.8 mm) |
+| Compartments | 4 7/8 × 8 1/16 in (123 × 205 mm) | 6 1/8 × 8 1/16 in (156 × 205 mm) |
+| Long dividers on | 5 1/8 in centres | 6 3/8 in centres |
+| Cross divider on | 8 5/16 in centres | 8 5/16 in centres |
+
+Nothing else changed from revision 3: same size, same 3/4 in ply carcass, same
+drawer boxes and runners. Cost allowances are unchanged; the trays' 1/4 in oak
+ply (two 2 × 4 ft panels) and the labour to make them are not in the estimate.
 
 ## Revision 3 against revision 2
 

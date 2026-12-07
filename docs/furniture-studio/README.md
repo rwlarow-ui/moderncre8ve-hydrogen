@@ -68,6 +68,21 @@ longest drawer that fits and warns when the inside depth clears the minimum by
 less than 1/8 in (3 mm). The build pack's drawer page lists the rear notch and
 the other maker's details to confirm before cutting.
 
+## Apron form: divider trays
+
+`trayRows` and `trayCols` (both 0 by default; 0 in either means no tray) put a
+lift-out divider tray in every drawer. A concept saved before 2026-12-07 has no
+tray. The tray is 1/4 in ply faced to match the piece: a bottom with four walls
+glued on it and a half-lapped divider grid inside. It is 1/16 in clear of the
+box sides all round and at most 2 in tall, leaving at least 1/8 in under the
+top of the box. The build pack letters the tray parts after the drawer boxes,
+nests them on 24 × 48 in panels of 1/4 in ply (`tray-ply-1-4-sheet-N.dxf`),
+and gives each drawer's compartment size and divider centres in the notes.
+
+- A compartment under 1 1/2 in (38 mm) either way is an advisory.
+- A tray that would be under 1 in tall blocks the concept.
+- Not modelled: finger holes, felt lining and dadoes for the divider ends.
+
 ## Status
 
 | Form | Sketches | In the studio |
