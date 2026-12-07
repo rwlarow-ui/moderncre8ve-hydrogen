@@ -307,7 +307,12 @@ function dimensionReadout(
   ];
 }
 
-export function FurnitureStudio() {
+export function FurnitureStudio({
+  open,
+}: {
+  /** A model picked in the gallery above: load that form's seed as the draft. */
+  open?: { form: (typeof FORM_KEYS)[number]; at: number } | null;
+} = {}) {
   const [draft, setDraft] = useState<Concept>(cloneSeed);
   const [revision, setRevision] = useState(0);
   const [tab, setTab] = useState<Tab>("design");
@@ -341,6 +346,26 @@ export function FurnitureStudio() {
       );
     } catch {}
   }, [draft, revision, ready]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per gallery pick, against the draft as it stands then
+  useEffect(() => {
+    if (!open) return;
+    const seed = seedFor(open.form);
+    const untouched =
+      JSON.stringify({ ...draft, checks: {} }) ===
+      JSON.stringify({ ...seedFor(formOf(draft)), checks: {} });
+    if (
+      !untouched &&
+      !window.confirm(
+        `Replace the current draft with the ${seed.name} seed? Export JSON first to keep it.`,
+      )
+    )
+      return;
+    setDraft(seed);
+    setRevision(0);
+    setTab("design");
+    setMessage(`Opened the ${seed.name} from its seed.`);
+  }, [open]);
 
   const errors = conceptErrors(draft);
   const valid = errors.length === 0;

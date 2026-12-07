@@ -50,7 +50,7 @@ Constraints that shaped the design:
 
 ### Surfaces
 
-- **`/ops/design`**: live. Tabs: Design (iso / front / side / plan drawing, parameters in inches), Materials and cost, Render prompt, Build pack, Release (review gates and exports). `https://moderncre8ve.com/ops/design` answers 302 to the Ops login when signed out, as intended.
+- **`/ops/design`**: live. Since 2026-12-07 the page opens with a **Models** gallery (`app/components/ops/furniture-models.tsx`): one card per form from its seed, with saved fal concept renders for the 3/4 and Front views (`app/assets/furniture-studio/`, downsized from `docs/furniture-studio/renders/`) and a three.js orbit drawing of the live part list for Side, Top and 3D model (`furniture-model-scene.client.ts`, loaded on demand, browser only). **Open in workbench** loads that seed into the workbench below. Workbench tabs: Design (iso / front / side / plan drawing, parameters in inches), Materials and cost, Render prompt, Build pack, Release (review gates and exports). `https://moderncre8ve.com/ops/design` answers 302 to the Ops login when signed out, as intended.
 - **`furniture-studio` MCP server**, 12 tools: `get_design_template`, `list_concepts`, `get_concept`, `save_concept`, `evaluate_concept`, `get_cut_list`, `export_concept`, `build_render_prompt`, `import_concept`, `get_build_pack`, `export_cnc_dxf`, `export_3d`.
 - **fal**: configured in `.mcp.json`; the endpoint is reachable and answers 401 until a user signs in.
 - **Tests**: 45 tests, 44 pass and 1 is skipped where Python has no CadQuery (the STEP / STL export test). Checked in a cloud session on 2026-12-04.
