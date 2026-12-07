@@ -21,6 +21,7 @@ import {
   in3,
   MM_PER_IN,
   toIn,
+  trayFit,
 } from "./furniture-build-pack.js";
 import {
   bedLayout,
@@ -39,7 +40,7 @@ const PLY = "#e9d6b6";
 const SOLID = "#d8c09a";
 const LUAN = "#c9a27f";
 const SLIDE = "#a9adb3";
-const FILL = { ply: PLY, solid: SOLID, luan: LUAN, slide: SLIDE };
+const FILL = { ply: PLY, solid: SOLID, luan: LUAN, tray: PLY, slide: SLIDE };
 
 const esc = (s) =>
   String(s)
@@ -219,6 +220,25 @@ function bedFacts(d, pack) {
   ];
 }
 
+/**
+ * Summary row for the divider trays, when the concept has them.
+ * @param {import("./furniture-studio.js").Concept} d
+ * @param {ReturnType<typeof buildPack>} pack
+ */
+function trayFacts(d, pack) {
+  const trays = pack.fit.drawers
+    .map((b) => trayFit(d, pack.fit, b))
+    .filter(Boolean);
+  if (!trays.length) return [];
+  const t = trays[0];
+  return [
+    [
+      "Divider trays",
+      `Lift-out, ${t.rows} × ${t.cols} compartments, ${frac16(t.height)} in tall, ${frac16(t.t)} in ply, half-lapped grid; one per drawer (${trays.map((x) => `${frac16(x.width)} × ${frac16(x.depth)} in`).join(", ")})`,
+    ],
+  ];
+}
+
 /** Letters of the drawer-box parts. */
 const boxLetters = (pack) =>
   new Set(pack.parts.filter((x) => x.group === "drawer").map((x) => x.letter));
@@ -250,6 +270,7 @@ function summaryPage(d, pack) {
             slideSummary(fit, fit.drawers.length > 1 ? "pairs" : "pair"),
           ],
           ["Inside depth", insideDepthSummary(fit)],
+          ...trayFacts(d, pack),
           [
             "Knee clearance",
             dims(
@@ -272,7 +293,9 @@ function summaryPage(d, pack) {
       y += 17;
     }
   }
-  const notes = [...pack.notes, ...wrap(BUILD_PACK_NOTICE, 170)];
+  const notes = [...pack.notes, BUILD_PACK_NOTICE].flatMap((n) =>
+    n.length > 170 ? wrap(n, 170) : [n],
+  );
   for (const n of notes) {
     body += text(24, y + 4, n, { size: 10, fill: MUTED });
     y += 15;

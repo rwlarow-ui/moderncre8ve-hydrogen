@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "notice": "CONCEPT STUDY — NOT FOR MANUFACTURE. All dimensions mm. Joinery, runner machining, sculpted profiles, loads and tolerances require engineering and prototype validation.",
+  "id": "slab-side-oak-vanity-42-x-20-1-2-blum-undermount-de923444",
+  "revision": 4,
+  "document": {
+    "form": "apron",
+    "name": "Slab-side oak vanity — 42 x 20 5/8, Blum undermount",
+    "brief": "Compact MODERNCRE8VE vanity / dressing table, 42 in wide x 20 5/8 in deep (1066.8 x 523.9 mm). Thin top on two full-height slab side panels, overhanging 9/16 in at each end and flush with the drawer fronts at the front. Two handle-free drawers side by side in a shallow apron (the right one larger), open knee space for a low stool. Drawers are 18 in (457 mm) boxes on Blum TANDEM plus BLUMOTION 563H undermount soft-close runners. Top, slab sides, deck, rail, divider and drawer fronts are all 3/4 in (19.05 mm) plywood. Each drawer holds a lift-out divider tray in 1/4 in white oak ply, 2 x 3 compartments. Mirror and stool are separate accessories.",
+    "wood": "Light natural white oak",
+    "finish": "Matte clear finish — sample pending",
+    "cane": "None",
+    "leather": "None — handle-free fronts (finger grip under the front)",
+    "parameters": {
+      "width": 1066.8,
+      "depth": 523.875,
+      "height": 760,
+      "top": 19.05,
+      "side": 19.05,
+      "overhang": 15,
+      "apron": 120,
+      "rail": 19.05,
+      "drawers": 2,
+      "leadShare": 55,
+      "gap": 3,
+      "slideAllowance": 26,
+      "frontOverhang": 0,
+      "undermount": 1,
+      "trayRows": 2,
+      "trayCols": 3
+    },
+    "checks": {},
+    "costs": {
+      "oak": 420,
+      "drawer": 70,
+      "cane": 0,
+      "leather": 0,
+      "slide": 47.5,
+      "other": 40,
+      "finish": 80,
+      "hours": 16,
+      "rate": 65,
+      "packaging": 130,
+      "contingency": 15
+    }
+  }
+}

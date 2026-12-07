@@ -13,7 +13,7 @@
  * movement, runner machining, loads and tolerances are unresolved.
  */
 
-/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"|"mattressWidth"|"mattressLength"|"mattressThickness"|"reveal"|"deckHeight"|"railHeight"|"deck"|"legInset"|"legFoot"|"legSplay"|"headboardWidth"|"headboardHeight"|"headboardBottom"|"panel"|"standWidth"|"standDepth"|"standHeight"|"standTop"|"standGap"|"case"|"blank"|"relief"|"doors"|"facets"|"shelves"|"standFoot"|"stretcher"|"legTop"|"drawerBays"|"postDepth"|"postFoot"|"postTop"|"headboardTilt"|"slats"|"slatRise"|"drawerWidth"|"drawerDepth"|"headboardFoot"|"stands"|"frontOverhang"|"undermount"} ParamKey */
+/** @typedef {"width"|"depth"|"height"|"leftWidth"|"rightWidth"|"towerRise"|"top"|"wall"|"base"|"rightCase"|"leg"|"frame"|"shelfRise"|"shelfDepth"|"gap"|"slideAllowance"|"leftDrawers"|"rightDrawers"|"side"|"overhang"|"apron"|"rail"|"drawers"|"leadShare"|"mattressWidth"|"mattressLength"|"mattressThickness"|"reveal"|"deckHeight"|"railHeight"|"deck"|"legInset"|"legFoot"|"legSplay"|"headboardWidth"|"headboardHeight"|"headboardBottom"|"panel"|"standWidth"|"standDepth"|"standHeight"|"standTop"|"standGap"|"case"|"blank"|"relief"|"doors"|"facets"|"shelves"|"standFoot"|"stretcher"|"legTop"|"drawerBays"|"postDepth"|"postFoot"|"postTop"|"headboardTilt"|"slats"|"slatRise"|"drawerWidth"|"drawerDepth"|"headboardFoot"|"stands"|"frontOverhang"|"undermount"|"trayRows"|"trayCols"} ParamKey */
 /** @typedef {Record<ParamKey, number>} Parameters */
 /** @typedef {"cabinet"|"apron"|"bed"|"faceted"|"credenza"|"slatbed"|"panelbed"} Form */
 /** @typedef {{oak:number; drawer:number; cane:number; leather:number; slide:number; other:number; finish:number; hours:number; rate:number; packaging:number; contingency:number}} Costs */
@@ -73,6 +73,8 @@ export const APRON_FIELDS = [
   ["gap", "Drawer front gap", 2, 5],
   ["slideAllowance", "Total runner width allowance", 20, 60],
   ["undermount", "Undermount runners (0 = side-mount, 1 = undermount)", 0, 1],
+  ["trayRows", "Divider tray rows, front to back (0 = no tray)", 0, 4],
+  ["trayCols", "Divider tray columns, side to side (0 = no tray)", 0, 6],
 ];
 
 /**
@@ -306,7 +308,12 @@ export const FORMS = /** @type {const} */ ({
     description:
       "Top on two full-height slab side panels, side-by-side drawers in an apron under the top, open knee space.",
     fields: APRON_FIELDS,
-    integerFields: /** @type {ParamKey[]} */ (["drawers", "undermount"]),
+    integerFields: /** @type {ParamKey[]} */ ([
+      "drawers",
+      "undermount",
+      "trayRows",
+      "trayCols",
+    ]),
   },
   bed: {
     label: "Platform bed with floating nightstands",
@@ -388,12 +395,15 @@ const BED_UPGRADES = { legFoot: (p) => p.leg, legSplay: () => 0 };
 
 /**
  * Apron parameters added after the form shipped: the top used to overhang the
- * front by the same amount as the ends, and runners were side-mount.
+ * front by the same amount as the ends, runners were side-mount and drawers
+ * had no divider tray.
  * @type {Partial<Record<ParamKey, (p: Parameters) => number>>}
  */
 const APRON_UPGRADES = {
   frontOverhang: (p) => p.overhang,
   undermount: () => 0,
+  trayRows: () => 0,
+  trayCols: () => 0,
 };
 
 /** @type {Record<string, {needs: ParamKey; fill: Partial<Record<ParamKey, (p: Parameters) => number>>}>} */
@@ -528,6 +538,8 @@ export const APRON_SEED = {
     gap: 3,
     slideAllowance: 26,
     undermount: 0,
+    trayRows: 0,
+    trayCols: 0,
   },
   checks: {},
   costs: {
@@ -1030,7 +1042,68 @@ export function apronLayout(p) {
       ? openingH - UNDERMOUNT.bottomClearance - UNDERMOUNT.topClearance
       : openingH - 25,
     boxD: undermount ? (runner?.drawer ?? 0) : insideDepth - 20,
+    /** Lift-out divider tray in every drawer, or null (trayRows / trayCols 0). */
+    tray:
+      p.trayRows > 0 && p.trayCols > 0
+        ? { rows: p.trayRows, cols: p.trayCols }
+        : null,
   };
+}
+
+/**
+ * Lift-out divider tray, mm: a 1/4 in ply bottom with four walls on it and a
+ * half-lapped grid of dividers, sitting on the drawer box bottom with 1/16 in
+ * clearance all round.
+ */
+export const APRON_TRAY = Object.freeze({
+  /** Panel thickness: 1/4 in ply. */
+  t: 6.35,
+  /** Clearance to the box sides, each side (1/16 in). */
+  play: 1.5875,
+  /** Tallest tray, bottom included (2 in). */
+  maxHeight: 50.8,
+  /** Room left above the tray inside the box (1/8 in). */
+  headroom: 3.175,
+  /** Smallest useful compartment either way (1 1/2 in). */
+  minCell: 38.1,
+});
+
+/**
+ * Tray size inside one drawer box, mm. `innerW` × `innerD` is the box's inside
+ * and `clear` the height from the top face of its bottom to its top edge.
+ * @param {{rows:number; cols:number}} tray
+ * @param {number} innerW
+ * @param {number} innerD
+ * @param {number} clear
+ */
+export function apronTrayFit(tray, innerW, innerD, clear) {
+  const T = APRON_TRAY;
+  const w = innerW - 2 * T.play;
+  const d = innerD - 2 * T.play;
+  const h = Math.min(T.maxHeight, clear - T.headroom);
+  const cellW = (w - (tray.cols + 1) * T.t) / tray.cols;
+  const cellD = (d - (tray.rows + 1) * T.t) / tray.rows;
+  return { ...tray, w, d, h, wall: h - T.t, cellW, cellD };
+}
+
+/** Advisory text: a tray compartment is under 1 1/2 in either way. */
+const APRON_TRAY_SMALL =
+  "A divider tray compartment is under 1 1/2 in (38 mm) wide or deep.";
+
+/**
+ * The study tray for one drawer of the model's 15 mm study box.
+ * @param {Parameters} p
+ * @param {ReturnType<typeof apronLayout>} l
+ * @param {{x:number; w:number}} o
+ */
+function apronStudyTray(p, l, o) {
+  const floor = (l.undermount ? UNDERMOUNT.bottomRecess : 0) + 6;
+  return apronTrayFit(
+    /** @type {{rows:number; cols:number}} */ (l.tray),
+    o.w - l.boxAllowance - 2 * APRON_BOX_SIDE,
+    l.boxD - 2 * APRON_BOX_SIDE,
+    l.boxH - floor,
+  );
 }
 
 /** @param {Concept} d */
@@ -1072,6 +1145,19 @@ function apronIssues(d) {
     warnings.push(
       `${UNDERMOUNT_TIGHT} ${Math.round(l.insideDepth * 10) / 10} mm inside against the ${l.runner.minDepth} mm minimum for a ${l.runner.drawer} mm drawer. Add depth or use thinner front and rear stock.`,
     );
+  if (l.tray && l.boxH >= 50 && l.boxD > 0) {
+    const fits = l.openings.map((o) => apronStudyTray(p, l, o));
+    if (fits.some((f) => f.h < 25.4))
+      warnings.push(
+        "Divider tray would be under 1 in tall in the drawer box. Increase the apron height or drop the tray (tray rows or columns 0).",
+      );
+    else if (
+      fits.some(
+        (f) => f.cellW < APRON_TRAY.minCell || f.cellD < APRON_TRAY.minCell,
+      )
+    )
+      warnings.push(`${APRON_TRAY_SMALL} Use fewer tray rows or columns.`);
+  }
   return warnings;
 }
 
@@ -2049,6 +2135,7 @@ const ADVISORY_PREFIXES = [
   "Tall for its depth",
   "Case overhangs",
   "Undermount runner fit is tight",
+  "A divider tray compartment",
 ];
 
 /** @param {string} warning */
@@ -2456,6 +2543,59 @@ function apronParts(p, add) {
       6,
       "6 mm bottom study; groove allowance and load capacity unresolved",
     );
+    if (!l.tray) return;
+    const tr = apronStudyTray(p, l, o);
+    const t = APRON_TRAY.t;
+    if (tr.h <= t || tr.w <= 0 || tr.d <= 0) return;
+    const tx = boxX + APRON_BOX_SIDE + APRON_TRAY.play;
+    const ty = boxY + APRON_BOX_SIDE + APRON_TRAY.play;
+    const tz = boxZ + (l.undermount ? UNDERMOUNT.bottomRecess : 0) + 6;
+    const note = "Lift-out divider tray, 1/4 in ply; half-lapped grid";
+    add(`${name} tray bottom`, "drawer", tx, ty, tz, tr.w, tr.d, t, note);
+    for (const y of [ty, ty + tr.d - t])
+      add(
+        `${name} tray front / back`,
+        "drawer",
+        tx,
+        y,
+        tz + t,
+        tr.w,
+        t,
+        tr.wall,
+      );
+    for (const x of [tx, tx + tr.w - t])
+      add(
+        `${name} tray side`,
+        "drawer",
+        x,
+        ty + t,
+        tz + t,
+        t,
+        tr.d - 2 * t,
+        tr.wall,
+      );
+    for (let r = 1; r < tr.rows; r++)
+      add(
+        `${name} tray cross divider`,
+        "drawer",
+        tx + t,
+        ty + t + r * (tr.cellD + t) - t,
+        tz + t,
+        tr.w - 2 * t,
+        t,
+        tr.wall,
+      );
+    for (let c = 1; c < tr.cols; c++)
+      add(
+        `${name} tray long divider`,
+        "drawer",
+        tx + t + c * (tr.cellW + t) - t,
+        ty + t,
+        tz + t,
+        t,
+        tr.d - 2 * t,
+        tr.wall,
+      );
   });
 }
 

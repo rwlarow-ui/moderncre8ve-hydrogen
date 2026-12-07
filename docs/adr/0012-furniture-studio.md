@@ -64,6 +64,7 @@ Constraints that shaped the design:
 | 2026-11-28 | `apron` form; 3/4 in sheet stock allowed on its top and sides |
 | 2026-12-02 | Apron build pack; ply grouped by exact thickness; cost allowances reset on form switch; `bed` form and owner sketches saved; bed build pack; splayed, tapered legs; imperial shop output; inch inputs on the page; `faceted` form |
 | 2026-12-05 | Apron: front overhang split from the end overhang (`frontOverhang`; older saves keep one value for both); undermount runners (`undermount`) sized from Blum's 563H planning data in the model and the build pack, with an advisory when the inside depth clears the minimum by under 3 mm |
+| 2026-12-07 | Apron: lift-out divider trays (`trayRows` × `trayCols`, 0 = none; older saves have none) in the model, the build pack (1/4 in ply on 24 × 48 panels, half-lapped grid) and the 3D assembly. The slab-side vanity revision 4 has a 2 × 3 tray in both drawers |
 
 ### Where it runs
 

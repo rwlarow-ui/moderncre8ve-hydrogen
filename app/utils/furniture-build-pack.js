@@ -17,7 +17,9 @@
  */
 
 import {
+  APRON_TRAY,
   apronLayout,
+  apronTrayFit,
   bedLayout,
   bedLegs,
   formOf,
@@ -49,6 +51,8 @@ export const BUILD_PACK_SPEC = Object.freeze({
   boxLift: 0.5,
   plySheet: Object.freeze({ length: 96, width: 48, margin: 0.5, kerf: 0.375 }),
   luanSheet: Object.freeze({ length: 48, width: 24, margin: 0.5, kerf: 0.375 }),
+  /** Divider trays: 1/4 in ply project panel (2 × 4 ft). */
+  traySheet: Object.freeze({ length: 48, width: 24, margin: 0.5, kerf: 0.375 }),
 });
 
 /** Part letters: I and O are skipped (they read as 1 and 0 on a shop floor). */
@@ -330,7 +334,7 @@ function fitDrawers({
 /* ------------------------------ lettered parts --------------------------- */
 
 /**
- * @typedef {{letter:string; key:string; name:string; qty:number; length:number; width:number; thickness:number; material:string; stock:"ply"|"solid"|"luan"; stockKey:string; grain:string; group:"carcass"|"frame"|"drawer"; drawer?:number; sheets?:string[]}} PackPart
+ * @typedef {{letter:string; key:string; name:string; qty:number; length:number; width:number; thickness:number; material:string; stock:"ply"|"solid"|"luan"|"tray"; stockKey:string; grain:string; group:"carcass"|"frame"|"drawer"|"tray"; drawer?:number; sheets?:string[]}} PackPart
  */
 
 /**
@@ -407,7 +411,95 @@ export function packParts(d) {
   }
   apronCarcass(p, fit, ply);
   drawerBoxParts(fit, parts, letter, false);
+  trayParts(d, fit, parts, letter);
   return parts;
+}
+
+/**
+ * Divider tray size for one drawer of the shop box (inches), or null when the
+ * concept has no tray.
+ * @param {import("./furniture-studio.js").Concept} d
+ * @param {ReturnType<typeof drawerFit>} fit
+ * @param {ReturnType<typeof drawerFit>["drawers"][number]} b
+ */
+export function trayFit(d, fit, b) {
+  const tray = apronLayout(d.parameters).tray;
+  if (!tray || !fit.slide || fit.boxHeight <= 0) return null;
+  const S = BUILD_PACK_SPEC;
+  const mm = (inches) => inches * MM_PER_IN;
+  const f = apronTrayFit(
+    tray,
+    mm(b.innerWidth),
+    mm(fit.slide - 2 * S.boxSide),
+    mm(fit.boxHeight - fit.grooveUp - S.bottomThickness),
+  );
+  if (f.h <= APRON_TRAY.t) return null;
+  return {
+    rows: f.rows,
+    cols: f.cols,
+    t: toIn(APRON_TRAY.t),
+    width: toIn(f.w),
+    depth: toIn(f.d),
+    height: toIn(f.h),
+    wall: toIn(f.wall),
+    cellWidth: toIn(f.cellW),
+    cellDepth: toIn(f.cellD),
+  };
+}
+
+/**
+ * Lift-out divider trays, one per drawer: a 1/4 ply bottom, four walls glued
+ * on it (front / back run full width, sides between them) and a half-lapped
+ * grid of dividers inside the walls.
+ * @param {import("./furniture-studio.js").Concept} d
+ * @param {ReturnType<typeof drawerFit>} fit
+ * @param {PackPart[]} parts
+ * @param {() => string} letter
+ */
+function trayParts(d, fit, parts, letter) {
+  // Face veneer to match the piece's wood (the summary names it).
+  const material = "1/4 in face ply";
+  for (const b of fit.drawers) {
+    const tr = trayFit(d, fit, b);
+    if (!tr) continue;
+    const n = b.index + 1;
+    const part = (key, name, qty, length, width, grain) =>
+      qty > 0 &&
+      parts.push({
+        letter: letter(),
+        key: `tray-${key}-${n}`,
+        name: `Drawer ${n} tray ${name}`,
+        qty,
+        length,
+        width,
+        thickness: tr.t,
+        material,
+        stock: "tray",
+        stockKey: "tray-ply-1/4",
+        grain,
+        group: "tray",
+        drawer: b.index,
+      });
+    part("bottom", "bottom", 1, tr.width, tr.depth, "Along width");
+    part("end", "front / back", 2, tr.width, tr.wall, "Along length");
+    part("side", "side", 2, tr.depth - 2 * tr.t, tr.wall, "Along length");
+    part(
+      "cross",
+      "cross divider",
+      tr.rows - 1,
+      tr.width - 2 * tr.t,
+      tr.wall,
+      "Along length",
+    );
+    part(
+      "long",
+      "long divider",
+      tr.cols - 1,
+      tr.depth - 2 * tr.t,
+      tr.wall,
+      "Along length",
+    );
+  }
 }
 
 /**
@@ -940,12 +1032,19 @@ export function buildPack(d) {
     const members = parts.filter((x) => x.stockKey === stockKey);
     const stock = members[0].stock;
     if (stock === "solid") continue;
-    const spec = stock === "luan" ? S.luanSheet : S.plySheet;
+    const spec =
+      stock === "luan"
+        ? S.luanSheet
+        : stock === "tray"
+          ? S.traySheet
+          : S.plySheet;
     const nest = nestSheets(members, spec);
     const label =
       stock === "luan"
         ? `${frac16(members[0].thickness)} luan`
-        : plyStock(members[0].thickness).label;
+        : stock === "tray"
+          ? `${frac16(members[0].thickness)} tray ply`
+          : plyStock(members[0].thickness).label;
     nest.sheets.forEach((sheet) => {
       sheet.label = `${label} #${sheet.index + 1}`;
       sheet.material = members[0].material;
@@ -991,6 +1090,24 @@ export function buildPack(d) {
     notes.push(
       `Shop standard is 3/4 in ply; this concept also uses ${otherPly.join(", ")}.`,
     );
+  const trays = fit.drawers
+    .map((b) => ({ b, tr: trayFit(d, fit, b) }))
+    .filter((x) => x.tr);
+  if (trays.length) {
+    const { tr } = trays[0];
+    const letters = (n) =>
+      parts
+        .filter((x) => x.group === "tray" && x.drawer === n)
+        .map((x) => x.letter)
+        .join("");
+    notes.push(
+      `Divider trays: lift-out, ${tr.rows} × ${tr.cols} compartments, ${frac16(tr.t)} in ply faced to match (${d.wood.toLowerCase()}), ${frac16(tr.height)} in tall overall on a ${frac16(tr.t)} in bottom, ${frac16(2 * toIn(APRON_TRAY.play))} in narrower and shorter than the box inside. Glue the front / back and sides onto the bottom, sides between the front and back. Dividers are half-lapped: slots as wide as the ply measures (nominal 1/4 in ply is usually thinner, so test-fit) and ${frac16(tr.wall / 2)} in deep, up from the bottom edge in the cross dividers and down from the top edge in the long dividers; divider ends butt against the walls (glue them, or leave the grid loose to lift out).`,
+      ...trays.map(
+        ({ b, tr: t }) =>
+          `Drawer ${b.index + 1} tray (${letters(b.index)}): ${frac16(t.width)} × ${frac16(t.depth)} in; compartments ${frac16(t.cellWidth)} × ${frac16(t.cellDepth)} in; long dividers on ${frac16(t.cellWidth + t.t)} in centres, cross dividers on ${frac16(t.cellDepth + t.t)} in centres.`,
+      ),
+    );
+  }
   if (formOf(d) === "bed") {
     const head = parts.find((x) => x.key === "headboard");
     const cleat = parts.find((x) => x.key === "french-cleat");
@@ -1519,7 +1636,87 @@ function apronAssembly(p, fit, add, out) {
       add,
       out,
     );
+    const tr = trayFit({ parameters: p }, fit, b);
+    if (tr) trayAssembly(fit, b, o, z0, front + p.rail, tr, add);
   }
+}
+
+/**
+ * One divider tray in its drawer box (mm out).
+ * @param {ReturnType<typeof drawerFit>} fit
+ * @param {ReturnType<typeof drawerFit>["drawers"][number]} b
+ * @param {{x:number; w:number}} o
+ * @param {number} z0 the opening's floor
+ * @param {number} boxY the box's front face
+ * @param {NonNullable<ReturnType<typeof trayFit>>} tr
+ * @param {AsmAdd} add
+ */
+function trayAssembly(fit, b, o, z0, boxY, tr, add) {
+  const S = BUILD_PACK_SPEC;
+  const mm = (inches) => inches * MM_PER_IN;
+  const n = b.index + 1;
+  const t = mm(tr.t);
+  const w = mm(tr.width);
+  const d = mm(tr.depth);
+  const wall = mm(tr.wall);
+  const x = o.x + mm(fit.clearance + S.boxSide) + APRON_TRAY.play;
+  const y = boxY + mm(S.boxSide) + APRON_TRAY.play;
+  const z = z0 + mm(fit.lift + fit.grooveUp + S.bottomThickness);
+  const k = (part) => `tray-${part}-${n}`;
+  add(k("bottom"), `drawer ${n} tray bottom`, "ply", x, y, z, w, d, t);
+  add(k("end"), `drawer ${n} tray front`, "ply", x, y, z + t, w, t, wall);
+  add(
+    k("end"),
+    `drawer ${n} tray back`,
+    "ply",
+    x,
+    y + d - t,
+    z + t,
+    w,
+    t,
+    wall,
+  );
+  for (const [side, sx] of [
+    ["left", x],
+    ["right", x + w - t],
+  ])
+    add(
+      k("side"),
+      `drawer ${n} tray side ${side}`,
+      "ply",
+      sx,
+      y + t,
+      z + t,
+      t,
+      d - 2 * t,
+      wall,
+    );
+  const cellW = mm(tr.cellWidth);
+  const cellD = mm(tr.cellDepth);
+  for (let r = 1; r < tr.rows; r++)
+    add(
+      k("cross"),
+      `drawer ${n} tray cross divider ${r}`,
+      "ply",
+      x + t,
+      y + t + r * (cellD + t) - t,
+      z + t,
+      w - 2 * t,
+      t,
+      wall,
+    );
+  for (let c = 1; c < tr.cols; c++)
+    add(
+      k("long"),
+      `drawer ${n} tray long divider ${c}`,
+      "ply",
+      x + t + c * (cellW + t) - t,
+      y + t,
+      z + t,
+      t,
+      d - 2 * t,
+      wall,
+    );
 }
 
 /**

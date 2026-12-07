@@ -931,11 +931,11 @@ const SAVED_BUILD_PACKS: {
   {
     title: "Slab-side oak vanity",
     concept: "slab-side-oak-vanity-42-x-20-1-2-blum-undermount-de923444",
-    revision: 3,
+    revision: 4,
     format: "folder",
     summary:
-      "42 × 20 5/8 × 29 15/16 in, 3/4 in ply throughout, two drawers on 18 in Blum TANDEM 563H undermounts. Cut sheet, cut list CSV, CNC DXFs (one 3/4 ply sheet + luan), GLB and assembly JSON, with the concept JSON beside it. Exported 2026-12-05.",
-    href: "https://github.com/rwlarow-ui/moderncre8ve-hydrogen/tree/main/docs/furniture-studio/concepts/slab-side-vanity-42x20-5-blum-2026-12-05/build-pack-r3",
+      "42 × 20 5/8 × 29 15/16 in, 3/4 in ply throughout, two drawers on 18 in Blum TANDEM 563H undermounts, each with a lift-out 2 × 3 divider tray in 1/4 in white oak ply. Cut sheet, cut list CSV, CNC DXFs (one 3/4 ply sheet, luan, two 1/4 tray-ply panels), GLB and assembly JSON, with the concept JSON beside it. Exported 2026-12-07.",
+    href: "https://github.com/rwlarow-ui/moderncre8ve-hydrogen/tree/main/docs/furniture-studio/concepts/slab-side-vanity-42x20-5-blum-2026-12-05/build-pack-r4",
   },
 ];
 
