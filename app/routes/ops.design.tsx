@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { FurnitureModels } from "~/components/ops/furniture-models";
+import { FurnitureReferenceModels } from "~/components/ops/furniture-reference-models";
 import { FurnitureStudio } from "~/components/ops/furniture-studio";
 import { OpsPageHeader } from "~/components/ops/ops-shell";
 import { requireOpsAccess } from "~/utils/ops-auth.server";
@@ -25,6 +26,10 @@ type Open = NonNullable<Parameters<typeof FurnitureStudio>[0]>["open"];
 export default function OpsDesign() {
   const [open, setOpen] = useState<Open>(null);
   const workbench = useRef<HTMLElement>(null);
+  const openForm = (form: NonNullable<Open>["form"]) => {
+    setOpen({ form, at: Date.now() });
+    workbench.current?.scrollIntoView({ block: "start" });
+  };
   return (
     <>
       <OpsPageHeader
@@ -36,12 +41,8 @@ export default function OpsDesign() {
         title="Furniture Studio"
         description="The studio's models at a glance, and the workbench to shape one into a prototype concept: proportions, materials, cost allowances and CAD study exports for your maker."
       />
-      <FurnitureModels
-        onOpen={(form) => {
-          setOpen({ form, at: Date.now() });
-          workbench.current?.scrollIntoView({ block: "start" });
-        }}
-      />
+      <FurnitureModels onOpen={openForm} />
+      <FurnitureReferenceModels onOpen={openForm} />
       <section
         ref={workbench}
         aria-labelledby="studio-workbench"

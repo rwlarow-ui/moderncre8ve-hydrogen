@@ -204,6 +204,9 @@ export function mountModelScene(
       for (const solid of solids.values()) solid.dispose();
       edges.dispose();
       renderer.dispose();
+      // Browsers cap live WebGL contexts (about 16): release this one now
+      // rather than whenever the canvas is garbage-collected.
+      renderer.forceContextLoss();
       canvas.remove();
     },
   };
