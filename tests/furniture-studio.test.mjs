@@ -20,8 +20,10 @@ import {
   credenzaLayout,
   designIssues,
   FACETED_SEED,
+  FRAMEBED_SEED,
   faceNormal,
   facetedLayout,
+  framebedLayout,
   inchText,
   isBlocked,
   materialSchedule,
@@ -484,6 +486,7 @@ test("render prompts quote inches, never mm", () => {
     CREDENZA_SEED,
     SLATBED_SEED,
     PANELBED_SEED,
+    FRAMEBED_SEED,
   ])
     assert.doesNotMatch(renderPrompt(d), /\d\s*mm\b/);
 });
@@ -719,6 +722,123 @@ test("credenza exports: splayed legs in the DXF, SCAD and CadQuery", () => {
     conceptParts(CREDENZA_SEED).length + 1,
   );
   assert.match(toDxf(CREDENZA_SEED), /\nLINE\n/);
+});
+
+test("frame bed seed: the king Mansfield, 85 in wide and 42 in tall, parts don't collide", () => {
+  assert.deepEqual(conceptErrors(FRAMEBED_SEED), []);
+  // Only the advisory about the unsupported king slat span, as in the model.
+  const issues = designIssues(FRAMEBED_SEED);
+  assert.equal(issues.length, 1);
+  assert.match(issues[0], /^Slats span \d+ mm/);
+  assert.equal(isBlocked(FRAMEBED_SEED), false);
+  const p = FRAMEBED_SEED.parameters;
+  const l = framebedLayout(p);
+  // Listing width and height; the length follows the mattress and border.
+  assert.deepEqual([l.width, p.height, l.length].map(inchText), [
+    "85 in",
+    "42 in",
+    "89 in",
+  ]);
+  assert.deepEqual(overallSize(FRAMEBED_SEED), {
+    width: 2159,
+    depth: 2328,
+    height: 1067,
+  });
+  // A king mattress fits the opening inside the border with 1/2 in to spare.
+  assert.ok(near(l.openW, p.mattressWidth + 12.7));
+  assert.ok(near(l.openL, p.mattressLength + 12.7));
+  const parts = conceptParts(FRAMEBED_SEED);
+  // 4 frame boards, 2 ledges, 14 slats, 2 trestles (2 legs + stretcher each),
+  // 2 long rails, the headboard panel and its 2 posts
+  assert.equal(parts.length, 31);
+  // A trestle's stretcher is cut to its legs' taper, so their bounding boxes
+  // overlap; that pair is checked edge to edge below.
+  const trestle = (label) =>
+    / (left leg|right leg|stretcher)$/.test(label)
+      ? label.replace(/ (left leg|right leg|stretcher)$/, "")
+      : undefined;
+  for (let i = 0; i < parts.length; i++)
+    for (let j = i + 1; j < parts.length; j++) {
+      const [a, b] = [trestle(parts[i].label), trestle(parts[j].label)];
+      if (a && a === b) continue;
+      assert.ok(
+        !overlap(parts[i], parts[j]),
+        `${parts[i].label} overlaps ${parts[j].label}`,
+      );
+    }
+  for (const name of ["Foot", "Head"]) {
+    const r = find(parts, `${name} stretcher`);
+    const leg = find(parts, `${name} left leg`);
+    const t = (r.z - leg.z) / leg.h;
+    const inside = (e) => e[0] + e[2] / 2;
+    const end = (e) => e[0] - e[2] / 2;
+    const { foot, top } = leg.frustum;
+    assert.ok(near(end(r.frustum.top), inside(top)), name);
+    assert.ok(
+      near(
+        end(r.frustum.foot),
+        inside(foot) + t * (inside(top) - inside(foot)),
+      ),
+      name,
+    );
+  }
+  // The frame is flat: every board's top at the frame top.
+  for (const name of ["Foot", "Head", "Left", "Right"]) {
+    const board = find(parts, `${name} frame board`);
+    assert.ok(near(board.z + board.h, p.deckHeight), name);
+  }
+  // Slats sit 13/16 in below the frame top, on the ledges and long rails.
+  const slat = find(parts, "Bed slat 1");
+  assert.ok(near(p.deckHeight - (slat.z + slat.h), 20.6375));
+  const rail = find(parts, "Left long rail");
+  assert.ok(near(rail.z + rail.h, slat.z));
+  // Legs: straight outside edge, tapering inside, set in from the ends and sides.
+  const leg = find(parts, "Foot left leg");
+  assert.ok(near(leg.x, p.legSide));
+  assert.ok(near(leg.y, p.legInset));
+  assert.ok(near(leg.frustum.foot[0] - leg.frustum.foot[2] / 2, p.legSide));
+  assert.ok(leg.frustum.top[2] > leg.frustum.foot[2]);
+  const head = find(parts, "Head right leg");
+  assert.ok(near(head.y + head.d, l.length - p.legInset));
+  // Headboard floats: posts from the frame top to the panel, leaning back.
+  const panel = find(parts, "Headboard panel");
+  const post = find(parts, "Headboard left post");
+  assert.ok(near(panel.z + panel.h, p.height));
+  assert.ok(near(post.z, p.deckHeight) && near(post.z + post.h, panel.z));
+  assert.ok(panel.z - p.deckHeight > 250);
+  assert.ok(panel.frustum.top[1] > panel.frustum.foot[1]);
+  assert.ok(post.frustum.top[1] > post.frustum.foot[1]);
+  assert.ok(near(panel.y + panel.d, l.overallLength));
+  assert.equal(costEstimate(FRAMEBED_SEED).drawers, 0);
+  const prompt = renderPrompt(FRAMEBED_SEED);
+  assert.match(prompt, /exactly two trestles/);
+  assert.match(prompt, /exactly two slim square posts/);
+  assert.match(prompt, /no dimensional accuracy claim\.$/);
+});
+
+test("frame bed: checks catch a headboard on the frame and inverted legs", () => {
+  const issues = (patch) =>
+    designIssues(applyConceptPatch(FRAMEBED_SEED, { parameters: patch }));
+  assert.ok(
+    issues({ headboardHeight: 700, height: 950 }).some((w) =>
+      w.startsWith("Headboard panel reaches down"),
+    ),
+  );
+  assert.ok(
+    issues({ legFoot: 100 }).some((w) =>
+      w.startsWith("Legs are wider at the floor"),
+    ),
+  );
+  assert.ok(
+    isBlocked(
+      applyConceptPatch(FRAMEBED_SEED, {
+        parameters: { headboardHeight: 700, height: 950 },
+      }),
+    ),
+  );
+  // A twin's slats span short enough for no advisory; the panel follows
+  // the frame's width.
+  assert.deepEqual(issues({ mattressWidth: 990 }), []);
 });
 
 test("slat bed seed: the queen Warwick's 64 x 86 x 37 in, parts don't collide", () => {
@@ -1352,7 +1472,20 @@ test("MCP server lists tools and saves, revises and exports a concept", async ()
       "credenza",
       "slatbed",
       "panelbed",
+      "framebed",
     ]);
+    const queen = await s.call("save_concept", {
+      form: "framebed",
+      name: "Queen Mansfield",
+      parameters: { mattressWidth: 1524 },
+    });
+    assert.ok(!queen.isError, queen.content[0].text);
+    assert.equal(queen.structuredContent.derived.form, "framebed");
+    assert.equal(queen.structuredContent.derived.frameMm.width, 1752.6);
+    assert.equal(
+      queen.structuredContent.derived.mattressOpeningMm.width,
+      1536.7,
+    );
     const bosco = await s.call("save_concept", {
       form: "panelbed",
       name: "King Bosco, one side table",
