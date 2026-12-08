@@ -805,6 +805,29 @@ test("frame bed seed: the king Mansfield, 85 in wide and 42 in tall, parts don't
   const slat = find(parts, "Bed slat 1");
   assert.ok(near(slat.z + slat.h, p.deckHeight));
   assert.ok(l.stretcherClear >= 75);
+  // Each slat ledge is fixed to its side board across a face, not an edge,
+  // and carries the slat ends; also with a frame deeper than the slats.
+  const ledgeHolds = (ps, bp) => {
+    for (const side of ["Left", "Right"]) {
+      const board = find(ps, `${side} frame board`);
+      const ledge = find(ps, `${side} slat ledge`);
+      const s1 = find(ps, "Bed slat 1");
+      const xOverlap = (a, c) =>
+        Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x);
+      const zOverlap = (a, c) =>
+        Math.min(a.z + a.h, c.z + c.h) - Math.max(a.z, c.z);
+      const onFace =
+        (near(ledge.z + ledge.h, board.z) && xOverlap(ledge, board) > 5) ||
+        (zOverlap(ledge, board) > 5 &&
+          (near(ledge.x, board.x + board.w) ||
+            near(ledge.x + ledge.w, board.x)));
+      assert.ok(onFace, `${side} ledge on its board (${bp.frame} mm frame)`);
+      assert.ok(near(ledge.z + ledge.h, s1.z) && xOverlap(ledge, s1) > 5);
+    }
+  };
+  ledgeHolds(parts, p);
+  const deep = applyConceptPatch(FRAMEBED_SEED, { parameters: { frame: 55 } });
+  ledgeHolds(conceptParts(deep), deep.parameters);
   const centre = find(parts, "Centre rail");
   const stretcher = find(parts, "Foot stretcher");
   assert.ok(near(centre.z, stretcher.z + stretcher.h));

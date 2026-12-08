@@ -2274,7 +2274,12 @@ function panelbedIssues(d) {
  * (owner, 2026-12-08; the GLB sets them 13/16 in down).
  */
 const FRAMEBED_SLAT = { h: 25.4, w: 101.6, count: 14, drop: 0 };
-/** Slat ledge along the inside of each side board (3/4 x 1 1/2 in), its top at the slats' underside. */
+/**
+ * Slat ledge along each side board (3/4 x 1 1/2 in), its top at the slats'
+ * underside: on the board's inside face when the frame is deeper than the
+ * slats, otherwise doubled in width under both the board's inner edge and
+ * the slat ends, screwed up into the board.
+ */
 const FRAMEBED_LEDGE = { w: 19.05, h: 38.1 };
 /** Long rail on each trestle, under the slats, head trestle to foot trestle (1 3/8 in square). */
 const FRAMEBED_LONG = 34.925;
@@ -2293,7 +2298,9 @@ export function framebedLayout(p) {
   const width = p.mattressWidth + 2 * p.reveal + FRAMEBED_FIT;
   const length = p.mattressLength + 2 * p.reveal + FRAMEBED_FIT;
   const frameZ = p.deckHeight - p.frame;
-  const slatZ = p.deckHeight - FRAMEBED_SLAT.drop - FRAMEBED_SLAT.h;
+  /** Slats are no thicker than the frame, so they never hang below it. */
+  const slatH = Math.min(FRAMEBED_SLAT.h, p.frame);
+  const slatZ = p.deckHeight - FRAMEBED_SLAT.drop - slatH;
   const tan = Math.tan(p.headboardTilt * DEG);
   /** Back face of the headboard at height z: flush with the frame's head end at the frame top, leaning back above it. */
   const backY = (z) => length + Math.max(0, z - p.deckHeight) * tan;
@@ -2317,7 +2324,8 @@ export function framebedLayout(p) {
     openL: length - 2 * p.reveal,
     slatPitch:
       (length - 2 * p.reveal - FRAMEBED_SLAT.w) / (FRAMEBED_SLAT.count - 1),
-    mattressTop: slatZ + FRAMEBED_SLAT.h + p.mattressThickness,
+    slatH,
+    mattressTop: slatZ + slatH + p.mattressThickness,
     /** Clear height under the trestle stretchers, which hang under the long rails. */
     stretcherClear: slatZ - FRAMEBED_LONG - p.stretcher,
     span,
@@ -3997,8 +4005,11 @@ function framebedParts(p, add) {
       p.frame,
       "Border board between the end boards; corner joint pending",
     );
+  // A slat as deep as the frame leaves no inside face to fix a ledge to.
+  const under = l.slatZ <= l.frameZ + 1e-6;
+  const ledgeW = under ? 2 * FRAMEBED_LEDGE.w : FRAMEBED_LEDGE.w;
   for (const [side, x] of /** @type {const} */ ([
-    ["Left", b],
+    ["Left", under ? b - FRAMEBED_LEDGE.w : b],
     ["Right", W - b - FRAMEBED_LEDGE.w],
   ]))
     add(
@@ -4007,10 +4018,12 @@ function framebedParts(p, add) {
       x,
       b,
       l.slatZ - FRAMEBED_LEDGE.h,
-      FRAMEBED_LEDGE.w,
+      ledgeW,
       L - 2 * b,
       FRAMEBED_LEDGE.h,
-      "3/4 x 1 1/2 in ledge on the inside of the side board, under the slat ends",
+      under
+        ? "1 1/2 x 1 1/2 in ledge under the side board's inner edge and the slat ends, screwed up into the board"
+        : "3/4 x 1 1/2 in ledge on the inside of the side board, under the slat ends",
     );
   for (let k = 0; k < FRAMEBED_SLAT.count; k++)
     add(
@@ -4021,7 +4034,7 @@ function framebedParts(p, add) {
       l.slatZ,
       l.openW,
       FRAMEBED_SLAT.w,
-      FRAMEBED_SLAT.h,
+      l.slatH,
       "1 x 4 in secondary hardwood slat on the ledges, long rails and centre rail, its top flush with the frame top",
     );
   const xa = p.legSide;
