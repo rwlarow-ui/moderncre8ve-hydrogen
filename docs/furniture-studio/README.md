@@ -162,6 +162,15 @@ Open points for the owner:
   and with the drawer front unchanged it goes to the open shelf.
 - Costs are placeholders.
 
+## Mattress sizes
+
+Every bed form sizes its frame from the mattress. The studio's "Mattress
+size" picker sets one of the standard US sizes (width x length): twin
+38 x 75, twin XL 38 x 80, full 54 x 75, queen 60 x 80, king 76 x 80,
+California king 72 x 84 in (`MATTRESS_SIZES` in
+`app/utils/furniture-studio.js`). Any other size shows an advisory, since
+off-the-shelf mattresses and bedding won't fit it.
+
 ## Reference models (the owner's GLBs)
 
 Added 2026-12-08. The owner's 12 furniture GLBs from Google Drive ("3d Models,
@@ -353,16 +362,20 @@ hold a 60 in mattress inside this frame's 4 1/4 in border.
 | Posts | 2, 1 1/4 in square, 13 in in from the panel ends, from the frame top to the panel | GLB |
 | Length | 89 frame, 91 5/8 overall with the headboard's lean | follows from the mattress and border; the GLB frame is 89 3/8 |
 
+**Sizes follow standard US mattresses** (owner, 2026-12-08). The frame is
+always mattress + 4 1/4 in border each side + 1/2 in fit, so the Mansfield's
+frame sizes are: twin 47 x 86 1/2, twin XL 47 x 91 1/2, full 63 x 86 1/2,
+queen 69 x 91 1/2, king 85 x 91 1/2, California king 81 x 95 1/2 in overall
+(length includes the headboard's 2 5/8 in lean; the frame itself is 89 in
+long for an 80 in mattress). The listing's 85 in length and 64 in queen
+width don't fit a standard mattress inside this border, so it is the
+listing that needs correcting, not the model.
+
 Open points for the owner:
 
-- **Length.** An 80 in mattress inside a 4 1/4 in border makes the frame 89 in
-  long, and the leaning headboard adds 2 5/8 in. The listing's 85 in does not
-  fit; the GLB agrees with the seed (91 11/16 in overall).
 - **Height.** The listing's 42 in is used; the GLB headboard top is 38 5/16 in.
   The panel keeps the GLB's 18 7/8 in, so the extra height goes into the posts:
   the panel floats 11 3/8 in above the frame (7 5/8 in in the GLB).
-- **Queen width.** The listing's queen is 64 in wide; with this border a queen
-  frame is 69 in. Confirm the queen's border or its width.
 - **No centre support.** The GLB has no centre rail or leg, so the king's slats
   span 71 1/4 in between the long rails. The studio shows this as an advisory;
   confirm with the maker.

@@ -20,13 +20,20 @@ import {
   credenzaLayout,
   designIssues,
   FACETED_SEED,
+  FORM_KEYS,
   FRAMEBED_SEED,
   faceNormal,
   facetedLayout,
+  fieldsFor,
+  formOf,
   framebedLayout,
   inchText,
+  isAdvisory,
+  isBedForm,
   isBlocked,
+  MATTRESS_SIZES,
   materialSchedule,
+  mattressSizeOf,
   overallSize,
   PANELBED_SEED,
   panelbedLayout,
@@ -36,6 +43,7 @@ import {
   renderPrompt,
   SEED_CONCEPT,
   SLATBED_SEED,
+  seedFor,
   slatbedLayout,
   toCadQuery,
   toCsv,
@@ -838,7 +846,7 @@ test("frame bed: checks catch a headboard on the frame and inverted legs", () =>
   );
   // A twin's slats span short enough for no advisory; the panel follows
   // the frame's width.
-  assert.deepEqual(issues({ mattressWidth: 990 }), []);
+  assert.deepEqual(issues({ mattressWidth: 965.2, mattressLength: 1905 }), []);
 });
 
 test("slat bed seed: the queen Warwick's 64 x 86 x 37 in, parts don't collide", () => {
@@ -1859,4 +1867,38 @@ test("apron: a divider tray in every drawer, advisory when the grid is too fine"
     conceptParts(applyConceptPatch(d, { parameters: { trayCols: 0 } })).length,
     base,
   );
+});
+
+test("bed forms: every seed uses a standard US mattress, odd sizes get an advisory", () => {
+  assert.deepEqual(
+    MATTRESS_SIZES.map(([name, w, l]) => [
+      name,
+      +(w / 25.4).toFixed(6),
+      +(l / 25.4).toFixed(6),
+    ]),
+    [
+      ["Twin", 38, 75],
+      ["Twin XL", 38, 80],
+      ["Full", 54, 75],
+      ["Queen", 60, 80],
+      ["King", 76, 80],
+      ["California king", 72, 84],
+    ],
+  );
+  const beds = FORM_KEYS.map((form) => seedFor(form)).filter(isBedForm);
+  assert.equal(beds.length, 4);
+  for (const seed of beds) {
+    assert.ok(mattressSizeOf(seed.parameters), formOf(seed));
+    const [, , min] = fieldsFor(seed).find(([k]) => k === "mattressWidth");
+    assert.ok(min <= 965.2, `${formOf(seed)} allows a twin`);
+    const odd = applyConceptPatch(seed, {
+      parameters: { mattressWidth: 1600 },
+    });
+    const warning = designIssues(odd).find((w) =>
+      w.startsWith("Mattress is not"),
+    );
+    assert.ok(warning, formOf(seed));
+    assert.ok(isAdvisory(warning));
+  }
+  assert.ok(!isBedForm(seedFor("apron")));
 });

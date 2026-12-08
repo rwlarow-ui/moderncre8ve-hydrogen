@@ -131,7 +131,7 @@ export function undermountFit(insideDepth) {
  * @type {ReadonlyArray<readonly [ParamKey, string, number, number]>}
  */
 export const BED_FIELDS = [
-  ["mattressWidth", "Mattress width", 990, 1940],
+  ["mattressWidth", "Mattress width", 965, 1940],
   ["mattressLength", "Mattress length", 1900, 2140],
   ["mattressThickness", "Mattress thickness", 150, 400],
   ["reveal", "Frame reveal beyond mattress (sides and foot)", 0, 120],
@@ -231,7 +231,7 @@ export const CREDENZA_FIELDS = [
  * @type {ReadonlyArray<readonly [ParamKey, string, number, number]>}
  */
 export const SLATBED_FIELDS = [
-  ["mattressWidth", "Mattress width", 990, 1940],
+  ["mattressWidth", "Mattress width", 965, 1940],
   ["mattressLength", "Mattress length", 1900, 2140],
   ["mattressThickness", "Mattress thickness", 150, 400],
   ["reveal", "Rail outer face beyond the mattress", 18, 120],
@@ -269,7 +269,7 @@ export const SLATBED_FIELDS = [
  * @type {ReadonlyArray<readonly [ParamKey, string, number, number]>}
  */
 export const PANELBED_FIELDS = [
-  ["mattressWidth", "Mattress width", 990, 1940],
+  ["mattressWidth", "Mattress width", 965, 1940],
   ["mattressLength", "Mattress length", 1900, 2140],
   ["mattressThickness", "Mattress thickness", 150, 400],
   ["reveal", "Rail outer face beyond the mattress", 18, 120],
@@ -305,7 +305,7 @@ export const PANELBED_FIELDS = [
  * @type {ReadonlyArray<readonly [ParamKey, string, number, number]>}
  */
 export const FRAMEBED_FIELDS = [
-  ["mattressWidth", "Mattress width", 990, 1940],
+  ["mattressWidth", "Mattress width", 965, 1940],
   ["mattressLength", "Mattress length", 1900, 2140],
   ["mattressThickness", "Mattress thickness", 150, 400],
   ["reveal", "Frame border beyond the mattress", 50, 180],
@@ -1040,11 +1040,59 @@ export function validConcept(value) {
 }
 
 /**
+ * Standard US mattress sizes, width x length (twin 38 x 75 in up to the
+ * California king 72 x 84 in), in mm. Every bed form sizes its frame from
+ * the mattress, so a bed made for one of these fits off-the-shelf bedding.
+ * @type {ReadonlyArray<readonly [string, number, number]>}
+ */
+export const MATTRESS_SIZES = [
+  ["Twin", 965.2, 1905],
+  ["Twin XL", 965.2, 2032],
+  ["Full", 1371.6, 1905],
+  ["Queen", 1524, 2032],
+  ["King", 1930.4, 2032],
+  ["California king", 1828.8, 2133.6],
+];
+
+/**
+ * True for the forms sized from a mattress.
+ * @param {unknown} d
+ */
+export const isBedForm = (d) =>
+  fieldsFor(d).some(([key]) => key === "mattressWidth");
+
+/**
+ * The standard size the mattress matches to within 1 mm, or null.
+ * @param {Record<string, number>} p
+ */
+export function mattressSizeOf(p) {
+  const size = MATTRESS_SIZES.find(
+    ([, w, l]) =>
+      Math.abs(p.mattressWidth - w) < 1 && Math.abs(p.mattressLength - l) < 1,
+  );
+  return size ? size[0] : null;
+}
+
+/**
  * Design-rule warnings for a valid concept. Only the knee-opening warning is
  * advisory; the others mean the geometry collides and exports are blocked.
+ * Bed forms also warn (advisory) when the mattress is not a standard US size.
  * @param {Concept} d
  */
 export function designIssues(d) {
+  const warnings = formIssues(d);
+  if (isBedForm(d)) {
+    const p = d.parameters;
+    if (!mattressSizeOf(p))
+      warnings.push(
+        `Mattress is not a standard US size (${inchText(p.mattressWidth)} x ${inchText(p.mattressLength)}). Standard: twin 38 x 75, twin XL 38 x 80, full 54 x 75, queen 60 x 80, king 76 x 80, California king 72 x 84 in.`,
+      );
+  }
+  return warnings;
+}
+
+/** @param {Concept} d */
+function formIssues(d) {
   if (formOf(d) === "apron") return apronIssues(d);
   if (formOf(d) === "bed") return bedIssues(d);
   if (formOf(d) === "faceted") return facetedIssues(d);
@@ -2333,6 +2381,7 @@ const ADVISORY_PREFIXES = [
   "Undermount runner fit is tight",
   "A divider tray compartment",
   "Slats span",
+  "Mattress is not a standard US size",
 ];
 
 /** @param {string} warning */
