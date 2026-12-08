@@ -262,7 +262,8 @@ function dimensionReadout(
       [Math.round(l.width), "Bed width"],
       [Math.round(l.overallLength), "Length"],
       [p.height, "Headboard top"],
-      [Math.round(l.frameZ - p.stretcher), "Clear under stretchers"],
+      [Math.round(l.frameZ), "Clear under the frame"],
+      [Math.round(l.stretcherClear), "Clear under stretchers"],
     ];
   }
   if (form === "panelbed") {

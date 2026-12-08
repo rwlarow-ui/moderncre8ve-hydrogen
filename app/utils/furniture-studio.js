@@ -310,7 +310,7 @@ export const FRAMEBED_FIELDS = [
   ["mattressThickness", "Mattress thickness", 150, 400],
   ["reveal", "Frame border beyond the mattress", 50, 180],
   ["deckHeight", "Frame top above floor", 200, 500],
-  ["frame", "Frame thickness", 30, 80],
+  ["frame", "Frame thickness", 19, 80],
   ["leg", "Leg thickness", 30, 80],
   ["legTop", "Leg width under the frame", 40, 120],
   ["legFoot", "Leg width at the floor (taper)", 25, 120],
@@ -857,19 +857,20 @@ export const PANELBED_SEED = {
 };
 
 /**
- * The Mansfield bed, king. Width and headboard height are the product
- * listing (king 85 in wide, 42 in tall); the frame, slat, leg, trestle,
- * post and headboard sections are measured from the owner's 3D model
- * (The Mansfield.glb, a king-size file scaled to the listing's width). The
- * length follows from the mattress and the frame border, as in the model
- * (89 1/2 in), not the listing's 85 in. The costs are placeholders.
+ * The Mansfield bed, king. Heights are the owner's (2026-12-08): 8 in clear
+ * from the floor to the underside of a 1 in frame, an 8 in mattress resting
+ * on top of the flat platform, and the headboard panel from the mattress top
+ * to 42 in. The frame border, slat, leg, trestle, post and panel sections are
+ * measured from the owner's 3D model (The Mansfield.glb, a king-size file
+ * scaled to the listing's 85 in width). Width and length follow the standard
+ * king mattress (76 x 80 in) and the frame border. The costs are placeholders.
  * @type {Concept}
  */
 export const FRAMEBED_SEED = {
   form: "framebed",
   name: "Mansfield bed",
   brief:
-    "The Mansfield: a minimalist MODERNCRE8VE platform bed in solid walnut. The mattress lies inside a flat frame of wide boards that reads as one thin slab around it. Two trestles of slim tapered legs, each pair joined by a straight stretcher, are set in from the head and the foot so the frame seems to float. The headboard is a single plain walnut panel held clear above the frame on two slim square posts, leaning gently back.",
+    "The Mansfield: a minimalist MODERNCRE8VE platform bed in solid walnut. The mattress rests on a low flat platform, a thin frame of wide boards that shows as a slim border all round it. Two trestles of slim tapered legs, each pair joined by a straight stretcher, are set in from the head and the foot so the frame seems to float. The headboard is a single plain walnut panel held clear above the frame on two slim square posts, leaning gently back.",
   wood: "Solid American black walnut",
   finish: "Hand-rubbed oil finish",
   cane: "None",
@@ -877,10 +878,10 @@ export const FRAMEBED_SEED = {
   parameters: {
     mattressWidth: 1930.4,
     mattressLength: 2032,
-    mattressThickness: 254,
+    mattressThickness: 203.2,
     reveal: 107.95,
-    deckHeight: 300.0375,
-    frame: 55.5625,
+    deckHeight: 228.6,
+    frame: 25.4,
     leg: 50.8,
     legTop: 63.5,
     legFoot: 34.925,
@@ -888,7 +889,7 @@ export const FRAMEBED_SEED = {
     legSide: 139.7,
     stretcher: 60.325,
     height: 1066.8,
-    headboardHeight: 479.425,
+    headboardHeight: 635,
     panel: 47.625,
     headboardTilt: 5,
     side: 31.75,
@@ -2267,8 +2268,12 @@ function panelbedIssues(d) {
   return warnings;
 }
 
-/** Bed slat (1 x 4 in), 14 of them; their top sits 13/16 in below the frame's top, as in the model. */
-const FRAMEBED_SLAT = { h: 25.4, w: 101.6, count: 14, drop: 20.6375 };
+/**
+ * Bed slat (1 x 4 in), 14 of them, their top flush with the frame's top so
+ * frame and slats make one flat platform and the mattress rests on top of it
+ * (owner, 2026-12-08; the GLB sets them 13/16 in down).
+ */
+const FRAMEBED_SLAT = { h: 25.4, w: 101.6, count: 14, drop: 0 };
 /** Slat ledge along the inside of each side board (3/4 x 1 1/2 in), its top at the slats' underside. */
 const FRAMEBED_LEDGE = { w: 19.05, h: 38.1 };
 /** Long rail on each trestle, under the slats, head trestle to foot trestle (1 3/8 in square). */
@@ -2277,7 +2282,7 @@ const FRAMEBED_LONG = 34.925;
 const FRAMEBED_FIT = 12.7;
 /** Headboard panel ends in from the frame sides (1/4 in), as in the model. */
 const FRAMEBED_HB_INSET = 6.35;
-/** Unsupported slat span above which a centre rail and leg are advised (50 in). */
+/** Slat span between supports above which more support is advised (50 in). */
 const FRAMEBED_SPAN = 1270;
 
 /**
@@ -2295,8 +2300,8 @@ export function framebedLayout(p) {
   const panelZ = p.height - p.headboardHeight;
   const panelW = width - 2 * FRAMEBED_HB_INSET;
   const openW = width - 2 * p.reveal;
-  /** Clear slat span between the long rails on the trestles. */
-  const span = width - 2 * (p.legSide + FRAMEBED_LONG);
+  /** Clear slat span between a long rail and the centre rail. */
+  const span = (width - 2 * (p.legSide + FRAMEBED_LONG) - FRAMEBED_LONG) / 2;
   return {
     width,
     length,
@@ -2313,8 +2318,8 @@ export function framebedLayout(p) {
     slatPitch:
       (length - 2 * p.reveal - FRAMEBED_SLAT.w) / (FRAMEBED_SLAT.count - 1),
     mattressTop: slatZ + FRAMEBED_SLAT.h + p.mattressThickness,
-    /** Mattress sits this far down inside the frame. */
-    mattressDrop: FRAMEBED_SLAT.drop,
+    /** Clear height under the trestle stretchers, which hang under the long rails. */
+    stretcherClear: slatZ - FRAMEBED_LONG - p.stretcher,
     span,
     /** Legs straight on their outside edge, tapered on the inside: each foot's centre sits this far outside its top's. */
     legRun: (p.legTop - p.legFoot) / 2,
@@ -2326,13 +2331,13 @@ function framebedIssues(d) {
   const p = d.parameters;
   const l = framebedLayout(p);
   const warnings = [];
-  if (l.frameZ - p.stretcher < 75)
+  if (l.stretcherClear < 75)
     warnings.push(
       "Less than 75 mm clear under the leg stretchers. Raise the frame or reduce the stretcher height.",
     );
-  if (p.frame < FRAMEBED_SLAT.drop + 10)
+  if (p.frame < 19)
     warnings.push(
-      `Frame is too thin to hold the slats below its top. Use a frame ${Math.ceil(FRAMEBED_SLAT.drop + 10)} mm thick or more.`,
+      "Frame is too thin to carry the mattress at its edges. Use a frame 19 mm (3/4 in) thick or more.",
     );
   if (p.legFoot > p.legTop)
     warnings.push(
@@ -2358,13 +2363,17 @@ function framebedIssues(d) {
     warnings.push(
       "Headboard posts meet in the middle. Reduce the posts' distance from the panel ends.",
     );
+  if (l.panelZ < l.mattressTop)
+    warnings.push(
+      `Headboard panel starts ${Math.round(l.mattressTop - l.panelZ)} mm below the mattress top. Make the panel shorter or raise the headboard top so the panel starts above the mattress.`,
+    );
   if (l.mattressTop > p.height - 150)
     warnings.push(
       `Headboard rises only ${Math.round(p.height - l.mattressTop)} mm above the mattress. Raise the headboard or use a thinner mattress.`,
     );
   if (l.span > FRAMEBED_SPAN)
     warnings.push(
-      `Slats span ${Math.round(l.span)} mm between the long rails with no centre support, as in the model. A bed this wide usually has a centre rail and leg; confirm with the maker.`,
+      `Slats span ${Math.round(l.span)} mm between the long rails and the centre rail. Add support or move the trestle legs out; confirm with the maker.`,
     );
   return warnings;
 }
@@ -2381,6 +2390,7 @@ const ADVISORY_PREFIXES = [
   "Undermount runner fit is tight",
   "A divider tray compartment",
   "Slats span",
+  "Headboard panel starts",
   "Mattress is not a standard US size",
 ];
 
@@ -4012,7 +4022,7 @@ function framebedParts(p, add) {
       l.openW,
       FRAMEBED_SLAT.w,
       FRAMEBED_SLAT.h,
-      "1 x 4 in secondary hardwood slat on the ledges and long rails, 13/16 in below the frame top",
+      "1 x 4 in secondary hardwood slat on the ledges, long rails and centre rail, its top flush with the frame top",
     );
   const xa = p.legSide;
   const xb = W - p.legSide;
@@ -4043,6 +4053,31 @@ function framebedParts(p, add) {
       FRAMEBED_LONG,
       "1 3/8 in square rail on the trestle legs under the slats, end board to end board; simplified from the model",
     );
+  // Centre support (the listing: "Central support included"): a rail down the
+  // middle under the slats, resting on both trestle stretchers, with a leg to
+  // the floor at mid-length.
+  add(
+    "Centre rail",
+    "oak",
+    W / 2 - FRAMEBED_LONG / 2,
+    b,
+    legH,
+    FRAMEBED_LONG,
+    L - 2 * b,
+    FRAMEBED_LONG,
+    "1 3/8 in square centre support under the slats, on the two trestle stretchers",
+  );
+  add(
+    "Centre support leg",
+    "oak",
+    W / 2 - p.leg / 2,
+    L / 2 - p.leg / 2,
+    0,
+    p.leg,
+    p.leg,
+    legH,
+    "Square leg under the centre rail at mid-length, floor to rail; set back from view",
+  );
   // Headboard: posts from the frame top up into the panel's underside, the
   // panel above them, all leaning back together.
   const cx = W / 2;
@@ -4218,7 +4253,7 @@ export function renderPrompt(d) {
   const p = d.parameters;
   if (formOf(d) === "framebed") {
     const l = framebedLayout(p);
-    return `Photorealistic interior product visualization of a premium MODERNCRE8VE platform bed with a floating headboard. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Bed ${inchText(l.width)} wide and ${inchText(l.overallLength)} long overall, headboard top ${inchText(p.height)} above the floor. The base is one flat frame of wide boards, ${inchText(p.frame)} thick and ${inchText(p.reveal)} wide all round the mattress, its top ${inchText(p.deckHeight)} above the floor; the mattress lies inside it, just below the frame's top edge, plain white bedding. Under the frame, exactly two trestles: at the head and at the foot, each set about ${inchText(p.legInset)} in from the end, two slim legs ${inchText(p.legSide)} in from the sides, straight on the outside and tapering on the inside toward the floor, joined by a straight stretcher tight under the frame. No legs at the corners: the frame overhangs the trestles and seems to float. The headboard is one plain solid wood rectangle ${inchText(l.panelW)} wide and ${inchText(p.headboardHeight)} tall, no slats and no upholstery, held about ${inchText(l.postH)} clear above the frame on exactly two slim square posts${p.headboardTilt ? `, the whole headboard leaning back about ${Math.round(p.headboardTilt)}°` : ""}. Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
+    return `Photorealistic interior product visualization of a premium MODERNCRE8VE platform bed with a floating headboard. ${briefLead(d)} Primary wood: ${d.wood}. Finish: ${d.finish}. Bed ${inchText(l.width)} wide and ${inchText(l.overallLength)} long overall, headboard top ${inchText(p.height)} above the floor. The base is one flat frame of wide boards, ${inchText(p.frame)} thick and ${inchText(p.reveal)} wide all round the mattress, its underside ${inchText(l.frameZ)} above the floor; the frame and the slats inside it make one flat low platform, and the mattress rests on top of it with the frame showing as a slim border all round, plain white bedding. Under the frame, exactly two trestles: at the head and at the foot, each set about ${inchText(p.legInset)} in from the end, two slim legs ${inchText(p.legSide)} in from the sides, straight on the outside and tapering on the inside toward the floor, joined by a straight stretcher tight under the frame. No legs at the corners: the frame overhangs the trestles and seems to float. The headboard is one plain solid wood rectangle ${inchText(l.panelW)} wide and ${inchText(p.headboardHeight)} tall, no slats and no upholstery, held about ${inchText(l.postH)} clear above the frame on exactly two slim square posts${p.headboardTilt ? `, the whole headboard leaning back about ${Math.round(p.headboardTilt)}°` : ""}. Calm neutral bedroom, warm daylight, three-quarter view from the foot, whole bed in frame. No text, labels or watermark. Concept visualization only; no dimensional accuracy claim.`.slice(
       0,
       1900,
     );

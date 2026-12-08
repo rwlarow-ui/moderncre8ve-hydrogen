@@ -497,6 +497,8 @@ function derived(document) {
       overallMm: overallSize(document),
       frameMm: { width: round(l.width), length: round(l.length) },
       frameTopMm: round(p.deckHeight),
+      clearUnderFrameMm: round(l.frameZ),
+      clearUnderStretchersMm: round(l.stretcherClear),
       mattressTopMm: round(l.mattressTop),
       mattressOpeningMm: { width: round(l.openW), length: round(l.openL) },
       headboard: {

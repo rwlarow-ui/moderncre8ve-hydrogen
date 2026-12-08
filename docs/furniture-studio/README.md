@@ -353,32 +353,40 @@ hold a 60 in mattress inside this frame's 4 1/4 in border.
 | Part | Seed (in) | From |
 |------|-----------|------|
 | Overall width | 85 | listing (king) |
-| Headboard top | 42 | listing (the GLB is 38 5/16) |
-| Frame | flat border boards 4 1/4 wide, 2 3/16 thick, top 11 13/16 above the floor | GLB |
-| Mattress | 76 x 80 x 10 inside the border, 1/2 in to spare | listing photos; GLB slats 77 in long |
-| Slats | 14, 1 x 4, their top 13/16 below the frame top | GLB |
+| Headboard top | 42 | owner and listing (the GLB is 38 5/16) |
+| Frame | flat border boards 4 1/4 wide, 1 thick, 8 in clear underneath (top at 9) | owner, 2026-12-08 (border from the GLB; the GLB frame is 2 3/16 thick at 11 13/16) |
+| Mattress | standard king 76 x 80, 8 thick, resting on top of the platform; top at 17 | owner, 2026-12-08 |
+| Slats | 14, 1 x 4, their top flush with the frame top, so frame and slats are one flat platform | owner (the GLB sets them 13/16 in down) |
 | Trestles | 2, set 3 in in from the head and the foot; legs 2 in thick, 2 1/2 wide under the frame tapering to 1 3/8 at the floor on the inside edge only, 5 1/2 in in from the sides; 2 3/8 in stretcher | GLB |
-| Headboard panel | 18 7/8 tall, 1 7/8 thick, 1/4 in in from each side of the frame, leaning back 5 degrees | GLB |
-| Posts | 2, 1 1/4 in square, 13 in in from the panel ends, from the frame top to the panel | GLB |
-| Length | 89 frame, 91 5/8 overall with the headboard's lean | follows from the mattress and border; the GLB frame is 89 3/8 |
+| Headboard panel | 25 tall, from the mattress top (17) to 42; 1 7/8 thick, 1/4 in in from each side of the frame, leaning back 5 degrees | height: owner, 2026-12-08; section: GLB (18 7/8 tall there) |
+| Posts | 2, 1 1/4 in square, 13 in in from the panel ends, 8 tall from the frame top to the panel | GLB |
+| Trestle stretchers | hang under the 1 3/8 in long rails, 4 1/4 in clear above the floor | follows from the heights |
+| Centre support | 1 3/8 in square rail on the stretchers, one 2 in square leg at mid-length | listing ("Central support included"); sizes are the studio's |
+| Length | 89 frame, 91 7/8 overall with the headboard's lean | follows from the mattress and border; the GLB frame is 89 3/8 |
 
 **Sizes follow standard US mattresses** (owner, 2026-12-08). The frame is
 always mattress + 4 1/4 in border each side + 1/2 in fit, so the Mansfield's
-frame sizes are: twin 47 x 86 1/2, twin XL 47 x 91 1/2, full 63 x 86 1/2,
-queen 69 x 91 1/2, king 85 x 91 1/2, California king 81 x 95 1/2 in overall
-(length includes the headboard's 2 5/8 in lean; the frame itself is 89 in
+frame sizes are: twin 47 x 86 7/8, twin XL 47 x 91 7/8, full 63 x 86 7/8,
+queen 69 x 91 7/8, king 85 x 91 7/8, California king 81 x 95 7/8 in overall
+(length includes the headboard's 2 7/8 in lean; the frame itself is 89 in
 long for an 80 in mattress). The listing's 85 in length and 64 in queen
 width don't fit a standard mattress inside this border, so it is the
 listing that needs correcting, not the model.
 
+**Heights** (owner, 2026-12-08): 8 in clear from the floor to the frame, a
+1 in frame, an 8 in mattress on top of it, and the headboard panel from the
+mattress top to 42 in. The studio warns (advisory) if the panel would start
+below the mattress top.
+
+**Centre support** (owner, 2026-12-08; the listing says "Central support
+included", which the GLB doesn't show): a 1 3/8 in square centre rail runs
+head to foot under the slats, resting on both trestle stretchers, with a
+square leg to the floor at mid-length. On the king the slats then span about
+35 in between supports. The rail and leg sizes are the studio's; confirm
+them with the maker.
+
 Open points for the owner:
 
-- **Height.** The listing's 42 in is used; the GLB headboard top is 38 5/16 in.
-  The panel keeps the GLB's 18 7/8 in, so the extra height goes into the posts:
-  the panel floats 11 3/8 in above the frame (7 5/8 in in the GLB).
-- **No centre support.** The GLB has no centre rail or leg, so the king's slats
-  span 71 1/4 in between the long rails. The studio shows this as an advisory;
-  confirm with the maker.
 - **Simplified from the GLB:** the frame is drawn as four boards with the
   corner joint pending (the GLB draws it as one piece); the slats rest on a
   3/4 x 1 1/2 in ledge along each side board and on a 1 3/8 in square long
