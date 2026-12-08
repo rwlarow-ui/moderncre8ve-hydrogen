@@ -749,7 +749,7 @@ test("frame bed seed: the king Mansfield, 85 in wide and 42 in tall, parts don't
   ]);
   assert.deepEqual(overallSize(FRAMEBED_SEED), {
     width: 2159,
-    depth: 2328,
+    depth: 2334,
     height: 1067,
   });
   // A king mattress fits the opening inside the border with 1/2 in to spare.
@@ -795,9 +795,18 @@ test("frame bed seed: the king Mansfield, 85 in wide and 42 in tall, parts don't
     const board = find(parts, `${name} frame board`);
     assert.ok(near(board.z + board.h, p.deckHeight), name);
   }
-  // Slats sit 13/16 in below the frame top, on the ledges and long rails.
+  // Owner's heights: 8 in clear under a 1 in frame; the slats are flush
+  // with its top, so an 8 in mattress rests on the platform with its top at
+  // 17 in, and the headboard panel runs from there to 42 in.
+  assert.deepEqual(
+    [l.frameZ, p.frame, p.mattressThickness, l.mattressTop, l.panelZ].map(
+      inchText,
+    ),
+    ["8 in", "1 in", "8 in", "17 in", "17 in"],
+  );
   const slat = find(parts, "Bed slat 1");
-  assert.ok(near(p.deckHeight - (slat.z + slat.h), 20.6375));
+  assert.ok(near(slat.z + slat.h, p.deckHeight));
+  assert.ok(l.stretcherClear >= 75);
   const rail = find(parts, "Left long rail");
   assert.ok(near(rail.z + rail.h, slat.z));
   // Legs: straight outside edge, tapering inside, set in from the ends and sides.
@@ -813,7 +822,7 @@ test("frame bed seed: the king Mansfield, 85 in wide and 42 in tall, parts don't
   const post = find(parts, "Headboard left post");
   assert.ok(near(panel.z + panel.h, p.height));
   assert.ok(near(post.z, p.deckHeight) && near(post.z + post.h, panel.z));
-  assert.ok(panel.z - p.deckHeight > 250);
+  assert.ok(panel.z - p.deckHeight > 150 && panel.z >= l.mattressTop - 1e-6);
   assert.ok(panel.frustum.top[1] > panel.frustum.foot[1]);
   assert.ok(post.frustum.top[1] > post.frustum.foot[1]);
   assert.ok(near(panel.y + panel.d, l.overallLength));
@@ -830,6 +839,15 @@ test("frame bed: checks catch a headboard on the frame and inverted legs", () =>
   assert.ok(
     issues({ headboardHeight: 700, height: 950 }).some((w) =>
       w.startsWith("Headboard panel reaches down"),
+    ),
+  );
+  const low = issues({ headboardHeight: 700 });
+  assert.ok(low.some((w) => w.startsWith("Headboard panel starts")));
+  assert.ok(
+    !isBlocked(
+      applyConceptPatch(FRAMEBED_SEED, {
+        parameters: { headboardHeight: 700 },
+      }),
     ),
   );
   assert.ok(
