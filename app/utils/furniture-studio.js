@@ -2282,7 +2282,7 @@ const FRAMEBED_LONG = 34.925;
 const FRAMEBED_FIT = 12.7;
 /** Headboard panel ends in from the frame sides (1/4 in), as in the model. */
 const FRAMEBED_HB_INSET = 6.35;
-/** Unsupported slat span above which a centre rail and leg are advised (50 in). */
+/** Slat span between supports above which more support is advised (50 in). */
 const FRAMEBED_SPAN = 1270;
 
 /**
@@ -2300,8 +2300,8 @@ export function framebedLayout(p) {
   const panelZ = p.height - p.headboardHeight;
   const panelW = width - 2 * FRAMEBED_HB_INSET;
   const openW = width - 2 * p.reveal;
-  /** Clear slat span between the long rails on the trestles. */
-  const span = width - 2 * (p.legSide + FRAMEBED_LONG);
+  /** Clear slat span between a long rail and the centre rail. */
+  const span = (width - 2 * (p.legSide + FRAMEBED_LONG) - FRAMEBED_LONG) / 2;
   return {
     width,
     length,
@@ -2373,7 +2373,7 @@ function framebedIssues(d) {
     );
   if (l.span > FRAMEBED_SPAN)
     warnings.push(
-      `Slats span ${Math.round(l.span)} mm between the long rails with no centre support, as in the model. A bed this wide usually has a centre rail and leg; confirm with the maker.`,
+      `Slats span ${Math.round(l.span)} mm between the long rails and the centre rail. Add support or move the trestle legs out; confirm with the maker.`,
     );
   return warnings;
 }
@@ -4022,7 +4022,7 @@ function framebedParts(p, add) {
       l.openW,
       FRAMEBED_SLAT.w,
       FRAMEBED_SLAT.h,
-      "1 x 4 in secondary hardwood slat on the ledges and long rails, 13/16 in below the frame top",
+      "1 x 4 in secondary hardwood slat on the ledges, long rails and centre rail, its top flush with the frame top",
     );
   const xa = p.legSide;
   const xb = W - p.legSide;
@@ -4053,6 +4053,31 @@ function framebedParts(p, add) {
       FRAMEBED_LONG,
       "1 3/8 in square rail on the trestle legs under the slats, end board to end board; simplified from the model",
     );
+  // Centre support (the listing: "Central support included"): a rail down the
+  // middle under the slats, resting on both trestle stretchers, with a leg to
+  // the floor at mid-length.
+  add(
+    "Centre rail",
+    "oak",
+    W / 2 - FRAMEBED_LONG / 2,
+    b,
+    legH,
+    FRAMEBED_LONG,
+    L - 2 * b,
+    FRAMEBED_LONG,
+    "1 3/8 in square centre support under the slats, on the two trestle stretchers",
+  );
+  add(
+    "Centre support leg",
+    "oak",
+    W / 2 - p.leg / 2,
+    L / 2 - p.leg / 2,
+    0,
+    p.leg,
+    p.leg,
+    legH,
+    "Square leg under the centre rail at mid-length, floor to rail; set back from view",
+  );
   // Headboard: posts from the frame top up into the panel's underside, the
   // panel above them, all leaning back together.
   const cx = W / 2;

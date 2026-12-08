@@ -734,10 +734,8 @@ test("credenza exports: splayed legs in the DXF, SCAD and CadQuery", () => {
 
 test("frame bed seed: the king Mansfield, 85 in wide and 42 in tall, parts don't collide", () => {
   assert.deepEqual(conceptErrors(FRAMEBED_SEED), []);
-  // Only the advisory about the unsupported king slat span, as in the model.
-  const issues = designIssues(FRAMEBED_SEED);
-  assert.equal(issues.length, 1);
-  assert.match(issues[0], /^Slats span \d+ mm/);
+  // The centre rail and leg keep the king's slat span short: no warnings.
+  assert.deepEqual(designIssues(FRAMEBED_SEED), []);
   assert.equal(isBlocked(FRAMEBED_SEED), false);
   const p = FRAMEBED_SEED.parameters;
   const l = framebedLayout(p);
@@ -757,8 +755,8 @@ test("frame bed seed: the king Mansfield, 85 in wide and 42 in tall, parts don't
   assert.ok(near(l.openL, p.mattressLength + 12.7));
   const parts = conceptParts(FRAMEBED_SEED);
   // 4 frame boards, 2 ledges, 14 slats, 2 trestles (2 legs + stretcher each),
-  // 2 long rails, the headboard panel and its 2 posts
-  assert.equal(parts.length, 31);
+  // 2 long rails, the centre rail and its leg, the headboard panel and its 2 posts
+  assert.equal(parts.length, 33);
   // A trestle's stretcher is cut to its legs' taper, so their bounding boxes
   // overlap; that pair is checked edge to edge below.
   const trestle = (label) =>
@@ -807,6 +805,14 @@ test("frame bed seed: the king Mansfield, 85 in wide and 42 in tall, parts don't
   const slat = find(parts, "Bed slat 1");
   assert.ok(near(slat.z + slat.h, p.deckHeight));
   assert.ok(l.stretcherClear >= 75);
+  const centre = find(parts, "Centre rail");
+  const stretcher = find(parts, "Foot stretcher");
+  assert.ok(near(centre.z, stretcher.z + stretcher.h));
+  assert.ok(near(centre.z + centre.h, slat.z));
+  assert.ok(near(centre.x + centre.w / 2, l.width / 2));
+  const centreLeg = find(parts, "Centre support leg");
+  assert.ok(near(centreLeg.z, 0) && near(centreLeg.h, centre.z));
+  assert.ok(l.span < 1270);
   const rail = find(parts, "Left long rail");
   assert.ok(near(rail.z + rail.h, slat.z));
   // Legs: straight outside edge, tapering inside, set in from the ends and sides.

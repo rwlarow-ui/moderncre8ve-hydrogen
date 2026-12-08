@@ -361,6 +361,7 @@ hold a 60 in mattress inside this frame's 4 1/4 in border.
 | Headboard panel | 25 tall, from the mattress top (17) to 42; 1 7/8 thick, 1/4 in in from each side of the frame, leaning back 5 degrees | height: owner, 2026-12-08; section: GLB (18 7/8 tall there) |
 | Posts | 2, 1 1/4 in square, 13 in in from the panel ends, 8 tall from the frame top to the panel | GLB |
 | Trestle stretchers | hang under the 1 3/8 in long rails, 4 1/4 in clear above the floor | follows from the heights |
+| Centre support | 1 3/8 in square rail on the stretchers, one 2 in square leg at mid-length | listing ("Central support included"); sizes are the studio's |
 | Length | 89 frame, 91 7/8 overall with the headboard's lean | follows from the mattress and border; the GLB frame is 89 3/8 |
 
 **Sizes follow standard US mattresses** (owner, 2026-12-08). The frame is
@@ -372,16 +373,20 @@ long for an 80 in mattress). The listing's 85 in length and 64 in queen
 width don't fit a standard mattress inside this border, so it is the
 listing that needs correcting, not the model.
 
-Open points for the owner:
-
 **Heights** (owner, 2026-12-08): 8 in clear from the floor to the frame, a
 1 in frame, an 8 in mattress on top of it, and the headboard panel from the
 mattress top to 42 in. The studio warns (advisory) if the panel would start
 below the mattress top.
 
-- **No centre support.** The GLB has no centre rail or leg, so the king's slats
-  span 71 1/4 in between the long rails. The studio shows this as an advisory;
-  confirm with the maker.
+**Centre support** (owner, 2026-12-08; the listing says "Central support
+included", which the GLB doesn't show): a 1 3/8 in square centre rail runs
+head to foot under the slats, resting on both trestle stretchers, with a
+square leg to the floor at mid-length. On the king the slats then span about
+35 in between supports. The rail and leg sizes are the studio's; confirm
+them with the maker.
+
+Open points for the owner:
+
 - **Simplified from the GLB:** the frame is drawn as four boards with the
   corner joint pending (the GLB draws it as one piece); the slats rest on a
   3/4 x 1 1/2 in ledge along each side board and on a 1 3/8 in square long
