@@ -77,10 +77,11 @@ export const REFERENCE_MODELS = [
       handle: "minimalist-bed-frame-ohio",
       size: "king 85 W x 85 L x 42 H in (queen 64 x 85 x 42)",
     },
-    form: null,
+    form: "framebed",
     notes: [
       "At the listing's width the model is 91 11/16 in long (listing 85) and 38 5/16 in tall (listing 42).",
       "The slats are 77 1/16 in long, about a king mattress width (76 in), so the width scale is the likely one.",
+      "In the studio as the framebed form since 2026-12-08: construction from this model, width and height from the listing.",
     ],
   },
   {

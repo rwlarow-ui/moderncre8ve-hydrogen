@@ -236,7 +236,7 @@ export function FurnitureReferenceModels({
           Your own 3D models from Google Drive, compressed for the browser and
           scaled to inches. The files carry no unit, so each card says which
           dimension set its scale and where the model and the product listing
-          disagree. Two are already parametric forms; the rest are reference
+          disagree. Three are already parametric forms; the rest are reference
           only until each one is built as a form.
         </p>
       </div>

@@ -42,7 +42,7 @@ type View = "iso" | "front" | SceneView;
  * and they do not match the model's dimensions. Sources and prompts:
  * `docs/furniture-studio/renders/`.
  */
-const RENDERS: Record<Form, { iso: string; front: string }> = {
+const RENDERS: Partial<Record<Form, { iso: string; front: string }>> = {
   cabinet: { iso: cabinetIso, front: cabinetFront },
   apron: { iso: apronIso, front: apronFront },
   bed: { iso: bedIso, front: bedFront },
@@ -110,7 +110,9 @@ function modelFor(form: Form) {
 type Model = ReturnType<typeof modelFor>;
 
 function ModelStage({ model }: { model: Model }) {
-  const [view, setView] = useState<View>("iso");
+  const renders = RENDERS[model.form];
+  // A form with no saved concept renders yet opens on its 3D drawing.
+  const [view, setView] = useState<View>(renders ? "iso" : "model");
   const [tip, setTip] = useState<ScenePart | null>(null);
   const [failed, setFailed] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
@@ -169,18 +171,19 @@ function ModelStage({ model }: { model: Model }) {
           here.
         </p>
       )}
-      {(["iso", "front"] as const).map((key) => (
-        <img
-          key={key}
-          src={RENDERS[model.form][key]}
-          alt={`AI concept render of the ${name}, ${key === "front" ? "front" : "three-quarter"} view`}
-          width={1600}
-          height={1195}
-          loading="lazy"
-          hidden={view !== key}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      ))}
+      {renders &&
+        (["iso", "front"] as const).map((key) => (
+          <img
+            key={key}
+            src={renders[key]}
+            alt={`AI concept render of the ${name}, ${key === "front" ? "front" : "three-quarter"} view`}
+            width={1600}
+            height={1195}
+            loading="lazy"
+            hidden={view !== key}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ))}
       {photo && (
         <span className="absolute top-3 right-3 border border-line bg-background px-2 py-1 text-[11px] text-body-subtle">
           AI concept render (fal) · not to scale
@@ -197,7 +200,9 @@ function ModelStage({ model }: { model: Model }) {
         aria-label={`View of ${name}`}
         className="absolute bottom-3 left-3 flex flex-wrap gap-1"
       >
-        {VIEWS.map(([key, label]) => (
+        {VIEWS.filter(
+          ([key]) => renders || (key !== "iso" && key !== "front"),
+        ).map(([key, label]) => (
           <button
             key={key}
             type="button"
@@ -309,10 +314,10 @@ export function FurnitureModels({ onOpen }: { onOpen: (form: Form) => void }) {
           Models
         </h2>
         <p className="text-body-subtle text-sm">
-          The seven parametric models, from their seed concepts. The 3/4 and
-          Front views are AI concept renders. Side, Top and 3D model are
-          drawings of the net part list that you can drag to turn, zoom, and
-          hover for part names and sizes.
+          The parametric models, from their seed concepts. The 3/4 and Front
+          views are AI concept renders where one has been made. Side, Top and 3D
+          model are drawings of the net part list that you can drag to turn,
+          zoom, and hover for part names and sizes.
         </p>
       </div>
       <div className="grid gap-5 lg:grid-cols-2">

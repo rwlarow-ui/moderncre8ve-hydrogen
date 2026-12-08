@@ -104,6 +104,7 @@ Forms taken from an existing product instead of a sketch:
 | Credenza on a splayed leg base | The Haven credenza (product listing, the owner's dimension sheet, product photo) | **Yes** — `credenza` form (no build pack yet) |
 | Slat-headboard platform bed | The Warwick bed (product listing, the owner's GLB model, three product photos) | **Yes** — `slatbed` form (no build pack yet) |
 | Panel-headboard bed with nightstands | The Bosco bed with its side tables (product listing, the owner's GLB model) | **Yes** — `panelbed` form (no build pack yet) |
+| Frame-top bed with a floating headboard | The Mansfield bed (product listing, the owner's GLB model) | **Yes** — `framebed` form (no build pack yet) |
 
 ### Bosco (`panelbed`), added 2026-12-05
 
@@ -170,9 +171,9 @@ under **Reference models**, below the parametric models. Each card loads its
 model on request and gives its size in inches, the dimension that set its
 scale, the product listing it was checked against and where the two disagree.
 
-- **Not parametric.** Only the Warwick (`slatbed`) and the Bosco (`panelbed`)
-  are forms. The other ten are reference only until each one goes through
-  `workflow.md`.
+- **Not parametric.** Only the Warwick (`slatbed`), the Bosco (`panelbed`) and
+  the Mansfield (`framebed`, 2026-12-08) are forms. The other nine are
+  reference only until each one goes through `workflow.md`.
 - **Files.** The originals are 47-72 MB (4K textures) and have no real-world
   unit. `scripts/furniture-reference-glb.mjs prepare` scales one to metres
   (`--in-per-unit`), stands it on the floor with its front toward +Z, and
@@ -328,6 +329,50 @@ per door (hinge pair) and once per drawer (runner set).
 Not modelled yet: the integrated pulls and the cord cut-outs (notes on the
 parts only), the shaped base rail (drawn straight), any front-to-back leg
 splay, slide spacers that clear the hinges, and a shop build pack.
+
+## The `framebed` form (from the Mansfield)
+
+Added 2026-12-08. Sources: the product listing (queen 64 W x 85 L x 42 H in,
+king 85 x 85 x 42, cal king 77 x 89 x 42; "king bed with 10 in mattress in
+listing photos") and the owner's 3D model `The Mansfield.glb` from Google
+Drive, a king with no unit, scaled to the listing's 85 in width (1 unit =
+31.672 in). The owner's rule from the Warwick applies: **construction from
+the GLB, sizes from the listing.** The seed is the **king**, because the
+GLB and the listing agree on its width; the queen listing's 64 in cannot
+hold a 60 in mattress inside this frame's 4 1/4 in border.
+
+| Part | Seed (in) | From |
+|------|-----------|------|
+| Overall width | 85 | listing (king) |
+| Headboard top | 42 | listing (the GLB is 38 5/16) |
+| Frame | flat border boards 4 1/4 wide, 2 3/16 thick, top 11 13/16 above the floor | GLB |
+| Mattress | 76 x 80 x 10 inside the border, 1/2 in to spare | listing photos; GLB slats 77 in long |
+| Slats | 14, 1 x 4, their top 13/16 below the frame top | GLB |
+| Trestles | 2, set 3 in in from the head and the foot; legs 2 in thick, 2 1/2 wide under the frame tapering to 1 3/8 at the floor on the inside edge only, 5 1/2 in in from the sides; 2 3/8 in stretcher | GLB |
+| Headboard panel | 18 7/8 tall, 1 7/8 thick, 1/4 in in from each side of the frame, leaning back 5 degrees | GLB |
+| Posts | 2, 1 1/4 in square, 13 in in from the panel ends, from the frame top to the panel | GLB |
+| Length | 89 frame, 91 5/8 overall with the headboard's lean | follows from the mattress and border; the GLB frame is 89 3/8 |
+
+Open points for the owner:
+
+- **Length.** An 80 in mattress inside a 4 1/4 in border makes the frame 89 in
+  long, and the leaning headboard adds 2 5/8 in. The listing's 85 in does not
+  fit; the GLB agrees with the seed (91 11/16 in overall).
+- **Height.** The listing's 42 in is used; the GLB headboard top is 38 5/16 in.
+  The panel keeps the GLB's 18 7/8 in, so the extra height goes into the posts:
+  the panel floats 11 3/8 in above the frame (7 5/8 in in the GLB).
+- **Queen width.** The listing's queen is 64 in wide; with this border a queen
+  frame is 69 in. Confirm the queen's border or its width.
+- **No centre support.** The GLB has no centre rail or leg, so the king's slats
+  span 71 1/4 in between the long rails. The studio shows this as an advisory;
+  confirm with the maker.
+- **Simplified from the GLB:** the frame is drawn as four boards with the
+  corner joint pending (the GLB draws it as one piece); the slats rest on a
+  3/4 x 1 1/2 in ledge along each side board and on a 1 3/8 in square long
+  rail over each trestle (the GLB's under-frame members, simplified); the legs'
+  curved haunch into the stretcher is drawn as a straight taper.
+- No concept renders yet (fal costs money, so the card opens on its 3D
+  drawing). Costs are placeholders.
 
 ## The `slatbed` form (from the Warwick)
 

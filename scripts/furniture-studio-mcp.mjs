@@ -68,6 +68,7 @@ import {
   FORMS,
   facetedLayout,
   formOf,
+  framebedLayout,
   GATES,
   isBlocked,
   MATERIAL_FIELDS,
@@ -141,7 +142,7 @@ function parameterProperties() {
 const parameterSchema = {
   type: "object",
   description:
-    "Any subset of the parameters of the concept's form, in mm (drawer, door, bay, facet and shelf counts are whole numbers, and the apron's undermount is 0 or 1 and trayRows / trayCols are whole numbers, 0 for no divider tray; legSplay and headboardTilt are degrees). Each form (cabinet, apron, bed, faceted, credenza, slatbed, panelbed) has its own parameter set; get_design_template lists them.",
+    "Any subset of the parameters of the concept's form, in mm (drawer, door, bay, facet and shelf counts are whole numbers, and the apron's undermount is 0 or 1 and trayRows / trayCols are whole numbers, 0 for no divider tray; legSplay and headboardTilt are degrees). Each form (cabinet, apron, bed, faceted, credenza, slatbed, panelbed, framebed) has its own parameter set; get_design_template lists them.",
   properties: parameterProperties(),
   additionalProperties: false,
 };
@@ -202,7 +203,7 @@ const TOOLS = [
   {
     name: "get_design_template",
     description:
-      "Describe the parametric furniture template and its seven forms: cabinet (asymmetric vanity / desk: left drawer tower, right drawer case, bridge worktop, rear shelf, sled bases), apron (slab-side desk: top on two full-height side panels, side-by-side drawers in an apron, open knee space) and bed (platform bed: rail box on splayed legs sized from the mattress, deck flush with the rails, wall-hung headboard panel carrying two one-drawer floating nightstands) and faceted (tall cabinet on a stand of two tapered slab ends, handle-free doors carved into triangular facets — each door part carries a closed mesh of planar faces — adjustable shelves) and credenza (long low case behind full-overlay slab doors, one bay per door holding interior drawers or adjustable shelves, on four tapered board legs that lean out toward the ends; the seed is the Haven credenza, 72 x 20 x 36 in) and slatbed (rail-box platform bed on bed slats, a leaning louvred headboard of full-width angled slats on three full-height board posts, raked board legs outside the rails near the foot, optional rolling storage drawers under the foot; the seed is the queen Warwick bed, 64 x 86 x 37 in) and panelbed (rail-box bed on bed slats with a solid headboard panel that leans back and thins toward the top, a splayed-leg trestle at the head and the foot, and 0 to 2 freestanding one-drawer nightstands on their own wide tapered board legs; the seed is the queen Bosco bed with its two side tables, bed 64 in wide and 36 in tall). Returns each form's parameters with label and mm range and its seed concept, material and cost fields, the 10 prototype review gates, the design brief link and the export limits. Call this first.",
+      "Describe the parametric furniture template and its eight forms: cabinet (asymmetric vanity / desk: left drawer tower, right drawer case, bridge worktop, rear shelf, sled bases), apron (slab-side desk: top on two full-height side panels, side-by-side drawers in an apron, open knee space) and bed (platform bed: rail box on splayed legs sized from the mattress, deck flush with the rails, wall-hung headboard panel carrying two one-drawer floating nightstands) and faceted (tall cabinet on a stand of two tapered slab ends, handle-free doors carved into triangular facets — each door part carries a closed mesh of planar faces — adjustable shelves) and credenza (long low case behind full-overlay slab doors, one bay per door holding interior drawers or adjustable shelves, on four tapered board legs that lean out toward the ends; the seed is the Haven credenza, 72 x 20 x 36 in) and slatbed (rail-box platform bed on bed slats, a leaning louvred headboard of full-width angled slats on three full-height board posts, raked board legs outside the rails near the foot, optional rolling storage drawers under the foot; the seed is the queen Warwick bed, 64 x 86 x 37 in) and panelbed (rail-box bed on bed slats with a solid headboard panel that leans back and thins toward the top, a splayed-leg trestle at the head and the foot, and 0 to 2 freestanding one-drawer nightstands on their own wide tapered board legs; the seed is the queen Bosco bed with its two side tables, bed 64 in wide and 36 in tall) and framebed (flat frame of wide boards around the mattress on bed slats, two tapered-leg trestles set in from the head and the foot, a solid headboard panel held clear above the frame on two square posts, leaning back; the seed is the king Mansfield bed, 85 in wide, 42 in tall). Returns each form's parameters with label and mm range and its seed concept, material and cost fields, the 10 prototype review gates, the design brief link and the export limits. Call this first.",
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -476,6 +477,23 @@ function derived(document) {
         height: round(l.boxH),
         depth: round(l.boxD),
       },
+      partCount: conceptParts(document).length,
+    };
+  }
+  if (formOf(document) === "framebed") {
+    const l = framebedLayout(p);
+    return {
+      form: "framebed",
+      overallMm: overallSize(document),
+      frameMm: { width: round(l.width), length: round(l.length) },
+      frameTopMm: round(p.deckHeight),
+      mattressTopMm: round(l.mattressTop),
+      mattressOpeningMm: { width: round(l.openW), length: round(l.openL) },
+      headboard: {
+        panelBottomMm: round(l.panelZ),
+        clearAboveFrameMm: round(l.postH),
+      },
+      slatSpanMm: round(l.span),
       partCount: conceptParts(document).length,
     };
   }

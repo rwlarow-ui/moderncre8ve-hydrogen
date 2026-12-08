@@ -46,6 +46,7 @@ import {
   facetedLayout,
   fieldsFor,
   formOf,
+  framebedLayout,
   GATES,
   integerFieldsFor,
   isBlocked,
@@ -252,6 +253,15 @@ function dimensionReadout(
   form: ReturnType<typeof formOf>,
   p: Concept["parameters"],
 ): [number, string][] {
+  if (form === "framebed") {
+    const l = framebedLayout(p);
+    return [
+      [Math.round(l.width), "Bed width"],
+      [Math.round(l.overallLength), "Length"],
+      [p.height, "Headboard top"],
+      [Math.round(l.frameZ - p.stretcher), "Clear under stretchers"],
+    ];
+  }
   if (form === "panelbed") {
     const l = panelbedLayout(p);
     return [
