@@ -14,7 +14,7 @@ export default async function handleRequest(
   context: AppLoadContext,
 ) {
   const { nonce, header, NonceProvider } = createContentSecurityPolicy({
-    ...getContentSecurityPolicy(),
+    ...getContentSecurityPolicy(new URL(request.url).pathname),
     shop: {
       checkoutDomain:
         context.env?.PUBLIC_CHECKOUT_DOMAIN || context.env?.PUBLIC_STORE_DOMAIN,

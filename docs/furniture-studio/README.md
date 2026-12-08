@@ -161,6 +161,44 @@ Open points for the owner:
   and with the drawer front unchanged it goes to the open shelf.
 - Costs are placeholders.
 
+## Reference models (the owner's GLBs)
+
+Added 2026-12-08. The owner's 12 furniture GLBs from Google Drive ("3d Models,
+Moderncre8ve / Robert GLBS", uploaded 2026-12-03; the same files are also in
+two "Modelry Models" folders and "Models for Ali") are shown on `/ops/design`
+under **Reference models**, below the parametric models. Each card loads its
+model on request and gives its size in inches, the dimension that set its
+scale, the product listing it was checked against and where the two disagree.
+
+- **Not parametric.** Only the Warwick (`slatbed`) and the Bosco (`panelbed`)
+  are forms. The other ten are reference only until each one goes through
+  `workflow.md`.
+- **Files.** The originals are 47-72 MB (4K textures) and have no real-world
+  unit. `scripts/furniture-reference-glb.mjs prepare` scales one to metres
+  (`--in-per-unit`), stands it on the floor with its front toward +Z, and
+  writes 1024 px WebP textures and meshopt geometry: 0.2-3.4 MB each, 12 MB in
+  all, in `app/assets/furniture-studio/reference/`. Records and notes:
+  `app/utils/furniture-reference-models.js`; tests:
+  `tests/furniture-reference-models.test.mjs`.
+- **Scale.** Every file was modelled at its own scale, so each one is set from
+  a single dimension: a listing size where the store has one, a 30 in table
+  height where it does not, or the file's own metres (Warwick, Table). The
+  card says which.
+- **Browser.** The meshopt decoder is WebAssembly and GLTFLoader reads
+  embedded textures through `blob:` URLs, so `/ops` pages get
+  `'wasm-unsafe-eval'` and `blob:` in their Content Security Policy
+  (`app/utils/csp.ts`). The storefront's policy is unchanged.
+
+Open points for the owner, per model, are on each card. The main ones:
+
+| Model | Question |
+|---|---|
+| The Mansfield | At the listing's 85 in width it is 91 11/16 in long and 38 5/16 in tall (listing 85 x 42) |
+| Nightstand 1 / 2 | 13 5/16 in deep against the Larchmere listing's 18 in; Nightstand 1 is 26 1/2 in tall, not the 1-drawer's 22 3/4 |
+| Larchmere Dresser | Four drawers, but 43 5/8 in tall, nearer the 5-drawer Tallboy (42 1/2) |
+| VistaW w Leaves | 94 9/16 x 39 1/8 in matches no single listing size and leaf count |
+| Midcentury Bed, Colombo, Tulip, Table | No product listing found; scaled from a queen width or a 30 in table height |
+
 ## Index
 
 | # | File | What it shows |
