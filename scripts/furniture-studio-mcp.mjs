@@ -70,9 +70,12 @@ import {
   formOf,
   framebedLayout,
   GATES,
+  isBedForm,
   isBlocked,
   MATERIAL_FIELDS,
+  MATTRESS_SIZES,
   materialSchedule,
+  mattressSizeOf,
   overallSize,
   panelbedLayout,
   renderPrompt,
@@ -445,7 +448,14 @@ function summary(document) {
     errors: conceptErrors(document),
     warnings: valid ? designIssues(document) : [],
     exportsBlocked: isBlocked(document),
-    derived: valid ? derived(document) : null,
+    derived: valid
+      ? {
+          ...derived(document),
+          ...(isBedForm(document)
+            ? { mattressSize: mattressSizeOf(p) ?? "custom" }
+            : {}),
+        }
+      : null,
     estimateUsd: valid ? costEstimate(document) : null,
     reviewChecks: `${GATES.filter(([k]) => document.checks?.[k]).length} of ${GATES.length}`,
   };
@@ -487,6 +497,8 @@ function derived(document) {
       overallMm: overallSize(document),
       frameMm: { width: round(l.width), length: round(l.length) },
       frameTopMm: round(p.deckHeight),
+      clearUnderFrameMm: round(l.frameZ),
+      clearUnderStretchersMm: round(l.stretcherClear),
       mattressTopMm: round(l.mattressTop),
       mattressOpeningMm: { width: round(l.openW), length: round(l.openL) },
       headboard: {
@@ -875,6 +887,11 @@ async function callTool(name, args) {
         ),
         materials: MATERIAL_FIELDS.map(([key, label]) => ({ key, label })),
         costs: COST_FIELDS.map(([key, label]) => ({ key, label })),
+        mattressSizesMm: MATTRESS_SIZES.map(([name, width, length]) => ({
+          name,
+          width,
+          length,
+        })),
         reviewGates: GATES.map(([key, label]) => ({ key, label })),
         designBrief: DESIGN_PAGE_URL,
         exportFormats: Object.keys(EXPORT_FORMATS),

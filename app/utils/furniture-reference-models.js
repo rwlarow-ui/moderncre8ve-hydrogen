@@ -81,7 +81,7 @@ export const REFERENCE_MODELS = [
     notes: [
       "At the listing's width the model is 91 11/16 in long (listing 85) and 38 5/16 in tall (listing 42).",
       "The slats are 77 1/16 in long, about a king mattress width (76 in), so the width scale is the likely one.",
-      "In the studio as the framebed form since 2026-12-08: construction from this model, width and height from the listing.",
+      "In the studio as the framebed form since 2026-12-08: construction from this model; sizes from standard mattresses and the owner's heights; a centre support the model doesn't show (the listing has one).",
     ],
   },
   {

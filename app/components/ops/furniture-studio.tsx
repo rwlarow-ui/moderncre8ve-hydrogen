@@ -49,9 +49,12 @@ import {
   framebedLayout,
   GATES,
   integerFieldsFor,
+  isBedForm,
   isBlocked,
   MATERIAL_FIELDS,
+  MATTRESS_SIZES,
   materialSchedule,
+  mattressSizeOf,
   overallSize,
   panelbedLayout,
   partMesh,
@@ -259,7 +262,8 @@ function dimensionReadout(
       [Math.round(l.width), "Bed width"],
       [Math.round(l.overallLength), "Length"],
       [p.height, "Headboard top"],
-      [Math.round(l.frameZ - p.stretcher), "Clear under stretchers"],
+      [Math.round(l.frameZ), "Clear under the frame"],
+      [Math.round(l.stretcherClear), "Clear under stretchers"],
     ];
   }
   if (form === "panelbed") {
@@ -628,6 +632,40 @@ export function FurnitureStudio({
               }
             />
             <div className="grid gap-3 p-5">
+              {isBedForm(draft) && (
+                <OpsField
+                  label="Mattress size"
+                  hint="Standard US sizes. The frame is sized from the mattress."
+                >
+                  <select
+                    className={opsInputClass}
+                    value={mattressSizeOf(p) ?? ""}
+                    onChange={(e) => {
+                      const size = MATTRESS_SIZES.find(
+                        ([name]) => name === e.target.value,
+                      );
+                      if (size)
+                        edit({
+                          ...draft,
+                          parameters: {
+                            ...p,
+                            mattressWidth: size[1],
+                            mattressLength: size[2],
+                          },
+                        });
+                    }}
+                  >
+                    <option value="" disabled>
+                      Custom (not a standard size)
+                    </option>
+                    {MATTRESS_SIZES.map(([name, w, l]) => (
+                      <option key={name} value={name}>
+                        {name} ({inches(w)} x {inches(l)} in)
+                      </option>
+                    ))}
+                  </select>
+                </OpsField>
+              )}
               {fieldsFor(draft).map(([key, label, min, max]) => {
                 const integer = integerFieldsFor(draft).includes(key);
                 const v = p[key];
