@@ -90,6 +90,7 @@ export default {
       const LOCALE_REDIRECTS: Record<string, string> = {
         "/fr-ca": "/en-ca", // French-Canadian → English-Canadian
         "/en-us": "", // EN-US is default, strip prefix
+        "/en-it": "", // Italy locale removed 2026-12-09 (tech debt #20)
       };
       const firstSeg = `/${url.pathname.substring(1).split("/")[0].toLowerCase()}`;
       if (firstSeg in LOCALE_REDIRECTS) {

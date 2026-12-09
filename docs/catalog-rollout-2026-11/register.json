@@ -93,6 +93,16 @@
         "reviewedAt": "2026-11-26T16:30:35.578Z",
         "evidence": "Vista chairs, Seymour and Santa Monica bench reached checkout. Haven and Vermonter request forms opened. Shopify reports every Haven and Vermonter variant saleable across ten publications each. Request delivery and the prior cross-channel checkout finding remain open. Vista chairs and Seymour also exceed two publications. Consented GA4 and the unavailable-variant case remain open. See release-review-2026-11-26.md and each product verification."
       }
+    },
+    {
+      "id": "2026-12-04-wave2-b1",
+      "handles": [
+        "mid-century-modern-walnut-nightstand",
+        "extendable-dining-table-compagno",
+        "the-astrid-mid-century-modern-sideboard-buffet"
+      ],
+      "publishedAt": "2026-12-04T16:17:14Z",
+      "notes": "Recorded 2026-12-09, after the fact. Shopify product events show five products set DRAFT -> ACTIVE on 2026-12-04 between 16:17:10Z and 16:17:14Z: these three Wave 2 products, published to Online Store and MODERNCRE8VE (gid://shopify/Publication/291307159851), plus two Wave 3 products (The Elmore, the Wookie bed) published to Online Store only. No approvals, copy cleanup or snapshot preceded it. On 2026-12-09 the owner (Rob) decided to keep these three live as an owner-directed release and to return the Elmore and Wookie to Draft, which was done the same day; they are not part of this batch. Prices are not confirmed, so all three were tagged request-only on 2026-12-09 (nightstand $3,000; Astrid $3,750; Compagno $2,488-$4,446, 100 variants): the site shows the request form instead of Add to Cart. Prices, variants and inventory unchanged. Copy was not cleaned before release; known issues on the live pages include an FSC-certified claim in the Astrid SEO description, 'Enjoy free shipping!' in the nightstand SEO description, and stock tracking still on for the Compagno (1,484 on hand). The activation also added Microsoft Copilot, Meta AI, and Google AI Mode and Gemini; on 2026-12-09 the owner decided those three channels are allowed on live products. Verified 2026-12-09: all three return 200 on moderncre8ve.com and appear in /sitemap/products/1.xml. Not reviewed."
     }
   ],
   "entries": [
@@ -617,7 +627,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-04T16:17:13Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-04-wave2-b1"
+      },
       "verification": null,
       "priority": 15
     },
@@ -692,7 +707,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-04T16:17:14Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-04-wave2-b1"
+      },
       "verification": null,
       "priority": 18
     },
@@ -717,7 +737,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-04T16:17:12Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-04-wave2-b1"
+      },
       "verification": null,
       "priority": 19
     },

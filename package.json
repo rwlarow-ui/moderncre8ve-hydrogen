@@ -27,6 +27,7 @@
     "test:dimensions": "node --test tests/product-dimensions.test.mjs",
     "test:relations": "node --test tests/product-relations.test.mjs",
     "catalog:rollout": "node scripts/catalog-rollout.mjs",
+    "test:ga4": "node --test tests/ga4-items.test.mjs",
     "test:catalog-rollout": "node --test tests/catalog-rollout.test.mjs",
     "test:held-products": "node --test tests/held-products.test.mjs",
     "test:product-class": "node --test tests/product-class.test.mjs",

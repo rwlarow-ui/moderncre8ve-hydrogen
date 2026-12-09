@@ -49,12 +49,6 @@ export const COUNTRIES: Localizations = {
     country: "GB",
     currency: "GBP",
   },
-  "/en-it": {
-    label: "Italy - EUR",
-    language: "EN",
-    country: "IT",
-    currency: "EUR",
-  },
   "/en-jp": {
     label: "Japan - JPY",
     language: "EN",

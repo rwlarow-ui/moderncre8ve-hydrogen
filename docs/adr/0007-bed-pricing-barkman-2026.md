@@ -100,8 +100,9 @@ Checked against Shopify on 2026-11-22.
 ## Consequences
 
 - Prices rise roughly 60–90% on these beds. The Bosco Queen Walnut goes from $2,698.20 to $4,800.
-- The proxied configurations (Twin, Cali King, Warwick drawers) are the least certain. Get Barkman quotes before or
-  soon after launch and reprice those variants if they differ.
+- The proxied configurations (Twin, Cali King) are the least certain. Get Barkman quotes before or soon after launch
+  and reprice those variants if they differ. The Warwick has no storage drawers, so its drawer proxy above prices
+  nothing that is sold.
 - ~~The Mansfield still has legacy prices.~~ Repriced to the Bosco grid on 2026-11-09 (D5).
 - ~~Bed variants track inventory and can sell out.~~ Tracking is off on all three beds (D5).
 - If Barkman later builds drawers for the Warwick, price them from a Barkman quote rather than the storage-unit proxy.
