@@ -1,41 +1,68 @@
 # Chair Collection — Coming-Soon Teaser (prototype)
 
 `chair-collection-teaser.html` is a **self-contained design prototype** for a "coming soon"
-landing page teasing the first six chairs from the Shenzhen Xin Yean order (PI20260826).
-It is a reference for a storefront implementation, **not** a wired route.
+landing page teasing the whole Shenzhen Xin Yean order (PI20260826): thirteen chairs, three
+stools and one desk. It is a reference for a storefront implementation, **not** a wired route.
 
 ## Design direction — "less is more"
-- Brand system only, per `.claude/skills/brand` ("Less, but better"): **Schibsted Grotesk**
-  for everything, hierarchy from size, weight and space. Warm White `#F4F3F0` page,
-  Aluminium `#E2E0DB` pills and borders, Ink `#1A1A1A` text and the CTA, Graphite `#5C5B57`
-  secondary text, Steel `#85837D` rules, 6px corners. Signal Orange `#E0601B` appears only
-  as the CTA's hover (with Ink text). No per-card accent colours.
-- Editorial, generous whitespace. One hero line, a 2-up card grid, one CTA. No clutter.
-- Each card: product photo on white, number, name, one-line hook, 2–3 sentence
-  description, three spec lines, price, lead time.
+- ModernCre8ve design system only: **Schibsted Grotesk** for everything, hierarchy from size,
+  weight and space. Warm White `#F4F3F0` page, Ink `#1A1A1A` text and the CTA, Graphite
+  `#5C5B57` secondary text, `#D2D0CA` hairlines, 6px corners. Signal Orange `#E0601B` appears
+  only as the CTA's hover (with Ink text).
+- One header (date line, title, one-line lede, one CTA), a 3-up grid, a footer line.
+- Each card: product photo, name, materials, price. Nothing else.
+- Photos are on white and blend into the page with `mix-blend-mode: multiply`. Every piece is
+  drawn to the same scale (9.4 px per cm of height on a 1000 × 880 canvas, shared baseline), so
+  the stools read shorter than the chairs. The desk sits in a double-width card at that scale.
 
-## The six chairs (original ModernCre8ve names — no designer trademarks)
-| Card | Name | Supplier code | MSRP (2×) |
-|------|------|---------------|-----------|
-| 01 | Ronin Lounge Chair | CS2768 | $475 |
-| 02 | Hinoki Armchair | CS7268 | $316 |
-| 03 | Fjord Armchair | CW2716 (solid-ash seat) | $340 |
-| 04 | Wren Chair | CW8137 | $157 |
-| 05 | Linden Chair | CW8142 | $188 |
-| 06 | Córdoba Dining Chair | CS2722 | $270 |
+## The 17 pieces
+| Name | Supplier code | Materials line | Price |
+|------|---------------|----------------|-------|
+| Ronin lounge chair | CS2768 | Solid ash, saddle leather | $475 |
+| Hinoki armchair | CS7268 | Solid ash, soaped finish | $316 |
+| Fjord armchair | CW2716 | Solid ash, carved seat | $340 |
+| Córdoba dining chair | CS2722 | Solid ash, saddle leather | $270 |
+| Wren chair | CW8137 | Solid ash, woven paper cord | $157 |
+| Linden chair | CW8142 | Solid ash, ash-veneer seat | $188 |
+| Cord dining chair | CW8141 | Solid ash, woven paper cord | $192 |
+| Cord side chair | CW2701 | Solid ash, woven paper cord | $154 |
+| Cord chair, walnut stain | CW8138 | Solid ash, woven paper cord | $137 |
+| Stacking chair | CP1305 | Solid ash, upholstered seat | $226 |
+| Upholstered armchair | CP1308 | Solid ash, upholstered seat | $231 |
+| Walnut chair | CW8148 | Solid walnut | $283 |
+| Walnut armchair | CW8148A | Solid walnut | $531 |
+| Low stool | SW8292 | Solid walnut | $208 |
+| Counter stool | SW8292M | Solid walnut | $240 |
+| Bar stool | SW8292H | Solid walnut | $268 |
+| Writing desk | DT7258 | Solid ash, hanging drawers | $800 |
 
-Names are deliberately original (supplier names referenced Wegner / Wishbone / Mogensen etc.).
-Prices are catalog MSRP = 2× FOB wholesale. Lead time 12–16 weeks, handcrafted to order.
+- **Names:** Ronin, Hinoki, Fjord, Wren, Linden and Córdoba are the original ModernCre8ve names.
+  The other eleven are **descriptive working titles** and still need real names (no designer
+  trademarks; the supplier's names reference Wegner / Mogensen pieces).
+- **Prices:** about 2× FOB unit price, rounded to the dollar. The six named chairs were set
+  earlier; the other eleven follow the same rule and are **not confirmed**.
+- **Not included:** CS2723 (Spanish dining armchair) was on the July PI only, not this order.
+- **Title:** "The Ashwood chair collection" is unchanged, though the page now includes walnut
+  pieces and a desk.
 
 ## Photos
-Xin Yean's own product/production photos. The four factory shots (Ronin, Hinoki, Wren,
-Linden) were background-removed onto white (Adobe) and trimmed/padded to match the two
-studio shots (Fjord, Córdoba). Images are embedded as base64 data URIs so the file is
-fully portable.
+| Source | Pieces |
+|--------|--------|
+| Supplier studio/reference shots on white, background dropped by threshold | Ronin, Fjord, Córdoba, Linden, cord dining chair, cord side chair, walnut-stain cord chair, walnut chair, walnut armchair, the three stools |
+| Lucia's photo of the finished piece, cut out with fal BiRefNet | Hinoki |
+| Lucia's photo of the finished piece, rough in-sandbox cutout (to redo) | Wren, stacking chair, upholstered armchair, desk |
+
+Known mismatches between photo and order:
+- **Ronin** shows natural tan leather; the order is cream MA1-18.
+- **Linden** reads a little warmer than the finished chair.
+- **Counter stool and bar stool** use two angles of the same reference stool, scaled to 69 cm
+  and 78 cm.
+
+Images are embedded as base64 JPEG data URIs so the file is fully portable.
 
 ## For the storefront rebuild
 - The font loads via Google Fonts `@import`; the storefront already self-hosts Schibsted Grotesk
   (`@fontsource-variable/schibsted-grotesk`), so use the theme's `--font-sans` instead.
 - Take colours from the theme settings / CSS custom properties, not the hex values here.
-- Re-host the six images as real assets rather than inline base64.
-- Wire the CTA to the newsletter (Shopify Customer API, per CLAUDE.md).
+- Re-host the images as real assets, not inline base64, and replace the four rough
+  cutouts first.
