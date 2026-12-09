@@ -28,6 +28,9 @@ Handcrafted modern furniture (mid-century, Scandinavian, Japandi) — moderncre8
 ### Branding
 Fonts, logo files and the color palette live in the `brand` skill (`.claude/skills/brand/`).
 
+### Pricing
+Price checks against replica and designer-inspired listings, and how they feed the rollout's price/margin approval, live in the `pricing-positioning` skill (`.claude/skills/pricing-positioning/`). The imported Xin Yean seating line's benchmark is `docs/marketing/chair-pricing-research-2026-12.md`; it is evidence only until the owner approves prices.
+
 ### Key Files
 | File | Purpose |
 |------|---------|

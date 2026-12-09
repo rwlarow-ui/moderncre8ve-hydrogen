@@ -1,0 +1,18 @@
+order,piece,supplier_code,design_reproduced,id_confidence,our_teaser_price_usd,replica_avg_usd,replica_median_usd,replica_range_usd,listings_used,delta_usd,delta_pct,evidence,flag,suggested_range_usd
+1,Ronin lounge chair,CS2768,Mogensen Spanish Chair / saddle-leather lounge (category match),low,475,1225,1325,738-1511,4,-750,-61,moderate (4 genuine-leather listings),underpriced,795-895
+2,Hinoki armchair,CS7268,Kisaragi wooden dining armchair (HIDA),confirmed by supplier,316,325,,250-399,2,-9,-3,weak (generic armchairs only),at market,hold
+3,Fjord armchair,CW2716,Artisan Neva armchair,confirmed by supplier,340,325,,250-399,2,15,5,weak (generic armchairs only),at market,hold
+4,Cordoba dining chair,CS2722,Mogensen Spanish Dining Chair,confirmed by supplier,270,1075,,1075,1,-805,-75,weak (1 listing; armchair; vegan leather),underpriced,495-595
+5,Wren chair,CW8137,Wegner CH24 Wishbone,confirmed,157,189,177,126-293,8,-32,-17,good (8 listings; 4 are ~2021),underpriced,189-199
+6,Linden chair,CW8142,Wegner PP68 (wood seat),confirmed by supplier,188,250,,250,1,-62,-25,weak (1 listing; cord seat),underpriced,229-249
+7,Cord dining chair,CW8141,Wegner CH23,confirmed by supplier,192,469,,469,1,-277,-59,weak (1 listing; out of stock),underpriced,249-295
+8,Cord side chair,CW2701,Wegner CH36,confirmed by supplier,154,655,,655,1,-501,-76,weak (1 listing; oak),underpriced,249-295
+9,Cord chair walnut stain,CW8138,Wishbone/Y-chair variant (unconfirmed),low,137,189,177,126-293,8,-52,-28,good for Wishbone; design unconfirmed,underpriced,169-179
+10,Stacking chair,CP1305,generic supplier design,confirmed generic,226,,,,0,,,none,not scored,cost-plus
+11,Upholstered armchair,CP1308,supplier Monica armchair (generic),confirmed generic,231,,,,0,,,none,not scored,cost-plus
+12,Walnut chair,CW8148,unidentified (neighbours CW8147 Ox/Elbow family),unidentified,283,,,,0,,,none,not scored,cost-plus
+13,Walnut armchair,CW8148A,unidentified,unidentified,531,,,,0,,,none,not scored,cost-plus
+14,Low stool,SW8292,Werner Shoemaker chair (low),confirmed by supplier,208,,,,0,,,none (originals $399-$975),not scored,199-219
+15,Counter stool,SW8292M,Werner Shoemaker chair (counter),confirmed by supplier,240,191,205,127-240,3,49,26,weak (generic solid-wood stools),slightly above generic,hold
+16,Bar stool,SW8292H,Werner Shoemaker chair (bar),confirmed by supplier,268,,,,0,,,none (originals $399-$975),not scored,289-299
+17,Writing desk,DT7258,unidentified,unidentified,800,,,,0,,,none,not scored,cost-plus

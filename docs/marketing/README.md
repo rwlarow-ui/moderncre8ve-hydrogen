@@ -66,3 +66,6 @@ Images are embedded as base64 JPEG data URIs so the file is fully portable.
 - Take colours from the theme settings / CSS custom properties, not the hex values here.
 - Re-host the images as real assets, not inline base64, and replace the four rough
   cutouts first.
+
+## Pricing
+Price check against US replica listings, the landed-cost margin check and the rollout connection: [`chair-pricing-research-2026-12.md`](chair-pricing-research-2026-12.md) and [`chair-price-benchmark-2026-12.csv`](chair-price-benchmark-2026-12.csv). Repeat it with the `pricing-positioning` skill.
