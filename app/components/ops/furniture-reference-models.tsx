@@ -3,13 +3,16 @@ import { cn } from "~/utils/cn";
 import { frac16 } from "~/utils/furniture-build-pack";
 import { driveUrl, REFERENCE_MODELS } from "~/utils/furniture-reference-models";
 import { FORMS } from "~/utils/furniture-studio";
+import { sizeLine, ViewSwitch } from "./furniture-models";
 import type { ReferenceView } from "./furniture-reference-scene.client";
+import { opsTextLinkClass } from "./ops-shell";
 
 /* ---------------------------------------------------------------------------
    Reference models for /ops/design: the owner's own furniture GLBs, scaled
-   and compressed (see `app/utils/furniture-reference-models.js`). Each card
-   loads its model only when asked, so the page does not pull 12 MB of
-   models up front.
+   and compressed (see `app/utils/furniture-reference-models.js`). A ledger,
+   one row per model. A model is fetched and drawn only when its row is asked
+   for 3D, so the page does not pull 12 MB of models up front; the scale and
+   listing notes open in the row too.
 --------------------------------------------------------------------------- */
 
 type Reference = (typeof REFERENCE_MODELS)[number];
@@ -30,10 +33,9 @@ const VIEWS: [ReferenceView, string][] = [
   ["top", "Top"],
 ];
 
+/** Mounted only while a row's 3D view is open, so it loads on mount. */
 function ReferenceStage({ model }: { model: Reference }) {
-  const [state, setState] = useState<"idle" | "loading" | "ready" | "failed">(
-    "idle",
-  );
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [view, setView] = useState<ReferenceView>("model");
   const stage = useRef<HTMLDivElement>(null);
   const scene = useRef<{
@@ -42,7 +44,6 @@ function ReferenceStage({ model }: { model: Reference }) {
   } | null>(null);
 
   useEffect(() => {
-    if (state !== "loading") return;
     let cancelled = false;
     import("./furniture-reference-scene.client")
       .then(({ mountReferenceScene }) =>
@@ -62,159 +63,133 @@ function ReferenceStage({ model }: { model: Reference }) {
       .catch(() => !cancelled && setState("failed"));
     return () => {
       cancelled = true;
-    };
-  }, [state, model.key]);
-  useEffect(
-    () => () => {
       scene.current?.dispose();
       scene.current = null;
-    },
-    [],
-  );
+    };
+  }, [model.key]);
 
   return (
-    <div
-      ref={stage}
-      className={cn(
-        "relative aspect-[4/3] bg-[#E2E0DB]",
-        state === "ready" && "cursor-grab touch-none active:cursor-grabbing",
-      )}
-    >
-      {state !== "ready" && (
-        <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
-          {state === "failed" ? (
-            <p className="text-body-subtle text-sm">
-              This model could not be loaded or drawn in this browser.
-            </p>
-          ) : (
-            <button
-              type="button"
-              disabled={state === "loading"}
-              onClick={() => setState("loading")}
-              className="border border-line bg-background px-4 py-2 text-sm transition-colors hover:border-body disabled:opacity-60"
-            >
-              {state === "loading" ? "Loading…" : "Load 3D model"}
-            </button>
-          )}
-        </div>
-      )}
+    <div className="mt-4 max-w-2xl">
+      <div
+        ref={stage}
+        className={cn(
+          "relative aspect-[4/3] overflow-hidden rounded-(--radius-control) bg-[#E2E0DB]",
+          state === "ready" && "cursor-grab touch-none active:cursor-grabbing",
+        )}
+      >
+        {state !== "ready" && (
+          <p
+            aria-live="polite"
+            className="absolute inset-0 flex items-center justify-center p-6 text-center text-body-subtle text-sm"
+          >
+            {state === "failed"
+              ? "This model could not be loaded or drawn in this browser."
+              : "Loading the model"}
+          </p>
+        )}
+      </div>
       {state === "ready" && (
-        // biome-ignore lint/a11y/useSemanticElements: a button group, not a form fieldset
-        <div
-          role="group"
-          aria-label={`View of ${model.name}`}
-          className="absolute bottom-3 left-3 flex flex-wrap gap-1"
-        >
-          {VIEWS.map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={view === key}
-              onClick={() => {
-                setView(key);
-                scene.current?.setView(key);
-              }}
-              className={cn(
-                "border px-2.5 py-1 font-medium text-xs",
-                view === key
-                  ? "border-[#E0601B] bg-[#E0601B] text-[#1A1A1A]"
-                  : "border-line bg-background text-body hover:border-body",
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <ViewSwitch
+          label={`View of ${model.name}`}
+          views={VIEWS}
+          value={view}
+          onChange={(next) => {
+            setView(next);
+            scene.current?.setView(next);
+          }}
+          caption="Your model, scaled. Drag to turn"
+        />
       )}
-      <span className="absolute top-3 right-3 border border-line bg-background px-2 py-1 text-[11px] text-body-subtle">
-        Owner's GLB · scaled
-      </span>
     </div>
   );
 }
 
-function ReferenceCard({
+function ReferenceRow({
   model,
   onOpen,
 }: {
   model: Reference;
   onOpen: (form: Form) => void;
 }) {
+  const [show3d, setShow3d] = useState(false);
   const [width, height, depth] = model.size;
   const form = model.form as Form | null;
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden border border-line-subtle bg-background">
-      <ReferenceStage model={model} />
-      <div className="flex flex-1 flex-col gap-3 px-5 pt-4 pb-5">
-        <div>
-          <p className="text-[11px] text-body-subtle uppercase tracking-widest">
-            {form ? `In the studio · ${FORMS[form].label}` : "Not a form yet"}
+    <li className="border-line-subtle border-t py-5">
+      <div className="grid gap-x-8 gap-y-2 md:grid-cols-[minmax(0,1fr)_17rem] lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_24rem]">
+        <div className="min-w-0">
+          <h3 className="font-medium font-sans text-[17px] leading-snug">
+            {model.name}
+          </h3>
+          <p className="mt-1 text-body-subtle text-sm">
+            {form
+              ? `In the studio as the ${FORMS[form].label.toLowerCase()}`
+              : "Not a form yet"}
           </p>
-          <h3 className="mt-0.5 font-sans text-xl">{model.name}</h3>
         </div>
-        <dl className="grid grid-cols-3 gap-3 border-line-subtle border-t pt-3">
-          {(
-            [
-              ["Width", width],
-              ["Depth", depth],
-              ["Height", height],
-            ] as const
-          ).map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-[11px] text-body-subtle uppercase tracking-wider">
-                {label}
-              </dt>
-              <dd className="mt-0.5 font-medium text-lg tabular-nums">
-                {frac16(value)} in
-                <small className="block font-normal text-body-subtle text-xs">
-                  {Math.round(value * 25.4)} mm
-                </small>
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="text-body-subtle text-sm">
-          <span className="text-body">Scale:</span> {model.scaleFrom}.
+        <p className="text-[17px] tabular-nums leading-snug">
+          {sizeLine(frac16(width), frac16(depth), frac16(height))}
+          <span className="mt-1 block text-body-subtle text-sm">
+            {[width, depth, height]
+              .map((value) => Math.round(value * 25.4))
+              .join(" × ")}{" "}
+            mm
+          </span>
         </p>
-        <p className="text-body-subtle text-sm">
-          <span className="text-body">Listing:</span>{" "}
-          {model.listing ? (
-            <>
-              {model.listing.title}, {model.listing.size}.
-            </>
-          ) : (
-            "none found in the store."
-          )}
-        </p>
-        {model.notes.map((note) => (
-          <p
-            key={note}
-            className="border-line border-l-[3px] pl-2.5 text-body-subtle text-sm"
+        <div className="flex flex-wrap gap-x-6 gap-y-1 md:col-span-2 lg:col-span-1 lg:justify-end">
+          <button
+            type="button"
+            aria-expanded={show3d}
+            onClick={() => setShow3d(!show3d)}
+            className={opsTextLinkClass}
           >
-            {note}
-          </p>
-        ))}
-        <div className="mt-auto flex flex-wrap gap-2 pt-1">
+            {show3d ? "Hide 3D" : "View 3D"}
+          </button>
           {form && (
             <button
               type="button"
+              aria-label={`Open ${FORMS[form].label.toLowerCase()} in workbench`}
               onClick={() => onOpen(form)}
-              className="inline-flex items-center justify-center border border-line px-4 py-2 text-sm transition-colors hover:border-body"
+              className={opsTextLinkClass}
             >
-              Open {FORMS[form].label.toLowerCase()} in workbench
+              Open in workbench
             </button>
           )}
           <a
             href={driveUrl(model.driveId)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center border border-line px-4 py-2 text-sm transition-colors hover:border-body"
+            className={opsTextLinkClass}
           >
-            Original in Drive ({model.sourceMb} MB)
+            Drive, {model.sourceMb} MB
           </a>
         </div>
       </div>
-    </article>
+      {show3d && <ReferenceStage model={model} />}
+      <details className="mt-3 max-w-2xl text-sm">
+        <summary className="w-fit cursor-pointer text-body-subtle transition-colors hover:text-body">
+          Scale and listing notes
+        </summary>
+        <div className="mt-2 space-y-1.5 text-body-subtle">
+          <p>
+            <span className="text-body">Scale:</span> {model.scaleFrom}.
+          </p>
+          <p>
+            <span className="text-body">Listing:</span>{" "}
+            {model.listing ? (
+              <>
+                {model.listing.title}, {model.listing.size}.
+              </>
+            ) : (
+              "none found in the store."
+            )}
+          </p>
+          {model.notes.map((note) => (
+            <p key={note}>{note}</p>
+          ))}
+        </div>
+      </details>
+    </li>
   );
 }
 
@@ -226,25 +201,26 @@ export function FurnitureReferenceModels({
   return (
     <section
       aria-labelledby="studio-reference"
-      className="mt-12 space-y-5 border-line-subtle border-t pt-10"
+      className="mt-16 space-y-4 border-line-subtle border-t pt-10"
     >
-      <div className="max-w-3xl space-y-1">
-        <h2 id="studio-reference" className="font-sans text-xl tracking-wide">
+      <div className="max-w-2xl space-y-1">
+        <h2
+          id="studio-reference"
+          className="scroll-mt-32 font-sans text-xl tracking-wide md:scroll-mt-36"
+        >
           Reference models
         </h2>
         <p className="text-body-subtle text-sm">
-          Your own 3D models from Google Drive, compressed for the browser and
-          scaled to inches. The files carry no unit, so each card says which
-          dimension set its scale and where the model and the product listing
-          disagree. Three are already parametric forms; the rest are reference
-          only until each one is built as a form.
+          Your 3D models from Drive, scaled to inches. The files carry no unit,
+          so each one’s notes say which dimension set its scale and where the
+          model and its listing disagree.
         </p>
       </div>
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="border-line-subtle border-b">
         {REFERENCE_MODELS.map((model) => (
-          <ReferenceCard key={model.key} model={model} onOpen={onOpen} />
+          <ReferenceRow key={model.key} model={model} onOpen={onOpen} />
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
