@@ -18,29 +18,34 @@ stools and one desk. It is a reference for a storefront implementation, **not** 
 ## The 17 pieces
 | Name | Supplier code | Materials line | Price |
 |------|---------------|----------------|-------|
-| Ronin lounge chair | CS2768 | Solid ash, saddle leather | $475 |
-| Hinoki armchair | CS7268 | Solid ash, soaped finish | $316 |
-| Fjord armchair | CW2716 | Solid ash, carved seat | $340 |
-| Córdoba dining chair | CS2722 | Solid ash, saddle leather | $270 |
-| Wren chair | CW8137 | Solid ash, woven paper cord | $157 |
-| Linden chair | CW8142 | Solid ash, ash-veneer seat | $188 |
-| Cord dining chair | CW8141 | Solid ash, woven paper cord | $192 |
-| Cord side chair | CW2701 | Solid ash, woven paper cord | $154 |
-| Cord chair, walnut stain | CW8138 | Solid ash, woven paper cord | $137 |
-| Stacking chair | CP1305 | Solid ash, upholstered seat | $226 |
-| Upholstered armchair | CP1308 | Solid ash, upholstered seat | $231 |
-| Walnut chair | CW8148 | Solid walnut | $283 |
-| Walnut armchair | CW8148A | Solid walnut | $531 |
-| Low stool | SW8292 | Solid walnut | $208 |
-| Counter stool | SW8292M | Solid walnut | $240 |
-| Bar stool | SW8292H | Solid walnut | $268 |
-| Writing desk | DT7258 | Solid ash, hanging drawers | $800 |
+| Ronin lounge chair | CS2768 | Solid ash, saddle leather | $1,341 |
+| Hinoki armchair | CS7268 | Solid ash, soaped finish | $356 |
+| Fjord armchair | CW2716 | Solid ash, carved seat | $356 |
+| Córdoba dining chair | CS2722 | Solid ash, saddle leather | $596 |
+| Wren chair | CW8137 | Solid ash, woven paper cord | $207 |
+| Linden chair | CW8142 | Solid ash, ash-veneer seat | $262 |
+| Cord dining chair | CW8141 | Solid ash, woven paper cord | $298 |
+| Cord side chair | CW2701 | Solid ash, woven paper cord | $298 |
+| Cord chair, walnut stain | CW8138 | Solid ash, woven paper cord | $207 |
+| Stacking chair | CP1305 | Solid ash, upholstered seat | $247 |
+| Upholstered armchair | CP1308 | Solid ash, upholstered seat | $253 |
+| Walnut chair | CW8148 | Solid walnut | $310 |
+| Walnut armchair | CW8148A | Solid walnut | $581 |
+| Low stool | SW8292 | Solid walnut | $228 |
+| Counter stool | SW8292M | Solid walnut | $263 |
+| Bar stool | SW8292H | Solid walnut | $293 |
+| Writing desk | DT7258 | Solid ash, hanging drawers | $876 |
 
 - **Names:** Ronin, Hinoki, Fjord, Wren, Linden and Córdoba are the original ModernCre8ve names.
   The other eleven are **descriptive working titles** and still need real names (no designer
   trademarks; the supplier's names reference Wegner / Mogensen pieces).
-- **Prices:** about 2× FOB unit price, rounded to the dollar. The six named chairs were set
-  earlier; the other eleven follow the same rule and are **not confirmed**.
+- **Prices (updated 2026-12-09):** the owner asked for a 60% markup over the amount paid for the order
+  ($4,356 landed, items + DDP freight). Starting from market-based prices for nine chairs (see the
+  [pricing research](chair-pricing-research-2026-12.md)), every price was scaled up by the same 9.45% and
+  rounded to the dollar, so the 17 pieces total **$6,972** (60.1% over cost; 37.5% gross margin, about
+  30% after 5% SAC and 3% card fees). The scale-up pushes several chairs above the replica averages the
+  research found. **None of the prices is confirmed** by the owner; blended across the order, not
+  per-SKU.
 - **Not included:** CS2723 (Spanish dining armchair) was on the July PI only, not this order.
 - **Title:** "The Ashwood chair collection" is unchanged, though the page now includes walnut
   pieces and a desk.

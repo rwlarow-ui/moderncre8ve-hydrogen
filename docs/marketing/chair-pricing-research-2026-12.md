@@ -6,8 +6,12 @@ compare with what comparable replica / reproduction pieces sell for on other US 
 Machine-readable version: [`chair-price-benchmark-2026-12.csv`](chair-price-benchmark-2026-12.csv).
 How to repeat it: the `pricing-positioning` skill (`.claude/skills/pricing-positioning/`).
 
-**Status: evidence only.** Nothing here changes a price in Shopify or on the teaser. Prices are
-approved by the owner (see "Connection to the rollout").
+**Status:** evidence, plus one teaser change. On 2026-12-09 the owner asked for chair prices in line
+with the averages, so the teaser now shows market-based prices for nine chairs (README, "Prices").
+Nothing changes in Shopify. The "Our price" columns below are the **pre-change** 2x FOB prices; the
+market-based prices are in the CSV (`teaser_price_dec9_usd`). The teaser then applied a 60% markup
+over the $4,356 paid, scaling all prices evenly (`teaser_price_60pct_markup_usd`, total $6,972). Prices still need owner approval before
+release (see "Connection to the rollout").
 
 ## Headline
 
@@ -92,8 +96,8 @@ test a new price rather than jumping to the market average.
 - **Channels.** Live products may reach Microsoft Copilot, Meta AI and Google AI Mode / Gemini
   (owner decision 2026-12-09). Those channels sell outside the site's cart, so `request-only`
   does not stop an order there: do not publish an unapproved price to them.
-- **Teaser.** Keep the teaser prices as shown until the owner approves new ones; then update
-  the teaser, its README table and this CSV in one PR.
+- **Teaser.** Now shows the 60%-markup prices (even scale-up of the market-based prices). Update the teaser, its README
+  table and this CSV together if the owner changes any.
 
 ## Open questions for the owner
 
