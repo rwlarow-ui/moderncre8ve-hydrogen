@@ -1,5 +1,6 @@
 import {
   AnalyticsEvent,
+  type CartLineUpdatePayload,
   type CartUpdatePayload,
   type PageViewPayload,
   type ProductViewPayload,
@@ -10,30 +11,12 @@ import {
 import { useEffect } from "react";
 import { useRouteLoaderData } from "react-router";
 import type { RootLoader } from "~/root";
-
-/**
- * Map Shopify analytics product payloads to GA4 ecommerce `items`.
- * Defensive: payload shapes vary slightly per event, so every field is optional.
- */
-function toGa4Items(products?: any[]) {
-  if (!products?.length) {
-    return [];
-  }
-  return products.map((p, index) => ({
-    item_id: p.productGid ?? p.id ?? p.variantId,
-    item_name: p.title ?? p.name,
-    item_variant: p.variantTitle,
-    item_brand: p.vendor,
-    item_category: p.productType,
-    price: p.price != null ? Number(p.price) : undefined,
-    quantity: p.quantity != null ? Number(p.quantity) : 1,
-    index,
-  }));
-}
-
-function itemsValue(items: ReturnType<typeof toGa4Items>) {
-  return items.reduce((sum, i) => sum + (i.price ?? 0) * (i.quantity ?? 1), 0);
-}
+import {
+  cartChangeToGa4Items,
+  cartLinesToGa4Items,
+  itemsValue,
+  toGa4Items,
+} from "~/utils/ga4-items";
 
 export function CustomAnalytics() {
   const { subscribe, canTrack } = useAnalytics();
@@ -101,23 +84,24 @@ export function CustomAnalytics() {
       });
     });
 
-    subscribe(AnalyticsEvent.PRODUCT_ADD_TO_CART, (data: CartUpdatePayload) => {
-      const items = toGa4Items(
-        (data as any).products ?? data.cart?.lines?.nodes,
-      );
-      send("add_to_cart", {
-        currency: data.cart?.cost?.totalAmount?.currencyCode,
-        value: itemsValue(items),
-        items,
-      });
-    });
+    // Hydrogen's payload has no `products`: the changed line is `currentLine`
+    // (or `prevLine` on removal), with the price on its merchandise.
+    subscribe(
+      AnalyticsEvent.PRODUCT_ADD_TO_CART,
+      (data: CartLineUpdatePayload) => {
+        const items = cartChangeToGa4Items(data);
+        send("add_to_cart", {
+          currency: data.cart?.cost?.totalAmount?.currencyCode,
+          value: itemsValue(items),
+          items,
+        });
+      },
+    );
 
     subscribe(
       AnalyticsEvent.PRODUCT_REMOVED_FROM_CART,
-      (data: CartUpdatePayload) => {
-        const items = toGa4Items(
-          (data as any).products ?? data.cart?.lines?.nodes,
-        );
+      (data: CartLineUpdatePayload) => {
+        const items = cartChangeToGa4Items(data);
         send("remove_from_cart", {
           currency: data.cart?.cost?.totalAmount?.currencyCode,
           value: itemsValue(items),
@@ -132,7 +116,7 @@ export function CustomAnalytics() {
         value: data.cart?.cost?.totalAmount?.amount
           ? Number(data.cart.cost.totalAmount.amount)
           : undefined,
-        items: toGa4Items(data.cart?.lines?.nodes),
+        items: cartLinesToGa4Items(data.cart?.lines?.nodes as any[]),
       });
     });
 

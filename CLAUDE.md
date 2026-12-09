@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Handcrafted modern furniture (mid-century, Scandinavian, Japandi) — moderncre8ve.com rebuild.
 
-- **Store:** moderncre8ve.myshopify.com. The 64-product catalog rollout scope has 13 Active (the 4 protected products plus 9 released in five batches, Nov 9–12) and 51 Draft products (verified 2026-12-02); this is not the whole-store count. See `docs/catalog-rollout-2026-11/`.
+- **Store:** moderncre8ve.myshopify.com. The 64-product catalog rollout scope has 16 Active (the 4 protected products, 9 released in five batches Nov 9–12, and 3 Wave 2 products activated Dec 4 and recorded as an owner-directed release on Dec 9, all three tagged `request-only`) and 48 Draft products (verified 2026-12-09); this is not the whole-store count. See `docs/catalog-rollout-2026-11/`.
 - **Template:** forked from a third-party Hydrogen furniture theme; the hosted page builder was replaced by an in-repo page builder (`app/page-builder/`)
 - **Repo:** github.com/rwlarow-ui/moderncre8ve-hydrogen
 - **Source of truth:** this repo's `main` is what's live in production. Note that the Oxygen workflow is `on: [push]`, so a push to **any** branch also builds an Oxygen deployment (non-`main` branches get preview environments). `github.com/rwlarow-ui/moderncre8ve-storefront` is an **archived** earlier fork — never edit it or review against it. On the owner's Mac the live clone is `~/Developer/my-hydrogen-storefront` (moved out of `~/Desktop` on 2026-11-22 because iCloud Drive offloaded `.git` objects and hung `git fetch` — keep it out of iCloud-synced folders). `~/Desktop/my-hydrogen-storefront 2` is a **symlink** to that `~/Developer` clone, not a separate copy — git commands run there operate on the same working tree. There is no longer a local clone of the archived fork (the old `~/my-hydrogen-storefront` path was removed in the 2026-11-22 cleanup); the archived fork is only the `moderncre8ve-storefront` GitHub repo above — never edit it. ADRs live in `docs/adr/` here, numbered in sequence. The tech debt register is `docs/tech-debt-2026-10.md`
@@ -23,6 +23,7 @@ Handcrafted modern furniture (mid-century, Scandinavian, Japandi) — moderncre8
 - **Lead times:** All furniture 12–16 weeks (handcrafted to order). Wax products ship in 3–5 business days.
 - **Newsletter:** Uses Shopify Customer API (`/api/customer`). Klaviyo was removed in v1.3.6.
 - **Delivery:** White glove in-home delivery with assembly for 95%+ of orders.
+- **Sales channels:** live products may be on Online Store, MODERNCRE8VE (Hydrogen), Microsoft Copilot, Meta AI, and Google AI Mode and Gemini (owner decision 2026-12-09; before that the rule was Online Store and Hydrogen only). Those AI channels sell outside the site's cart, so the `request-only` tag does not stop an order placed through them.
 
 ### Branding
 Fonts, logo files and the color palette live in the `brand` skill (`.claude/skills/brand/`).
