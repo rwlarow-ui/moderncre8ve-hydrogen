@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { FurnitureModels } from "~/components/ops/furniture-models";
 import { FurnitureReferenceModels } from "~/components/ops/furniture-reference-models";
 import { FurnitureStudio } from "~/components/ops/furniture-studio";
-import { OpsPageHeader } from "~/components/ops/ops-shell";
+import { OpsPageHeader, opsTextLinkClass } from "~/components/ops/ops-shell";
 import { requireOpsAccess } from "~/utils/ops-auth.server";
 import { privateHeaders } from "~/utils/ops-store.server";
 import type { Route } from "./+types/ops.design";
@@ -33,29 +33,43 @@ export default function OpsDesign() {
   return (
     <>
       <OpsPageHeader
-        eyebrow={
-          <p className="text-body-subtle text-xs tracking-widest">
-            DESIGN DEVELOPMENT
-          </p>
-        }
         title="Furniture Studio"
-        description="The studio's models at a glance, and the workbench to shape one into a prototype concept: proportions, materials, cost allowances and CAD study exports for your maker."
+        aside={
+          <nav
+            aria-label="On this page"
+            className="flex flex-wrap gap-x-6 gap-y-1"
+          >
+            {(
+              [
+                ["#studio-models", "Models"],
+                ["#studio-reference", "Reference models"],
+                ["#studio-workbench", "Workbench"],
+              ] as const
+            ).map(([href, label]) => (
+              <a key={href} href={href} className={opsTextLinkClass}>
+                {label}
+              </a>
+            ))}
+          </nav>
+        }
       />
       <FurnitureModels onOpen={openForm} />
       <FurnitureReferenceModels onOpen={openForm} />
       <section
         ref={workbench}
         aria-labelledby="studio-workbench"
-        className="mt-12 scroll-mt-24 space-y-5 border-line-subtle border-t pt-10 md:scroll-mt-28"
+        className="mt-16 scroll-mt-24 space-y-5 border-line-subtle border-t pt-10 md:scroll-mt-28"
       >
-        <div className="max-w-3xl space-y-1">
-          <h2 id="studio-workbench" className="font-sans text-xl tracking-wide">
+        <div className="max-w-2xl space-y-1">
+          <h2
+            id="studio-workbench"
+            className="scroll-mt-32 font-sans text-xl tracking-wide md:scroll-mt-36"
+          >
             Workbench
           </h2>
           <p className="text-body-subtle text-sm">
-            Start from any model above or import a JSON export, then change its
-            parameters, materials and costs, write the render prompt, and take
-            the build pack and CAD study exports to your maker.
+            Change a model’s parameters, materials and costs, then take the
+            render prompt, build pack and CAD exports to your maker.
           </p>
         </div>
         <FurnitureStudio open={open} />
