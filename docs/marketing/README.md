@@ -18,15 +18,15 @@ stools and one desk. It is a reference for a storefront implementation, **not** 
 ## The 17 pieces
 | Name | Supplier code | Materials line | Price |
 |------|---------------|----------------|-------|
-| Ronin lounge chair | CS2768 | Solid ash, saddle leather | $475 |
-| Hinoki armchair | CS7268 | Solid ash, soaped finish | $316 |
-| Fjord armchair | CW2716 | Solid ash, carved seat | $340 |
-| Córdoba dining chair | CS2722 | Solid ash, saddle leather | $270 |
-| Wren chair | CW8137 | Solid ash, woven paper cord | $157 |
-| Linden chair | CW8142 | Solid ash, ash-veneer seat | $188 |
-| Cord dining chair | CW8141 | Solid ash, woven paper cord | $192 |
-| Cord side chair | CW2701 | Solid ash, woven paper cord | $154 |
-| Cord chair, walnut stain | CW8138 | Solid ash, woven paper cord | $137 |
+| Ronin lounge chair | CS2768 | Solid ash, saddle leather | $1,225 |
+| Hinoki armchair | CS7268 | Solid ash, soaped finish | $325 |
+| Fjord armchair | CW2716 | Solid ash, carved seat | $325 |
+| Córdoba dining chair | CS2722 | Solid ash, saddle leather | $545 |
+| Wren chair | CW8137 | Solid ash, woven paper cord | $189 |
+| Linden chair | CW8142 | Solid ash, ash-veneer seat | $239 |
+| Cord dining chair | CW8141 | Solid ash, woven paper cord | $272 |
+| Cord side chair | CW2701 | Solid ash, woven paper cord | $272 |
+| Cord chair, walnut stain | CW8138 | Solid ash, woven paper cord | $189 |
 | Stacking chair | CP1305 | Solid ash, upholstered seat | $226 |
 | Upholstered armchair | CP1308 | Solid ash, upholstered seat | $231 |
 | Walnut chair | CW8148 | Solid walnut | $283 |
@@ -39,8 +39,12 @@ stools and one desk. It is a reference for a storefront implementation, **not** 
 - **Names:** Ronin, Hinoki, Fjord, Wren, Linden and Córdoba are the original ModernCre8ve names.
   The other eleven are **descriptive working titles** and still need real names (no designer
   trademarks; the supplier's names reference Wegner / Mogensen pieces).
-- **Prices:** about 2× FOB unit price, rounded to the dollar. The six named chairs were set
-  earlier; the other eleven follow the same rule and are **not confirmed**.
+- **Prices (updated 2026-12-09):** nine chairs moved to the US replica market average, from the
+  [pricing research](chair-pricing-research-2026-12.md). Hinoki, Fjord, Ronin, Wren and the walnut-stain cord
+  chair use the average (n = 2 to 8). Córdoba, Linden, cord dining and cord side chairs have one
+  comparable listing each, so they use the research's test-price midpoints, not the listing price.
+  The other eight (stacking chair, upholstered armchair, walnut pair, three stools, desk) are unchanged
+  at about 2x FOB. **None of the prices is confirmed** by the owner.
 - **Not included:** CS2723 (Spanish dining armchair) was on the July PI only, not this order.
 - **Title:** "The Ashwood chair collection" is unchanged, though the page now includes walnut
   pieces and a desk.
