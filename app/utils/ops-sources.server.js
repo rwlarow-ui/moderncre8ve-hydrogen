@@ -42,8 +42,8 @@ export const OPS_SOURCES = [
     "catalog",
     "Catalog to-dos",
     "R2RV5rj8Q4KRNrkFg49sKx",
-    "2026-12-09",
-    "Decide the five products activated on December 4 (three are live at unconfirmed prices); confirm which sales channels live products are on; clear the findings from the failed November 26 reviews; decide the five Unlisted products with live pages; close the request-only gap for carts made outside the site.",
+    "2026-12-10",
+    "16 products live. Open: confirm prices on the three request-only Wave 2 products and fix their copy; approve the imported chair prices (60% markup teaser, unconfirmed); clear the findings from the failed November 26 reviews; decide the five Unlisted products with live pages; close the request-only gap for carts made outside the site.",
   ),
   source(
     "wave-2-push-plan",
@@ -51,7 +51,7 @@ export const OPS_SOURCES = [
     "Wave 2 single-push plan",
     "DkRj6CT3n7XpCWrQNxAW6o",
     "2026-11-20",
-    "Plan to release the 10 Wave 2 products in one push: what still blocks each, the pricing and FSC decisions needed first, the push-day sequence and the Shopify Admin checklist. No date set; the request-only rule is a recommendation.",
+    "Wave 2 plan, refreshed December 9: three of the ten products are live as request-only and seven are still Draft. What still blocks each, the pricing and FSC decisions needed first, the push-day sequence and the Shopify Admin checklist. No push date set.",
     "team",
     "draft",
   ),
@@ -132,8 +132,8 @@ export const OPS_SOURCES = [
     "tech",
     "Debt Register",
     "UN6CYadovkS4S62GUNNxpg",
-    "2026-10-06",
-    "Historical artifact register. Reconcile against the current repository’s technical debt register and issues before treating an item as open.",
+    "2026-12-10",
+    "Summary of docs/tech-debt-2026-10.md at the repository head: 25 items, four resolved (#1, #6, #10, #16). The repository file is the register of record; re-check an item against the code before treating it as open.",
   ),
   source(
     "replacing-weaverse",
@@ -151,7 +151,7 @@ export const OPS_SOURCES = [
     "ModernCre8ve design system",
     "H49MeNrFxcLRqt9whArVdo",
     "2026-10-09",
-    "Brand colors, Jost headings, Spectral body text and shared components. Current repository theme values take precedence.",
+    "November 20 export: voice, email signature and quote template. Its colours and fonts (Jost, Spectral, emerald) predate the storefront restyle; the site now uses Schibsted Grotesk and the palette in the repository’s brand skill, which takes precedence.",
   ),
 ];
 export function visibleSources(user, section) {
