@@ -48,7 +48,7 @@ Price checks against replica and designer-inspired listings, and how they feed t
 - **App:** "Claude2" in Shopify Dev Dashboard (Client ID: `fd5964839bc3fb47703bafb47d25d3fc`)
 
 ### Google Analytics / GTM
-- **Live GA4 Measurement ID:** `G-G4Q4Z6MM4B` (property `251836602`), set via Oxygen's `PUBLIC_GOOGLE_GTM_ID`. **Never** set it to `G-R1KFYYKE48` (Weaverse demo) or `G-08LS6GEXG3` (connected site tag, not the storefront ID).
+- **GA4 tag ID:** Oxygen's `PUBLIC_GOOGLE_GTM_ID` must be `G-08LS6GEXG3`, the Google tag for property `251836602`. Its hits arrive on the property's stream as `G-G4Q4Z6MM4B`, which is the ID reports show. **Don't** set the variable to `G-G4Q4Z6MM4B`: tested 2026-12-10, `gtag('config', 'G-G4Q4Z6MM4B')` sends nothing, which is why GA4 has no events from `moderncre8ve.com` up to that date. **Never** set it to `G-R1KFYYKE48` (Weaverse demo).
 - Stream, Google Cloud project, service account and the SEO Truth Layer (runs from a separate repo) are in the `analytics-ga4` skill (`.claude/skills/analytics-ga4/`).
 
 ### MCP Servers

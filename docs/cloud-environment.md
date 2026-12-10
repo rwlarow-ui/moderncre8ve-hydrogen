@@ -52,7 +52,7 @@ fi
 | `SHOPIFY_ADMIN_API_TOKEN` | Yes (process env only) | Full admin write access, for admin scripts in `scripts/` run from the cloud. A script run here changes the live store |
 | `SHOPIFY_CLI_PARTNERS_TOKEN` | Yes (process env only) | Deploy access. Deploys still go through Oxygen CI; don't deploy from a session |
 | `OPS_SUPABASE_URL`, `OPS_SUPABASE_SECRET_KEY`, `OPS_GOOGLE_CLIENT_ID`, `OPS_GOOGLE_CLIENT_SECRET`, `OPS_APP_URL`, `OPS_INDIVIDUAL_LOGIN_ENABLED` | Yes (process env only) | Production ops hub settings. This is the production Ops database, not a copy |
-| `PUBLIC_GOOGLE_GTM_ID` | Yes (process env only) | The live GA4 ID. **Keep it out of `KEYS`:** in `.env` it would send cloud dev-server traffic to the live GA4 property |
+| `PUBLIC_GOOGLE_GTM_ID` | Yes (process env only) | The live GA4 tag ID (`G-08LS6GEXG3` since 2026-12-10; update the cloud environment's copy when Oxygen changes). **Keep it out of `KEYS`:** in `.env` it would send cloud dev-server traffic to the live GA4 property |
 | `PRIVATE_STOREFRONT_API_TOKEN`, `MOKKER_API_KEY`, `WEAVERSE_PROJECT_ID` | Yes (process env only) | Unused by current code; harmless, can be removed |
 | `OPS_CONNECTION_ENCRYPTION_KEY`, `OPS_SHOPIFY_CLIENT_ID`, `OPS_SHOPIFY_CLIENT_SECRET` | **Not set yet** | Needed for the ops MCP to read and refresh the stored expiring ops token (tech debt step 30). Until then it runs on the static `OPS_ADMIN_API_TOKEN`. `NODE_USE_ENV_PROXY=1 npm run check:ops-token` shows which are missing and what to do next |
 | `OPS_JOB_SECRET` | Not set | Only the hourly care-tick on Oxygen needs it |

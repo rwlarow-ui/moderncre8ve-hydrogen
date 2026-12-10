@@ -70,7 +70,7 @@ A Codex investigation (handoff dated 2026-11-03) found that the daily SEO brief 
 ## Action items
 
 1. [ ] Owner: review and merge [PR #3](https://github.com/rwlarow-ui/moderncre8ve-seo-truth-layer/pull/3) in the **live** repo. Don't port it to the vendored `seo-truth-layer/`.
-2. [ ] Owner: GA4 checks: Realtime/DebugView on `moderncre8ve.com`, Admin → Data filters, and the stream → measurement ID mapping.
+2. [x] Owner: GA4 checks: Realtime/DebugView on `moderncre8ve.com`, Admin → Data filters, and the stream → measurement ID mapping. **Cause found 2026-12-10:** `gtag('config', 'G-G4Q4Z6MM4B')` sends no hits at all, on the site or on a bare test page; `gtag('config', 'G-08LS6GEXG3')` delivers to the same stream (`tid=G-G4Q4Z6MM4B`). The property had no events from `moderncre8ve.com`, only from `checkout.moderncre8ve.com`. Oxygen's `PUBLIC_GOOGLE_GTM_ID` was switched to `G-08LS6GEXG3` that day; details in the `analytics-ga4` skill. Still to confirm: `moderncre8ve.com` appearing as a host name in GA4.
 3. [ ] This repo: add `*.google-analytics.com` and `*.googletagmanager.com` to `imgSrc` in `app/utils/csp.ts`, then confirm in a normal browser that no CSP violations mention Google hosts.
 4. [ ] This repo: reproduce the missing SPA `page_view` (`app/components/root/custom-analytics.tsx` subscriber) and fix it if confirmed.
 5. [ ] Truth-layer repo, after 2 confirms data is flowing: shared window in `main.py`, organic landing-page GA4 pull, and impression-weighted position (suggestions 3, 4 and 8).
