@@ -12,8 +12,8 @@ Reference run: `docs/marketing/chair-pricing-research-2026-12.md` (+ `chair-pric
 
 ## 1. Gather the facts first (don't search yet)
 - **Our price and cost.** Teaser/Shopify price, supplier code, and landed cost. For the Xin Yean
-  order: `docs/xin-yean-order-cost-2026-11.md` ($256.24 blended per piece, DDP; per-SKU needs freight
-  allocated by FOB value). For tables and beds: ADR-0004 (D2) and ADR-0007.
+  order: `docs/xin-yean-order-cost-2026-11.md` ($256.24 blended per piece, DDP; its per-piece table has
+  invoice price and landed cost with freight split evenly). For tables and beds: ADR-0004 (D2) and ADR-0007.
 - **House margin formula** (ADR-0004 D2): `price = CEILING((wholesale + delivery) / (1 - 0.05 SAC - 0.33 margin - 0.03 card fee), 25)`.
   Use it as the cost floor.
 - **Rollout state.** Is the product in `docs/catalog-rollout-2026-11/register.json`? Its disposition,

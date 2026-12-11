@@ -43,7 +43,7 @@ export const OPS_SOURCES = [
     "Catalog to-dos",
     "R2RV5rj8Q4KRNrkFg49sKx",
     "2026-12-10",
-    "16 products live. Open: confirm prices on the three request-only Wave 2 products and fix their copy; approve the imported chair prices (60% markup teaser, unconfirmed); clear the findings from the failed November 26 reviews; decide the five Unlisted products with live pages; close the request-only gap for carts made outside the site.",
+    "16 products live. Open: confirm prices on the three request-only Wave 2 products and fix their copy; approve the imported chair prices (cost plus 50% teaser, unconfirmed); clear the findings from the failed November 26 reviews; decide the five Unlisted products with live pages; close the request-only gap for carts made outside the site.",
   ),
   source(
     "wave-2-push-plan",
