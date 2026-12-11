@@ -4,6 +4,9 @@
 landing page teasing the whole Shenzhen Xin Yean order (PI20260826): thirteen chairs, three
 stools and one desk. It is a reference for a storefront implementation, **not** a wired route.
 
+`chair-collection-teaser.pdf` is a one-page snapshot of that page (rendered 2026-12-11 with the
+60%-markup prices). It does not update itself: re-render it whenever the HTML changes.
+
 ## Design direction — "less is more"
 - ModernCre8ve design system only: **Schibsted Grotesk** for everything, hierarchy from size,
   weight and space. Warm White `#F4F3F0` page, Ink `#1A1A1A` text and the CTA, Graphite
