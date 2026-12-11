@@ -59,8 +59,7 @@ cost-plus-50% prices). It does not update itself: re-render it whenever the HTML
 |--------|--------|
 | Supplier studio/reference shots on white, background dropped by threshold | Ronin, Fjord, Córdoba, Linden, cord dining chair, cord side chair, walnut-stain cord chair, walnut chair, walnut armchair, the three stools |
 | Lucia's photo of the finished piece, cut out with fal BiRefNet | Hinoki |
-| Lucia's photo of the finished piece (`DT7258 Finished (1).jpg`), cut out with BiRefNet-general run locally via `rembg`; the leg of the table standing behind it was masked out by hand | Desk (redone 2026-12-11) |
-| Lucia's photo of the finished piece, rough in-sandbox cutout (to redo) | Wren, stacking chair, upholstered armchair |
+| Lucia's photos of the finished pieces, cut out with BiRefNet-general run locally via `rembg` (redone 2026-12-11) | Wren (`CW8137 natural ash (2).jpg`), stacking chair (`CP1305 dark walnut stained (2).png`, mirrored), upholstered armchair (`CP1308 Dark walnut stained (1).jpg`, a card on the seat blended out), desk (`DT7258 Finished (1).jpg`, the leg of the table behind it masked out) |
 
 Known mismatches between photo and order:
 - **Ronin** shows natural tan leather; the order is cream MA1-18.
@@ -74,8 +73,7 @@ Images are embedded as base64 JPEG data URIs so the file is fully portable.
 - The font loads via Google Fonts `@import`; the storefront already self-hosts Schibsted Grotesk
   (`@fontsource-variable/schibsted-grotesk`), so use the theme's `--font-sans` instead.
 - Take colours from the theme settings / CSS custom properties, not the hex values here.
-- Re-host the images as real assets, not inline base64, and replace the three rough
-  cutouts first.
+- Re-host the images as real assets, not inline base64. No rough cutouts remain.
 
 ## Pricing
 Price check against US replica listings, the landed-cost margin check and the rollout connection: [`chair-pricing-research-2026-12.md`](chair-pricing-research-2026-12.md) and [`chair-price-benchmark-2026-12.csv`](chair-price-benchmark-2026-12.csv). Repeat it with the `pricing-positioning` skill.
