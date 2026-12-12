@@ -304,7 +304,14 @@ function ModelCard({
   );
 }
 
-export function FurnitureModels({ onOpen }: { onOpen: (form: Form) => void }) {
+export function FurnitureModels({
+  onOpen,
+  children,
+}: {
+  onOpen: (form: Form) => void;
+  /** More cards for the same grid: the reference models not yet forms. */
+  children?: React.ReactNode;
+}) {
   const models = useMemo(() => FORM_KEYS.map(modelFor), []);
   return (
     <section aria-labelledby="studio-models" className="space-y-6">
@@ -318,12 +325,15 @@ export function FurnitureModels({ onOpen }: { onOpen: (form: Form) => void }) {
         {models.map((model) => (
           <ModelCard key={model.form} model={model} onOpen={onOpen} />
         ))}
+        {children}
       </div>
       <p className="max-w-2xl pt-4 text-body-subtle text-sm">
         3/4 and Front are AI concept renders: not product photos, and not to the
         model’s dimensions. The Bosco pair shows the bed as built, a king, not
         the model’s queen. Side, Top and 3D are drawn from the part list at net
-        sizes, without joinery or machining allowances.
+        sizes, without joinery or machining allowances. Cards marked “Your 3D
+        model” are your own files from Drive, not forms yet: every view of them,
+        3/4 and Front included, is drawn from the model at its scale.
       </p>
     </section>
   );
