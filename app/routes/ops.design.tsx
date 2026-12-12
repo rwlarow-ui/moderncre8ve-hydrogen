@@ -1,6 +1,9 @@
 import { useRef, useState } from "react";
 import { FurnitureModels } from "~/components/ops/furniture-models";
-import { FurnitureReferenceModels } from "~/components/ops/furniture-reference-models";
+import {
+  FurnitureReferenceModels,
+  ReferenceModelCards,
+} from "~/components/ops/furniture-reference-models";
 import { FurnitureStudio } from "~/components/ops/furniture-studio";
 import { OpsPageHeader, opsTextLinkClass } from "~/components/ops/ops-shell";
 import { requireOpsAccess } from "~/utils/ops-auth.server";
@@ -53,7 +56,9 @@ export default function OpsDesign() {
           </nav>
         }
       />
-      <FurnitureModels onOpen={openForm} />
+      <FurnitureModels onOpen={openForm}>
+        <ReferenceModelCards />
+      </FurnitureModels>
       <FurnitureReferenceModels onOpen={openForm} />
       <section
         ref={workbench}

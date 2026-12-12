@@ -55,3 +55,14 @@ for (const model of REFERENCE_MODELS) {
     assert.ok(model.notes.length > 0);
   });
 }
+
+test("every reference model that is not a form has its library stills", () => {
+  const files = new Set(readdirSync(dir).filter((f) => f.endsWith(".jpg")));
+  const expected = REFERENCE_MODELS.filter((m) => !m.form).flatMap((m) => [
+    `${m.key}.jpg`,
+    `${m.key}-front.jpg`,
+  ]);
+  for (const file of expected) assert.ok(files.has(file), file);
+  // Stills of a model that became a form would be dead weight.
+  assert.deepEqual([...files].sort(), expected.sort());
+});
