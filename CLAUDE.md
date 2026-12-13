@@ -28,6 +28,9 @@ Handcrafted modern furniture (mid-century, Scandinavian, Japandi) — moderncre8
 ### Branding
 Fonts, logo files and the color palette live in the `brand` skill (`.claude/skills/brand/`).
 
+### Product photos
+Fixing the photos already on products and collections (upscale, 2560 square white hero cutout, watermark removal, room scenes from a real cutout, alt text) and publishing them after owner approval lives in the `product-photos` skill (`.claude/skills/product-photos/`). One manifest per product under `docs/product-photos/`; tests: `npm run test:product-photos`. The furniture itself is never generated or redrawn.
+
 ### Pricing
 Price checks against replica and designer-inspired listings, and how they feed the rollout's price/margin approval, live in the `pricing-positioning` skill (`.claude/skills/pricing-positioning/`). The imported Xin Yean seating line's benchmark is `docs/marketing/chair-pricing-research-2026-12.md`; it is evidence only until the owner approves prices.
 

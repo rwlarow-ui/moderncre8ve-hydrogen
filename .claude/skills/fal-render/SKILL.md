@@ -47,5 +47,6 @@ If fal tools are missing or return 401, ask the user to run `/mcp`, choose **fal
 
 ## Rules
 - Renders are **concept visualization only**: never present them as product photos, and never upload them to Shopify, the storefront or marketing channels without the user saying so.
+- Editing the real photos on products and collections (upscale, cutout, watermark, room scenes) is a different job with its own gates: the `product-photos` skill.
 - Don't send customer names, order data or anything from the ops-dashboard MCP to fal. Only the design prompt and, if the user supplies one, a reference image.
 - Reference images: only upload what the user hands you (`request_upload` / `upload_file`). Keep the brand palette and fonts from the `brand` skill in mind for room-setting variations.
