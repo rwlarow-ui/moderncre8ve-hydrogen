@@ -532,12 +532,38 @@ export function opsTokenCheck(t, now) {
   );
 }
 
+/**
+ * Whether the forms can get an ops token right now, mirroring
+ * getOpsAdminToken: the static token always serves; a stored one serves
+ * while its access token is unexpired, and after that only if Oxygen can
+ * refresh it and Shopify hasn't rejected the refresh token. A seed without
+ * OPS_SHOPIFY_CLIENT_ID / _SECRET on Oxygen works for an hour, then the
+ * forms fail again, so "a row exists" isn't enough.
+ */
+export function opsTokenServes(t, now) {
+  if (!t) {
+    return false;
+  }
+  if (t.envToken) {
+    return true;
+  }
+  if (t.stored !== true) {
+    return false;
+  }
+  const unexpired = t.expiresAt
+    ? Date.parse(t.expiresAt) > Date.parse(now)
+    : false;
+  return unexpired || (Boolean(t.canRefresh) && !t.refreshRejected);
+}
+
 function requestArea(f) {
   const r = f.requestForm;
   // The forms only ever use the ops token, never SHOPIFY_ADMIN_API_TOKEN.
   const formToken = f.opsToken
-    ? Boolean(f.opsToken.envToken || f.opsToken.stored)
+    ? opsTokenServes(f.opsToken, f.now)
     : f.adminToken;
+  const storedButStuck =
+    f.opsToken?.stored === true && !f.opsToken.envToken && !formToken;
   const readable = r && !r.error;
   const recent =
     readable && r.lastRequestAt ? ageDays(r.lastRequestAt, f.now) <= 14 : false;
@@ -553,7 +579,9 @@ function requestArea(f) {
         formToken,
         formToken
           ? "Set on Oxygen"
-          : "No ops token on Oxygen, so every request fails. Seed the stored token or set OPS_ADMIN_API_TOKEN",
+          : storedButStuck
+            ? "The stored token has expired and can't be refreshed, so every request fails. See Ops token source"
+            : "No ops token on Oxygen, so every request fails. Seed the stored token or set OPS_ADMIN_API_TOKEN",
       ),
       ...(f.opsToken
         ? [
@@ -585,7 +613,9 @@ function requestArea(f) {
         {
           when: formToken,
           owner: "rob",
-          text: "Give Oxygen an ops token: seed the stored one (scripts/get-admin-token.mjs --ops) or set OPS_ADMIN_API_TOKEN.",
+          text: storedButStuck
+            ? "The stored ops token expired and can't refresh: set OPS_SHOPIFY_CLIENT_ID and OPS_SHOPIFY_CLIENT_SECRET on Oxygen and redeploy, or re-mint and seed if Shopify rejected it."
+            : "Give Oxygen an ops token: seed the stored one (scripts/get-admin-token.mjs --ops) or set OPS_ADMIN_API_TOKEN.",
         },
         {
           when: recent,
