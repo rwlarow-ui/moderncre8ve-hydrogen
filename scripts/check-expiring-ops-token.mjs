@@ -160,7 +160,7 @@ export function buildExpiringTokenReport(
   } else if (status.state === "sql_not_run") {
     next = `Run scripts/sql/ops-admin-token.sql in the Ops Supabase SQL editor (step 1 of ${SETUP}).`;
   } else if (!stored) {
-    next = `Mint and seed on the Mac: node scripts/get-admin-token.mjs --ops <client_id> <client_secret> (steps 2-3 of ${SETUP}).`;
+    next = `Mint and seed on the Mac: node scripts/get-admin-token.mjs --ops <client_id>, which asks for the client secret (steps 2-3 of ${SETUP}).`;
   } else if (refreshRejected) {
     next = `Re-mint and seed on the Mac (step 3 of ${SETUP}).`;
   } else if (!canRead) {

@@ -6,6 +6,10 @@
 
 ## Unreleased
 
+### Request form status catches a stored token that expired and can't refresh
+- `/ops/status` → Request this piece form → **Shopify token for saving requests** went green as soon as a stored ops token row existed. A token seeded before `OPS_SHOPIFY_CLIENT_ID` / `OPS_SHOPIFY_CLIENT_SECRET` reached Oxygen works for its one hour, then every request fails while that row stayed green. It now mirrors `getOpsAdminToken` (`opsTokenServes` in `app/utils/ops-status.js`): red, with its own next step, once the stored access token has expired and can't be refreshed (no client credentials, or Shopify rejected the refresh token) and there's no static token.
+- `scripts/get-admin-token.mjs --ops <client_id>` asks for the client secret with hidden input when it's left off the command line, so it stays out of shell history. Docs (`docs/ops-hub-setup.md` step 3, CLAUDE.md, AGENTS.md) use that form and say to set the client credentials on Oxygen before seeding; the script's closing message says the same.
+
 ### Ops documents: three stale connector documents retired
 - `app/utils/ops-sources.server.js`: **Product Catalog Cleanup** (replaced by Catalog to-dos), **Rob's Daily Dashboard** and **Rob's Daybook** (the Daily tab shows both live, and their 1-day freshness made any published copy stale daily) are now `historical`, so `/ops/status` → Claude connector and documents no longer counts them as out of date. None was ever published, so there was nothing to withdraw. The December content calendar stays a draft until it is republished.
 
