@@ -1,0 +1,416 @@
+{
+  "schema": 1,
+  "handle": "contemporary-dining-bench-vermonter",
+  "productId": "gid://shopify/Product/1715811908",
+  "title": "Contemporary Dining Bench - 60\" Solid Black Walnut Profile",
+  "status": null,
+  "protected": false,
+  "capturedAt": "2026-12-13T00:24:24.742Z",
+  "hero": {
+    "size": 2560,
+    "background": "#FFFFFF"
+  },
+  "images": [
+    {
+      "mediaId": "gid://shopify/MediaImage/39369027485995",
+      "position": 1,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/Vermonter_Cutout.png?v=1722696640",
+      "width": 2560,
+      "height": 2560,
+      "alt": "a wooden table sitting on top of a white wall",
+      "kind": "hero-cutout",
+      "watermark": null,
+      "duplicateOf": null,
+      "note": "Alt text is a machine caption (\"a wooden table sitting on top of a white wall\"); rewrite with the rest.",
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/39369083126059",
+      "position": 2,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/20240803_145545_Vermonter_20Cutout_1b199b79-0a6b-49ae-b9f8-c583b5590360.png?v=1722697250",
+      "width": 1024,
+      "height": 1024,
+      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "kind": "generated-scene",
+      "watermark": null,
+      "duplicateOf": null,
+      "note": "Looks generated from the cutout; the bench reads as a low coffee table.",
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "owner-review",
+          "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: keyword template"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468619051110",
+      "position": 3,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_309-sw.jpg?v=1722701744",
+      "width": 800,
+      "height": 533,
+      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "kind": "studio",
+      "watermark": true,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "upscale",
+          "factor": 2,
+          "originalFirst": true,
+          "reason": "long edge 800 px, minimum is 1600"
+        },
+        {
+          "action": "remove-watermark",
+          "reason": "old watermark lettering on the photo"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: keyword template"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468619739238",
+      "position": 4,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-52-x-14-18-bench-benches-moderncre8ve-furniture-table-coffee_645-sw.jpg?v=1722701744",
+      "width": 800,
+      "height": 533,
+      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "kind": "studio",
+      "watermark": true,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "upscale",
+          "factor": 2,
+          "originalFirst": true,
+          "reason": "long edge 800 px, minimum is 1600"
+        },
+        {
+          "action": "remove-watermark",
+          "reason": "old watermark lettering on the photo"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: keyword template"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468620197990",
+      "position": 5,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_620-sw.jpg?v=1722701744",
+      "width": 800,
+      "height": 533,
+      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "kind": "studio",
+      "watermark": true,
+      "duplicateOf": 3,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "upscale",
+          "factor": 2,
+          "originalFirst": true,
+          "reason": "long edge 800 px, minimum is 1600"
+        },
+        {
+          "action": "remove-watermark",
+          "reason": "old watermark lettering on the photo"
+        },
+        {
+          "action": "owner-review",
+          "reason": "near-duplicate of image 3: keep one"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: keyword template"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468620460134",
+      "position": 6,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-60-x-14-18-bench-benches-moderncre8ve-furniture-table-coffee_410-sw.jpg?v=1722701744",
+      "width": 800,
+      "height": 533,
+      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "kind": "studio",
+      "watermark": true,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "upscale",
+          "factor": 2,
+          "originalFirst": true,
+          "reason": "long edge 800 px, minimum is 1600"
+        },
+        {
+          "action": "remove-watermark",
+          "reason": "old watermark lettering on the photo"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: keyword template"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468620984422",
+      "position": 7,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_510-sw.jpg?v=1722701744",
+      "width": 800,
+      "height": 533,
+      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "kind": "detail",
+      "watermark": true,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "upscale",
+          "factor": 2,
+          "originalFirst": true,
+          "reason": "long edge 800 px, minimum is 1600"
+        },
+        {
+          "action": "remove-watermark",
+          "reason": "old watermark lettering on the photo"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: keyword template"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468621541478",
+      "position": 8,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-72-x-14-18-bench-benches-moderncre8ve-furniture-table-coffee_412-sw.jpg?v=1722701744",
+      "width": 800,
+      "height": 533,
+      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "kind": "studio",
+      "watermark": true,
+      "duplicateOf": 6,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "upscale",
+          "factor": 2,
+          "originalFirst": true,
+          "reason": "long edge 800 px, minimum is 1600"
+        },
+        {
+          "action": "remove-watermark",
+          "reason": "old watermark lettering on the photo"
+        },
+        {
+          "action": "owner-review",
+          "reason": "near-duplicate of image 6: keep one"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: keyword template"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468621770854",
+      "position": 9,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_106-sw.jpg?v=1722701744",
+      "width": 800,
+      "height": 533,
+      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "kind": "detail",
+      "watermark": true,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "upscale",
+          "factor": 2,
+          "originalFirst": true,
+          "reason": "long edge 800 px, minimum is 1600"
+        },
+        {
+          "action": "remove-watermark",
+          "reason": "old watermark lettering on the photo"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: keyword template"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/34134196326",
+      "position": 10,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_688.jpg?v=1722701744",
+      "width": 800,
+      "height": 533,
+      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "kind": "detail",
+      "watermark": true,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "upscale",
+          "factor": 2,
+          "originalFirst": true,
+          "reason": "long edge 800 px, minimum is 1600"
+        },
+        {
+          "action": "remove-watermark",
+          "reason": "old watermark lettering on the photo"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: keyword template"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468622524518",
+      "position": 11,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_923-sw.jpg?v=1722701744",
+      "width": 800,
+      "height": 533,
+      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "kind": "detail",
+      "watermark": true,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "upscale",
+          "factor": 2,
+          "originalFirst": true,
+          "reason": "long edge 800 px, minimum is 1600"
+        },
+        {
+          "action": "remove-watermark",
+          "reason": "old watermark lettering on the photo"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: keyword template"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468622753894",
+      "position": 12,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_389-sw.jpg?v=1722701744",
+      "width": 800,
+      "height": 533,
+      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "kind": "studio",
+      "watermark": true,
+      "duplicateOf": 6,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "upscale",
+          "factor": 2,
+          "originalFirst": true,
+          "reason": "long edge 800 px, minimum is 1600"
+        },
+        {
+          "action": "remove-watermark",
+          "reason": "old watermark lettering on the photo"
+        },
+        {
+          "action": "owner-review",
+          "reason": "near-duplicate of image 6: keep one"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: keyword template"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468623245414",
+      "position": 13,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_647-sw.jpg?v=1722701744",
+      "width": 800,
+      "height": 533,
+      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "kind": "studio",
+      "watermark": true,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "upscale",
+          "factor": 2,
+          "originalFirst": true,
+          "reason": "long edge 800 px, minimum is 1600"
+        },
+        {
+          "action": "remove-watermark",
+          "reason": "old watermark lettering on the photo"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: keyword template"
+        }
+      ]
+    }
+  ],
+  "additions": [],
+  "approvals": {
+    "spend": null,
+    "publish": null,
+    "protected": null
+  },
+  "productActions": []
+}
