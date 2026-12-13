@@ -61,7 +61,9 @@ export const OPS_SOURCES = [
     "Product Catalog Cleanup",
     "3UNmgxHKarZTDrAYfnzQC4",
     "2026-11-09",
-    "October audit: Santa Monica dining-table price grid, product descriptions, lead times, messaging, redirects, handles and collection metadata.",
+    "October audit: Santa Monica dining-table price grid, product descriptions, lead times, messaging, redirects, handles and collection metadata. Replaced by Catalog to-dos.",
+    "team",
+    "historical",
   ),
   source(
     "december-calendar",
@@ -95,8 +97,9 @@ export const OPS_SOURCES = [
     "Rob’s Daily Dashboard",
     "D3vDk8zszVCWuNQBG1JdUY",
     "2026-11-12",
-    "Paid unshipped orders, weekly sales and team/Barkman threads. Production stages have no authoritative source yet.",
+    "Paid unshipped orders, weekly sales and team/Barkman threads. Production stages have no authoritative source yet. Historical: the Daily tab shows this live.",
     "owner",
+    "historical",
   ),
   source(
     "daybook",
@@ -104,8 +107,9 @@ export const OPS_SOURCES = [
     "Rob’s Daybook",
     "UwSzDKxSjcMDSN94bFnvgd",
     "2026-11-12",
-    "Next seven days of Google Calendar and unread Primary Gmail. Available to both Ops owners.",
+    "Next seven days of Google Calendar and unread Primary Gmail. Available to both Ops owners. Historical: the Daily tab shows this live.",
     "owner",
+    "historical",
   ),
   source(
     "brief-2026-11-12",

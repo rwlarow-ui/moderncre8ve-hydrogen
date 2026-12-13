@@ -6,6 +6,9 @@
 
 ## Unreleased
 
+### Ops documents: three stale connector documents retired
+- `app/utils/ops-sources.server.js`: **Product Catalog Cleanup** (replaced by Catalog to-dos), **Rob's Daily Dashboard** and **Rob's Daybook** (the Daily tab shows both live, and their 1-day freshness made any published copy stale daily) are now `historical`, so `/ops/status` → Claude connector and documents no longer counts them as out of date. None was ever published, so there was nothing to withdraw. The December content calendar stays a draft until it is republished.
+
 ### Care-tick fails loudly when the ops token can't be kept alive
 - `/ops/jobs/care-tick` now answers **503** (and the hourly Action goes red) when a seeded expiring ops token couldn't be kept alive: refresh rejected, no usable stored token, or the Ops database unreachable. Before, it fell back to the static token and returned 200. The care run still happens and its counts are still in the body, now with `opsTokenOk` / `opsTokenProblem` (`opsTokenKeepAlive` in `app/utils/ops-admin-token.server.js`, ADR-0011).
 
