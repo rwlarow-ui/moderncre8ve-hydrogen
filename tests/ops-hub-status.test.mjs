@@ -4,6 +4,7 @@ import {
   buildOpsStatus,
   formatAgo,
   HAVEN,
+  opsTokenServes,
   ROB,
 } from "../app/utils/ops-status.js";
 
@@ -299,6 +300,60 @@ test("ops token source row: stored and refreshing, or static env, with the next 
       .checks.find((c) => c.label === "Hourly token refresh");
   assert.equal(workerRow(true).ok, true);
   assert.equal(workerRow(false).ok, false);
+});
+
+test("the form token row goes red once a stored token expires and can't refresh", () => {
+  const now = "2026-12-02T15:00:00.000Z";
+  const stored = {
+    envToken: false,
+    storeReady: true,
+    canRefresh: true,
+    stored: true,
+    expiresAt: "2026-12-02T15:40:00.000Z",
+    refreshExpiresAt: "2027-03-02T14:40:00.000Z",
+    lastRefreshAt: "2026-12-02T14:40:00.000Z",
+    seededAt: "2026-12-01T10:00:00.000Z",
+    refreshFailing: false,
+    refreshRejected: false,
+  };
+  const expired = { ...stored, expiresAt: "2026-12-02T14:00:00.000Z" };
+  assert.equal(opsTokenServes(stored, now), true);
+  assert.equal(opsTokenServes(expired, now), true);
+  // Seeded before the client credentials reached Oxygen: fine for an hour.
+  assert.equal(opsTokenServes({ ...stored, canRefresh: false }, now), true);
+  assert.equal(opsTokenServes({ ...expired, canRefresh: false }, now), false);
+  assert.equal(
+    opsTokenServes(
+      { ...expired, refreshFailing: true, refreshRejected: true },
+      now,
+    ),
+    false,
+  );
+  // The static token is the fallback in every case.
+  assert.equal(
+    opsTokenServes({ ...expired, canRefresh: false, envToken: true }, now),
+    true,
+  );
+  assert.equal(opsTokenServes({ ...stored, stored: null }, now), false);
+  assert.equal(opsTokenServes(null, now), false);
+
+  const area = (opsToken) =>
+    buildOpsStatus({ now, sources: [], opsToken }).areas.find(
+      (a) => a.id === "request-form",
+    );
+  const tokenRow = (opsToken) =>
+    area(opsToken).checks.find(
+      (c) => c.label === "Shopify token for saving requests",
+    );
+  assert.equal(tokenRow(stored).ok, true);
+  const stuck = { ...expired, canRefresh: false };
+  assert.equal(tokenRow(stuck).ok, false);
+  assert.match(tokenRow(stuck).text, /expired and can't be refreshed/);
+  assert.match(area(stuck).next.text, /OPS_SHOPIFY_CLIENT_ID/);
+  assert.match(
+    tokenRow({ ...stuck, stored: false }).text,
+    /No ops token on Oxygen/,
+  );
 });
 
 test("the request form is in use without the optional owner email", () => {

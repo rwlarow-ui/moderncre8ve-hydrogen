@@ -11,7 +11,7 @@
  *
  * Usage:
  *   node scripts/get-admin-token.mjs <client_id> <client_secret>
- *   node scripts/get-admin-token.mjs --ops <client_id> <client_secret>
+ *   node scripts/get-admin-token.mjs --ops <client_id> [<client_secret>]
  *   node scripts/get-admin-token.mjs --ops --static <client_id> <client_secret>
  *
  * --ops requests only the scopes the ops hub needs, from the separate ops Dev
@@ -68,11 +68,15 @@ const positionalArgs = process.argv
   .slice(2)
   .filter((arg) => arg !== "--ops" && arg !== "--static");
 const clientId = positionalArgs[0];
-const clientSecret = positionalArgs[1];
+let clientSecret = positionalArgs[1];
 
-if (!clientId || !clientSecret) {
+// --ops: the client secret may be left off the command line, so it never
+// lands in shell history or the process list; it is then asked for below
+// with hidden input.
+if (!clientId || (!clientSecret && !OPS_MODE)) {
   console.error(
-    "\nUsage: node scripts/get-admin-token.mjs <client_id> <client_secret>\n",
+    "\nUsage: node scripts/get-admin-token.mjs <client_id> <client_secret>\n" +
+      "       node scripts/get-admin-token.mjs --ops <client_id>   (asks for the secret, hidden)\n",
   );
   console.error(
     "Get these from Dev Dashboard → your app → Client credentials\n",
@@ -86,6 +90,15 @@ if (!clientId || !clientSecret) {
 const localEnv = { ...readDotEnv(), ...process.env };
 /** @type {any} */
 let prompter = null;
+if (OPS_MODE && !clientSecret) {
+  clientSecret = await ask("Ops app client secret (hidden): ", {
+    hidden: true,
+  });
+  if (!clientSecret) {
+    console.error("\nNo client secret entered.\n");
+    process.exit(1);
+  }
+}
 if (EXPIRING) {
   const prompts = [
     ["OPS_SUPABASE_URL", "Ops Supabase project URL: ", false],
@@ -101,7 +114,6 @@ if (EXPIRING) {
       localEnv[key] = await ask(question, { hidden });
     }
   }
-  prompter?.close();
   if (!opsTokenStoreConfigured(localEnv)) {
     console.error(
       "\nThose Ops database settings aren't usable: the URL must be https and " +
@@ -111,6 +123,7 @@ if (EXPIRING) {
     process.exit(1);
   }
 }
+prompter?.close();
 
 /** One line from stdin; `hidden` stops a terminal from echoing it. */
 async function ask(question, { hidden = false } = {}) {
@@ -290,9 +303,11 @@ const server = createServer({ key, cert }, async (req, res) => {
       console.log(`  Access token expires:  ${seeded.expiresAt}`);
       console.log(`  Refresh token expires: ${seeded.refreshExpiresAt}`);
       console.log(
-        "\nNext: set OPS_SHOPIFY_CLIENT_ID and OPS_SHOPIFY_CLIENT_SECRET on Oxygen " +
-          "(this app's client credentials) if not already, then check " +
-          "/ops/status → Ops token source. .env was not changed.",
+        "\nNext: check /ops/status → Ops token source. Oxygen must already have " +
+          "OPS_SHOPIFY_CLIENT_ID and OPS_SHOPIFY_CLIENT_SECRET (this app's client " +
+          "credentials) and have been redeployed with them: without them the " +
+          `stored token stops working when it expires (${seeded.expiresAt}), and with ` +
+          "no static OPS_ADMIN_API_TOKEN the forms fail again. .env was not changed.",
       );
       res.writeHead(200, { "Content-Type": "text/html" });
       res.end(`
