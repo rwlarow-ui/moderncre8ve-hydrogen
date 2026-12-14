@@ -5,7 +5,7 @@
   "title": "\"The Haven\", A Mid Century Modern Credenza",
   "status": "ACTIVE",
   "protected": false,
-  "capturedAt": "2026-12-14T18:10:26.553Z",
+  "capturedAt": "2026-12-14T18:19:37.070Z",
   "hero": {
     "size": 2560,
     "background": "#FFFFFF"
@@ -46,12 +46,7 @@
         "publishedAt": "2026-12-14T18:10:00Z",
         "replacedMediaId": "gid://shopify/MediaImage/34437197594923"
       },
-      "actions": [
-        {
-          "action": "classify",
-          "reason": "look at the image and set kind"
-        }
-      ]
+      "actions": []
     },
     {
       "mediaId": "gid://shopify/MediaImage/47917451968811",
@@ -92,6 +87,38 @@
         "publishedAt": "2026-12-14T18:10:00Z",
         "replacedMediaId": "gid://shopify/MediaImage/20468799275110"
       },
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/47917580353835",
+      "position": 3,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-12.jpg?v=1797272342",
+      "width": 2560,
+      "height": 1778,
+      "alt": "Walnut four-door credenza, front view, with an abstract painting hung on the white brick wall above",
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Added to the gallery (not a replacement) at the owner's request.",
+      "proposedAlt": null,
+      "result": {
+        "file": "out/haven-credenza-12.jpg",
+        "width": 2560,
+        "height": 1778,
+        "source": "original-file",
+        "original": {
+          "store": "owner-upload",
+          "name": "IMG_0544-Edit-Edit-2.jpg",
+          "width": 4301,
+          "height": 2987
+        },
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47917580353835",
+        "publishedAt": "2026-12-14T18:20:00Z"
+      },
       "actions": [
         {
           "action": "classify",
@@ -101,7 +128,7 @@
     },
     {
       "mediaId": "gid://shopify/MediaImage/20468799537254",
-      "position": 3,
+      "position": 4,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0543-edit-sw.jpg?v=1691010079",
       "width": 1000,
@@ -124,7 +151,7 @@
     },
     {
       "mediaId": "gid://shopify/MediaImage/47917452001579",
-      "position": 4,
+      "position": 5,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-04.jpg?v=1797271392",
       "width": 2560,
@@ -161,16 +188,11 @@
         "publishedAt": "2026-12-14T18:10:00Z",
         "replacedMediaId": "gid://shopify/MediaImage/20468799701094"
       },
-      "actions": [
-        {
-          "action": "classify",
-          "reason": "look at the image and set kind"
-        }
-      ]
+      "actions": []
     },
     {
       "mediaId": "gid://shopify/Video/21137830740070",
-      "position": 5,
+      "position": 6,
       "contentType": "VIDEO",
       "url": null,
       "width": null,
@@ -186,7 +208,7 @@
     },
     {
       "mediaId": "gid://shopify/MediaImage/47917452034347",
-      "position": 6,
+      "position": 7,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-06.jpg?v=1797271392",
       "width": 2560,
@@ -223,16 +245,11 @@
         "publishedAt": "2026-12-14T18:10:00Z",
         "replacedMediaId": "gid://shopify/MediaImage/20468800061542"
       },
-      "actions": [
-        {
-          "action": "classify",
-          "reason": "look at the image and set kind"
-        }
-      ]
+      "actions": []
     },
     {
       "mediaId": "gid://shopify/MediaImage/47917452067115",
-      "position": 7,
+      "position": 8,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-07.jpg?v=1797271392",
       "width": 2560,
@@ -269,16 +286,11 @@
         "publishedAt": "2026-12-14T18:10:00Z",
         "replacedMediaId": "gid://shopify/MediaImage/20468800192614"
       },
-      "actions": [
-        {
-          "action": "classify",
-          "reason": "look at the image and set kind"
-        }
-      ]
+      "actions": []
     },
     {
       "mediaId": "gid://shopify/MediaImage/47917452099883",
-      "position": 8,
+      "position": 9,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-08.jpg?v=1797271392",
       "width": 2560,
@@ -315,16 +327,11 @@
         "publishedAt": "2026-12-14T18:10:00Z",
         "replacedMediaId": "gid://shopify/MediaImage/20468800290918"
       },
-      "actions": [
-        {
-          "action": "classify",
-          "reason": "look at the image and set kind"
-        }
-      ]
+      "actions": []
     },
     {
       "mediaId": "gid://shopify/MediaImage/47917452132651",
-      "position": 9,
+      "position": 10,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-09.jpg?v=1797271392",
       "width": 2560,
@@ -361,16 +368,11 @@
         "publishedAt": "2026-12-14T18:10:00Z",
         "replacedMediaId": "gid://shopify/MediaImage/20468800487526"
       },
-      "actions": [
-        {
-          "action": "classify",
-          "reason": "look at the image and set kind"
-        }
-      ]
+      "actions": []
     },
     {
       "mediaId": "gid://shopify/MediaImage/47917452165419",
-      "position": 10,
+      "position": 11,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-10.jpg?v=1797271392",
       "width": 2560,
@@ -407,16 +409,11 @@
         "publishedAt": "2026-12-14T18:10:00Z",
         "replacedMediaId": "gid://shopify/MediaImage/20468800782438"
       },
-      "actions": [
-        {
-          "action": "classify",
-          "reason": "look at the image and set kind"
-        }
-      ]
+      "actions": []
     },
     {
       "mediaId": "gid://shopify/MediaImage/47917452198187",
-      "position": 11,
+      "position": 12,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-11.jpg?v=1797271392",
       "width": 2560,
@@ -453,12 +450,7 @@
         "publishedAt": "2026-12-14T18:10:00Z",
         "replacedMediaId": "gid://shopify/MediaImage/20468801044582"
       },
-      "actions": [
-        {
-          "action": "classify",
-          "reason": "look at the image and set kind"
-        }
-      ]
+      "actions": []
     }
   ],
   "additions": [],
@@ -467,7 +459,7 @@
     "publish": {
       "by": "owner",
       "at": "2026-12-14T18:00:00Z",
-      "note": "Asked: \"Should I publish these eight replacements to the Haven page with the alt text above, and clean and re-caption the hero?\" Owner: \"yes\". Covers images 2, 4, 6-11 from the owner's full-size originals, their alt text, and the hero corner clean-up and alt."
+      "note": "Asked: \"Should I publish these eight replacements to the Haven page with the alt text above, and clean and re-caption the hero?\" Owner: \"yes\". Covers images 2, 4, 6-11 from the owner's full-size originals, their alt text, and the hero corner clean-up and alt. Later the same day the owner also said \"Add IMG_0544 photo\": the front view with the painting, added as image 3."
     },
     "protected": null
   },
