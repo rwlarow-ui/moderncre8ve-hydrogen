@@ -416,7 +416,7 @@ test("publish gate: a new hero must be a 2560 square cutout", () => {
   assert.match(validateForPublish(manifest)[0], /which existing photo/);
 });
 
-test("the bench pilot manifest is classified and not yet publishable", () => {
+test("the bench pilot manifest is classified and its published results pass the gate", () => {
   const manifest = JSON.parse(
     readFileSync(
       new URL(
@@ -428,7 +428,18 @@ test("the bench pilot manifest is classified and not yet publishable", () => {
   );
   assert.equal(summarize(manifest).unclassified, 0);
   assert.ok(manifest.images.every((i) => KINDS.includes(i.kind)));
-  assert.ok(validateForPublish(manifest).length > 0);
+  assert.deepEqual(validateForPublish(manifest), []);
+  const published = manifest.images.filter((i) => i.result);
+  assert.equal(published.length, 11);
+  assert.ok(
+    published.every(
+      (i) =>
+        i.result.source === "original-file" &&
+        i.result.publishedMediaId === i.mediaId &&
+        i.result.replacedMediaId,
+    ),
+  );
+  assert.ok(manifest.images.every((i) => i.kind !== "generated-scene"));
 });
 
 // The image helper needs python3 with Pillow; skip where that is missing.
