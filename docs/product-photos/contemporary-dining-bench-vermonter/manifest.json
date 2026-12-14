@@ -5,7 +5,7 @@
   "title": "Contemporary Dining Bench - 60\" Solid Black Walnut Profile",
   "status": "ACTIVE",
   "protected": false,
-  "capturedAt": "2026-12-14T11:38:51.060Z",
+  "capturedAt": "2026-12-14T12:56:33.254Z",
   "hero": {
     "size": 2560,
     "background": "#FFFFFF"
@@ -114,56 +114,8 @@
       "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/47913336766763",
-      "position": 4,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-05.jpg?v=1797247394",
-      "width": 2560,
-      "height": 1707,
-      "alt": "Walnut dining bench from the front at a low angle, with the grain of the apron and the tapered legs in view",
-      "kind": "studio",
-      "watermark": false,
-      "duplicateOf": 2,
-      "note": null,
-      "proposedAlt": null,
-      "result": {
-        "file": "out/05.jpg",
-        "width": 2560,
-        "height": 1707,
-        "source": "original-file",
-        "original": {
-          "store": "google-drive",
-          "folder": "Vermonter bench all new pics",
-          "name": "IMG_1898.jpg",
-          "fileId": "16QiNGSlR_pHB42aACWcIj3gBN72sfiBYsg",
-          "width": 5472,
-          "height": 3648
-        },
-        "settings": {
-          "resize": "2560 wide, Lanczos, JPEG quality 90"
-        },
-        "fidelity": {
-          "pass": true,
-          "scope": "image",
-          "meanDiff": 1.94,
-          "maxBlockDiff": 8,
-          "colorShift": 0.55,
-          "saturationShift": 0.96
-        },
-        "publishedMediaId": "gid://shopify/MediaImage/47913336766763",
-        "publishedAt": "2026-12-14T12:00:00Z",
-        "replacedMediaId": "gid://shopify/MediaImage/20468620197990"
-      },
-      "actions": [
-        {
-          "action": "owner-review",
-          "reason": "near-duplicate of image 2: keep one"
-        }
-      ]
-    },
-    {
       "mediaId": "gid://shopify/MediaImage/47913336799531",
-      "position": 5,
+      "position": 4,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-06.jpg?v=1797247394",
       "width": 2560,
@@ -206,7 +158,7 @@
     },
     {
       "mediaId": "gid://shopify/MediaImage/47913336832299",
-      "position": 6,
+      "position": 5,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-07.jpg?v=1797247394",
       "width": 2560,
@@ -248,56 +200,8 @@
       "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/47913336865067",
-      "position": 7,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-08.jpg?v=1797247394",
-      "width": 2560,
-      "height": 1707,
-      "alt": "Walnut dining bench from the front, with the full length of the seat and all four legs visible",
-      "kind": "studio",
-      "watermark": false,
-      "duplicateOf": 5,
-      "note": null,
-      "proposedAlt": null,
-      "result": {
-        "file": "out/08.jpg",
-        "width": 2560,
-        "height": 1707,
-        "source": "original-file",
-        "original": {
-          "store": "google-drive",
-          "folder": "Vermonter bench all new pics",
-          "name": "IMG_1890.jpg",
-          "fileId": "1CMhtbI2wsbHBvCH9niWh0rAutzXuHDCnlg",
-          "width": 5472,
-          "height": 3648
-        },
-        "settings": {
-          "resize": "2560 wide, Lanczos, JPEG quality 90"
-        },
-        "fidelity": {
-          "pass": true,
-          "scope": "image",
-          "meanDiff": 1.91,
-          "maxBlockDiff": 7,
-          "colorShift": 0.55,
-          "saturationShift": 1
-        },
-        "publishedMediaId": "gid://shopify/MediaImage/47913336865067",
-        "publishedAt": "2026-12-14T12:00:00Z",
-        "replacedMediaId": "gid://shopify/MediaImage/20468621541478"
-      },
-      "actions": [
-        {
-          "action": "owner-review",
-          "reason": "near-duplicate of image 5: keep one"
-        }
-      ]
-    },
-    {
       "mediaId": "gid://shopify/MediaImage/47913336897835",
-      "position": 8,
+      "position": 6,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-09.jpg?v=1797247394",
       "width": 2560,
@@ -340,7 +244,7 @@
     },
     {
       "mediaId": "gid://shopify/MediaImage/47913336930603",
-      "position": 9,
+      "position": 7,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-10.jpg?v=1797247394",
       "width": 2560,
@@ -383,7 +287,7 @@
     },
     {
       "mediaId": "gid://shopify/MediaImage/47913336963371",
-      "position": 10,
+      "position": 8,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-11.jpg?v=1797247394",
       "width": 2560,
@@ -425,56 +329,8 @@
       "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/47913336996139",
-      "position": 11,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-12.jpg?v=1797247394",
-      "width": 2560,
-      "height": 1707,
-      "alt": "Walnut dining bench centred in front of a white dresser, front view on a cream rug",
-      "kind": "studio",
-      "watermark": false,
-      "duplicateOf": 5,
-      "note": null,
-      "proposedAlt": null,
-      "result": {
-        "file": "out/12.jpg",
-        "width": 2560,
-        "height": 1707,
-        "source": "original-file",
-        "original": {
-          "store": "google-drive",
-          "folder": "Vermonter bench all new pics",
-          "name": "IMG_1888.jpg",
-          "fileId": "14r812g9ttNMouoHYAbA1a45rtuNc7SslPA",
-          "width": 5472,
-          "height": 3648
-        },
-        "settings": {
-          "resize": "2560 wide, Lanczos, JPEG quality 90"
-        },
-        "fidelity": {
-          "pass": true,
-          "scope": "image",
-          "meanDiff": 1.89,
-          "maxBlockDiff": 7,
-          "colorShift": 0.47,
-          "saturationShift": 1.08
-        },
-        "publishedMediaId": "gid://shopify/MediaImage/47913336996139",
-        "publishedAt": "2026-12-14T12:00:00Z",
-        "replacedMediaId": "gid://shopify/MediaImage/20468622753894"
-      },
-      "actions": [
-        {
-          "action": "owner-review",
-          "reason": "near-duplicate of image 5: keep one"
-        }
-      ]
-    },
-    {
       "mediaId": "gid://shopify/MediaImage/47913337028907",
-      "position": 12,
+      "position": 9,
       "contentType": "IMAGE",
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-13.jpg?v=1797247394",
       "width": 2560,
