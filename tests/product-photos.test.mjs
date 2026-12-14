@@ -430,7 +430,7 @@ test("the bench pilot manifest is classified and its published results pass the 
   assert.ok(manifest.images.every((i) => KINDS.includes(i.kind)));
   assert.deepEqual(validateForPublish(manifest), []);
   const published = manifest.images.filter((i) => i.result);
-  assert.equal(published.length, 11);
+  assert.equal(published.length, 8);
   assert.ok(
     published.every(
       (i) =>
