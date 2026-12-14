@@ -151,15 +151,6 @@ Every ID in `OPS_SOURCES` (`app/utils/ops-sources.server.js`) must also be in th
 2. Run `scripts/sql/ops-hub-sources.sql` in the Ops Supabase SQL editor.
 3. Deploy the app change.
 
-
-## Rob's to-dos tab (`rob-todos`, December 2026)
-
-`/ops/todos` shows Rob's checklist, the Claude Doc "Ops Hub to-dos: what needs Rob" (artifact `Hrzg53T6XdHe8XdTCwayXU`), as the owner-only `rob-todos` source. A scheduled Claude task refreshes the Doc twice a day and republishes it here with the connector's `publish_context`. It has no hub task list.
-
-1. Run `scripts/sql/ops-hub-sources.sql` in the Ops Supabase SQL editor **before** deploying. It only adds `rob-todos` to the database's source allowlist and is safe to reapply. Until it runs, every tab and `list_context` fail with "Unknown source".
-2. Deploy the app change.
-3. The first scheduled run publishes revision 1. Until then the tab shows the dated initial summary and `/ops/status` counts it as out of date.
-
 ## Existing deployments: Wave 2 push plan source
 
 The Catalog tab has a **Wave 2 single-push plan** source (`wave-2-push-plan`, status draft), the plan for releasing the 10 Wave 2 products in one push (artifact `DkRj6CT3n7XpCWrQNxAW6o`).

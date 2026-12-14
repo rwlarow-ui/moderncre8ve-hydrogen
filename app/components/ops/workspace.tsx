@@ -16,7 +16,6 @@ import {
 } from "./ops-shell";
 
 const TITLES = {
-  todos: "To-dos",
   daily: "Daily",
   catalog: "Catalog",
   marketing: "Marketing",
@@ -25,8 +24,6 @@ const TITLES = {
   brand: "Brand",
 };
 const DESCRIPTIONS = {
-  todos:
-    "Your checklist: what to approve, the steps only you can do in order, and the decisions waiting on you. A scheduled Claude task refreshes it twice a day.",
   daily:
     "The work in front of you, with shared order information and your permitted context.",
   catalog: "Release decisions, catalog cleanup and verified follow-through.",
@@ -292,8 +289,7 @@ export function OpsWorkspace({
           </div>
         ) : null}
         {action ? <OpsNotice ok={action.ok}>{action.message}</OpsNotice> : null}
-        {info.section !== "todos" &&
-        (info.section !== "daily" || info.user.role === "owner") ? (
+        {info.section !== "daily" || info.user.role === "owner" ? (
           <OpsCard>
             <OpsSectionHeading
               title="Next actions"

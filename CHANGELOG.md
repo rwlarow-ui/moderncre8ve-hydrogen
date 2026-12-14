@@ -6,10 +6,6 @@
 
 ## Unreleased
 
-### Ops: a To-dos tab for Rob's checklist
-- New owner-only `/ops/todos` tab, second in the nav, showing the `rob-todos` source: the Claude Doc checklist from the December 13 hand-off. A scheduled Claude task republishes it twice a day, so it counts as out of date after one day.
-- **Run `scripts/sql/ops-hub-sources.sql` before deploying**: it adds `rob-todos` to the database's source allowlist. A new test checks every source ID is in that file.
-
 ### Request form status catches a stored token that expired and can't refresh
 - `/ops/status` → Request this piece form → **Shopify token for saving requests** went green as soon as a stored ops token row existed. A token seeded before `OPS_SHOPIFY_CLIENT_ID` / `OPS_SHOPIFY_CLIENT_SECRET` reached Oxygen works for its one hour, then every request fails while that row stayed green. It now mirrors `getOpsAdminToken` (`opsTokenServes` in `app/utils/ops-status.js`): red, with its own next step, once the stored access token has expired and can't be refreshed (no client credentials, or Shopify rejected the refresh token) and there's no static token.
 - `scripts/get-admin-token.mjs --ops <client_id>` asks for the client secret with hidden input when it's left off the command line, so it stays out of shell history. Docs (`docs/ops-hub-setup.md` step 3, CLAUDE.md, AGENTS.md) use that form and say to set the client credentials on Oxygen before seeding; the script's closing message says the same.
