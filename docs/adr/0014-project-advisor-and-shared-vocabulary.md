@@ -1,6 +1,6 @@
 # ADR-0014: A project advisor for loose ends, workflow fixes and a shared vocabulary
 
-**Status:** Proposed. Nothing here is built. It lays out the options and a recommended order so the owner can pick.
+**Status:** Proposed. Option E, the vocabulary and register table, was built on 2026-12-14 at the owner's request ([`docs/vocabulary.md`](../vocabulary.md)); nothing else here is built. It lays out the options and a recommended order so the owner can pick.
 **Date:** 2026-12-14
 **Decider:** Rob LaRow (owner)
 **Builds on:** ADR-0008 (Ops Hub context publisher), ADR-0013 (idea intake and PR lifecycle). Related: `docs/tech-debt-2026-10.md`, `docs/session-handoff-2026-12-07.md`, the `healthcheck` skill.
@@ -63,7 +63,7 @@ A weekly scheduled cloud session that runs B and publishes the brief to a new Op
 
 One file, `docs/vocabulary.md`, in two parts:
 
-1. **Terms.** One line each, with the system of record: product states (Active, Draft, Unlisted, Archived, held, `request-only`), rollout terms (scope, wave, batch, release, protected), studio terms (form, concept, revision, lineage, build pack), hub terms (source, revision, seed, visibility), and the four things called "Ops Hub".
+1. **Terms.** One line each, with the system of record: product states (Active, Draft, Unlisted, Archived, held, `request-only`), rollout terms (scope, wave, batch, release, protected), studio terms (form, concept, revision, lineage, build pack), hub terms (source, revision, seed, visibility), and the several things called "Ops Hub".
 2. **Registers.** A table of every list of open work: what it tracks, the file or hub source of record, who updates it and when. Each hub copy names the repo file it summarises.
 
 One rule goes with it: a fact has one home, and other places link to it. State moves out of `CLAUDE.md` into the register that owns it (F8), leaving rules and pointers.
