@@ -5,26 +5,47 @@
   "title": "\"The Haven\", A Mid Century Modern Credenza",
   "status": "ACTIVE",
   "protected": false,
-  "capturedAt": "2026-12-14T16:58:57.225Z",
+  "capturedAt": "2026-12-14T18:10:26.553Z",
   "hero": {
     "size": 2560,
     "background": "#FFFFFF"
   },
   "images": [
     {
-      "mediaId": "gid://shopify/MediaImage/34437197594923",
+      "mediaId": "gid://shopify/MediaImage/47917451936043",
       "position": 1,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/MasterCutouts-2.png?v=1691010085",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-01.png?v=1797271392",
       "width": 2560,
       "height": 2560,
-      "alt": "\"The Haven\", A Mid Century Modern Credenza Moderncre8ve",
-      "kind": null,
-      "watermark": null,
+      "alt": "Solid walnut four-door credenza on angled legs, front view on a white background",
+      "kind": "hero-cutout",
+      "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Small grey square in the bottom-right corner painted white; the piece is untouched.",
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/haven-credenza-01.png",
+        "width": 2560,
+        "height": 2560,
+        "source": "edit",
+        "settings": {
+          "edit": "bottom-right corner (2400,2490)-(2559,2559) filled #FFFFFF"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 0.0,
+          "maxBlockDiff": 0.0,
+          "colorShift": 0.0,
+          "saturationShift": 0.0,
+          "ignored": "0.93,0.97,1,1 (the cleaned corner)",
+          "comparedShare": 0.998
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47917451936043",
+        "publishedAt": "2026-12-14T18:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/34437197594923"
+      },
       "actions": [
         {
           "action": "classify",
@@ -33,19 +54,44 @@
       ]
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468799275110",
+      "mediaId": "gid://shopify/MediaImage/47917451968811",
       "position": 2,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0489-edit-sw.jpg?v=1691010079",
-      "width": 1000,
-      "height": 652,
-      "alt": "A Walnut Mid Century Modern Credenza, Blue floor with White Background. ",
-      "kind": null,
-      "watermark": null,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-02.jpg?v=1797271392",
+      "width": 2560,
+      "height": 1668,
+      "alt": "Solid walnut four-door credenza on angled legs, front view against a white brick wall",
+      "kind": "studio",
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/haven-credenza-02.jpg",
+        "width": 2560,
+        "height": 1668,
+        "source": "original-file",
+        "original": {
+          "store": "owner-upload",
+          "name": "IMG_0489-Edit-2.jpg",
+          "width": 5254,
+          "height": 3423
+        },
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.35,
+          "maxBlockDiff": 3,
+          "colorShift": 0.34,
+          "saturationShift": 0.8
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47917451968811",
+        "publishedAt": "2026-12-14T18:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468799275110"
+      },
       "actions": [
         {
           "action": "classify",
@@ -61,33 +107,60 @@
       "width": 1000,
       "height": 835,
       "alt": "A Walnut Mid Century Modern Credenza, Blue floor with White Background. Side View with doors open.",
-      "kind": null,
-      "watermark": null,
+      "kind": "studio",
+      "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Owner's upload of IMG_0543-Edit is the same 1000 px file; left as is until a full-size version turns up.",
       "proposedAlt": null,
       "result": null,
       "actions": [
         {
-          "action": "classify",
-          "reason": "look at the image and set kind"
+          "action": "upscale",
+          "factor": 2,
+          "originalFirst": true,
+          "reason": "long edge 1000 px, minimum is 1600"
         }
       ]
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468799701094",
+      "mediaId": "gid://shopify/MediaImage/47917452001579",
       "position": 4,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0541-edit-sw.jpg?v=1691010079",
-      "width": 1000,
-      "height": 633,
-      "alt": "Walnut Mid Century Credenza, Two doors open. Blue floor with white background. Loft Space",
-      "kind": null,
-      "watermark": null,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-04.jpg?v=1797271392",
+      "width": 2560,
+      "height": 1619,
+      "alt": "Walnut credenza with two doors open showing a shelf and an inner drawer",
+      "kind": "studio",
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/haven-credenza-04.jpg",
+        "width": 2560,
+        "height": 1619,
+        "source": "original-file",
+        "original": {
+          "store": "owner-upload",
+          "name": "IMG_0541-Edit-2.jpg",
+          "width": 5440,
+          "height": 3441
+        },
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.34,
+          "maxBlockDiff": 3,
+          "colorShift": 0.3,
+          "saturationShift": 2.57
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47917452001579",
+        "publishedAt": "2026-12-14T18:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468799701094"
+      },
       "actions": [
         {
           "action": "classify",
@@ -112,19 +185,44 @@
       "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468800061542",
+      "mediaId": "gid://shopify/MediaImage/47917452034347",
       "position": 6,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0537-edit-sw.jpg?v=1691010079",
-      "width": 1000,
-      "height": 667,
-      "alt": "Mid-Century Modern four-door Credenza known as \"The Haven\" built with 1-inch thick solid walnut wood. Integrated wooden handles.",
-      "kind": null,
-      "watermark": null,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-06.jpg?v=1797271392",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Walnut credenza from the side with doors open, showing the door thickness and carved handles",
+      "kind": "studio",
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/haven-credenza-06.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "original-file",
+        "original": {
+          "store": "owner-upload",
+          "name": "IMG_0537-Edit-2.jpg",
+          "width": 5442,
+          "height": 3628
+        },
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.33,
+          "maxBlockDiff": 3,
+          "colorShift": 0.21,
+          "saturationShift": 2.41
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47917452034347",
+        "publishedAt": "2026-12-14T18:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468800061542"
+      },
       "actions": [
         {
           "action": "classify",
@@ -133,19 +231,44 @@
       ]
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468800192614",
+      "mediaId": "gid://shopify/MediaImage/47917452067115",
       "position": 7,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0531-edit-sw.jpg?v=1691010079",
-      "width": 1000,
-      "height": 619,
-      "alt": "Walnut Mid Century Credenza, one doors open. Blue floor with white background. Loft Space",
-      "kind": null,
-      "watermark": null,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-07.jpg?v=1797271392",
+      "width": 2560,
+      "height": 1584,
+      "alt": "Walnut credenza from above with the centre doors open and two inner drawers pulled out",
+      "kind": "studio",
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/haven-credenza-07.jpg",
+        "width": 2560,
+        "height": 1584,
+        "source": "original-file",
+        "original": {
+          "store": "owner-upload",
+          "name": "IMG_0531-Edit-2.jpg",
+          "width": 5368,
+          "height": 3322
+        },
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.27,
+          "maxBlockDiff": 3,
+          "colorShift": 0.26,
+          "saturationShift": 0.85
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47917452067115",
+        "publishedAt": "2026-12-14T18:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468800192614"
+      },
       "actions": [
         {
           "action": "classify",
@@ -154,19 +277,44 @@
       ]
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468800290918",
+      "mediaId": "gid://shopify/MediaImage/47917452099883",
       "position": 8,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0522-sw.jpg?v=1691010079",
-      "width": 1000,
-      "height": 604,
-      "alt": "Danish Modern Credenza, detail shot of two doors. ",
-      "kind": null,
-      "watermark": null,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-08.jpg?v=1797271392",
+      "width": 2560,
+      "height": 1546,
+      "alt": "Close-up of two walnut doors with carved wooden handles",
+      "kind": "detail",
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/haven-credenza-08.jpg",
+        "width": 2560,
+        "height": 1546,
+        "source": "original-file",
+        "original": {
+          "store": "owner-upload",
+          "name": "IMG_0522-2.jpg",
+          "width": 5281,
+          "height": 3189
+        },
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.59,
+          "maxBlockDiff": 2,
+          "colorShift": 0.77,
+          "saturationShift": 3.31
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47917452099883",
+        "publishedAt": "2026-12-14T18:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468800290918"
+      },
       "actions": [
         {
           "action": "classify",
@@ -175,19 +323,44 @@
       ]
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468800487526",
+      "mediaId": "gid://shopify/MediaImage/47917452132651",
       "position": 9,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0518-edit-sw.jpg?v=1691010079",
-      "width": 1000,
-      "height": 874,
-      "alt": "Walnut Mid Century Credenza, detail shot of walnut doors. Tapered Walnut Legs on Blue floor. ",
-      "kind": null,
-      "watermark": null,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-09.jpg?v=1797271392",
+      "width": 2560,
+      "height": 2238,
+      "alt": "Close-up of the walnut doors, carved handles and angled leg",
+      "kind": "detail",
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/haven-credenza-09.jpg",
+        "width": 2560,
+        "height": 2238,
+        "source": "original-file",
+        "original": {
+          "store": "owner-upload",
+          "name": "IMG_0518-Edit-2.jpg",
+          "width": 3985,
+          "height": 3484
+        },
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.4,
+          "maxBlockDiff": 3,
+          "colorShift": 0.33,
+          "saturationShift": 1.21
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47917452132651",
+        "publishedAt": "2026-12-14T18:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468800487526"
+      },
       "actions": [
         {
           "action": "classify",
@@ -196,19 +369,44 @@
       ]
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468800782438",
+      "mediaId": "gid://shopify/MediaImage/47917452165419",
       "position": 10,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0515-edit-sw.jpg?v=1691010079",
-      "width": 1000,
-      "height": 738,
-      "alt": "Scandinavian Modern walnut Credenza on Blue floor with White Wall.",
-      "kind": null,
-      "watermark": null,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-10.jpg?v=1797271392",
+      "width": 2560,
+      "height": 1888,
+      "alt": "Walnut credenza at a three-quarter angle from the left, showing the side panel and base",
+      "kind": "studio",
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/haven-credenza-10.jpg",
+        "width": 2560,
+        "height": 1888,
+        "source": "original-file",
+        "original": {
+          "store": "owner-upload",
+          "name": "IMG_0515-Edit-2.jpg",
+          "width": 4529,
+          "height": 3341
+        },
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.42,
+          "maxBlockDiff": 3,
+          "colorShift": 0.23,
+          "saturationShift": 0.87
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47917452165419",
+        "publishedAt": "2026-12-14T18:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468800782438"
+      },
       "actions": [
         {
           "action": "classify",
@@ -217,19 +415,44 @@
       ]
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468801044582",
+      "mediaId": "gid://shopify/MediaImage/47917452198187",
       "position": 11,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0514-edit-sw.jpg?v=1691010079",
-      "width": 1000,
-      "height": 762,
-      "alt": "Danish Modern walnut Credenza on Blue floor with White Wall.",
-      "kind": null,
-      "watermark": null,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/haven-credenza-walnut-11.jpg?v=1797271392",
+      "width": 2560,
+      "height": 1951,
+      "alt": "Walnut credenza at a three-quarter angle from the right, showing the top and side panel",
+      "kind": "studio",
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/haven-credenza-11.jpg",
+        "width": 2560,
+        "height": 1951,
+        "source": "original-file",
+        "original": {
+          "store": "owner-upload",
+          "name": "IMG_0514-Edit-2.jpg",
+          "width": 4490,
+          "height": 3421
+        },
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.41,
+          "maxBlockDiff": 3,
+          "colorShift": 0.19,
+          "saturationShift": 0.76
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47917452198187",
+        "publishedAt": "2026-12-14T18:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468801044582"
+      },
       "actions": [
         {
           "action": "classify",
@@ -241,7 +464,11 @@
   "additions": [],
   "approvals": {
     "spend": null,
-    "publish": null,
+    "publish": {
+      "by": "owner",
+      "at": "2026-12-14T18:00:00Z",
+      "note": "Asked: \"Should I publish these eight replacements to the Haven page with the alt text above, and clean and re-caption the hero?\" Owner: \"yes\". Covers images 2, 4, 6-11 from the owner's full-size originals, their alt text, and the hero corner clean-up and alt."
+    },
     "protected": null
   },
   "productActions": []
