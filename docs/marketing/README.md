@@ -1,10 +1,10 @@
-# Chair Collection — Coming-Soon Teaser (prototype)
+# The Lakewood Collection — Coming-Soon Teaser (prototype)
 
 `chair-collection-teaser.html` is a **self-contained design prototype** for a "coming soon"
 landing page teasing the whole Shenzhen Xin Yean order (PI20260826): thirteen chairs, three
 stools and one desk. It is a reference for a storefront implementation, **not** a wired route.
 
-`chair-collection-teaser.pdf` is a one-page snapshot of that page (rendered 2026-12-11 with the
+`chair-collection-teaser.pdf` is a one-page snapshot of that page (rendered 2026-12-14 with the
 cost-plus-50% prices). It does not update itself: re-render it whenever the HTML changes.
 
 ## Design direction — "less is more"
@@ -51,8 +51,8 @@ cost-plus-50% prices). It does not update itself: re-render it whenever the HTML
   `landed_cost_usd`, `teaser_price_cost_plus_50_usd`). **None of the prices is confirmed** by the
   owner for release.
 - **Not included:** CS2723 (Spanish dining armchair) was on the July PI only, not this order.
-- **Title:** "The Ashwood chair collection" is unchanged, though the page now includes walnut
-  pieces and a desk.
+- **Title:** "The Lakewood Collection" (owner decision 2026-12-14; it replaced "The Ashwood
+  chair collection", which no longer fit once the page included walnut pieces and a desk).
 
 ## Photos
 | Source | Pieces |

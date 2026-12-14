@@ -105,7 +105,7 @@ test a new price rather than jumping to the market average.
 ## Open questions for the owner
 
 1. Approve, change or reject the suggested ranges (or the formula route in ADR-0004 D2).
-2. Real names for the eleven working titles; keep or change "The Ashwood chair collection".
+2. Real names for the eleven working titles; the collection is now "The Lakewood Collection" (decided 2026-12-14).
 3. Ask the supplier to name the designs behind CW8148 / CW8148A and DT7258 and to confirm
    the Ronin and Córdoba leather, then rerun the check.
 
