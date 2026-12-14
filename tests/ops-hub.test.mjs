@@ -76,7 +76,7 @@ test("legacy password sessions cannot open Ops after the cutover", async () => {
   );
 });
 test("both owners see the same sources and Google connections stay account scoped", async (t) => {
-  assert.equal(visibleSources(rob).length, 13);
+  assert.equal(visibleSources(rob).length, 14);
   assert.deepEqual(visibleSources(haven), visibleSources(rob));
   assert.equal(visibleSources(haven, "daily").length, 4);
   t.mock.method(globalThis, "fetch", (input) => {
@@ -218,4 +218,26 @@ test("every app source is in the database allowlist", () => {
       assert.ok(allowed.has(id), `${id} is missing from scripts/sql/${file}`);
     }
   }
+});
+
+test("the database's source allowlist lists every OPS_SOURCES id", () => {
+  for (const file of [
+    "scripts/sql/ops-hub-sources.sql",
+    "scripts/sql/ops-hub.sql",
+  ]) {
+    const sql = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+    for (const { id } of OPS_SOURCES)
+      assert.ok(sql.includes(`'${id}'`), `${id} missing from ${file}`);
+  }
+});
+
+test("Rob's to-dos is an owner-only source on its own tab", () => {
+  const todos = OPS_SOURCES.find((s) => s.id === "rob-todos");
+  assert.equal(todos.section, "todos");
+  assert.equal(todos.visibility, "owner");
+  assert.equal(todos.freshnessDays, 1);
+  assert.deepEqual(
+    visibleSources({ role: "team" }, "todos").map((s) => s.id),
+    [],
+  );
 });
