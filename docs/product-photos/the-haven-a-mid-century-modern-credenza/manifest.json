@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "handle": "the-haven-a-mid-century-modern-credenza",
+  "productId": "gid://shopify/Product/4312266178662",
+  "title": "\"The Haven\", A Mid Century Modern Credenza",
+  "status": "ACTIVE",
+  "protected": false,
+  "capturedAt": "2026-12-14T16:58:57.225Z",
+  "hero": {
+    "size": 2560,
+    "background": "#FFFFFF"
+  },
+  "images": [
+    {
+      "mediaId": "gid://shopify/MediaImage/34437197594923",
+      "position": 1,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/MasterCutouts-2.png?v=1691010085",
+      "width": 2560,
+      "height": 2560,
+      "alt": "\"The Haven\", A Mid Century Modern Credenza Moderncre8ve",
+      "kind": null,
+      "watermark": null,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "classify",
+          "reason": "look at the image and set kind"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468799275110",
+      "position": 2,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0489-edit-sw.jpg?v=1691010079",
+      "width": 1000,
+      "height": 652,
+      "alt": "A Walnut Mid Century Modern Credenza, Blue floor with White Background. ",
+      "kind": null,
+      "watermark": null,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "classify",
+          "reason": "look at the image and set kind"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468799537254",
+      "position": 3,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0543-edit-sw.jpg?v=1691010079",
+      "width": 1000,
+      "height": 835,
+      "alt": "A Walnut Mid Century Modern Credenza, Blue floor with White Background. Side View with doors open.",
+      "kind": null,
+      "watermark": null,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "classify",
+          "reason": "look at the image and set kind"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468799701094",
+      "position": 4,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0541-edit-sw.jpg?v=1691010079",
+      "width": 1000,
+      "height": 633,
+      "alt": "Walnut Mid Century Credenza, Two doors open. Blue floor with white background. Loft Space",
+      "kind": null,
+      "watermark": null,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "classify",
+          "reason": "look at the image and set kind"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/Video/21137830740070",
+      "position": 5,
+      "contentType": "VIDEO",
+      "url": null,
+      "width": null,
+      "height": null,
+      "alt": "",
+      "kind": "video",
+      "watermark": null,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468800061542",
+      "position": 6,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0537-edit-sw.jpg?v=1691010079",
+      "width": 1000,
+      "height": 667,
+      "alt": "Mid-Century Modern four-door Credenza known as \"The Haven\" built with 1-inch thick solid walnut wood. Integrated wooden handles.",
+      "kind": null,
+      "watermark": null,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "classify",
+          "reason": "look at the image and set kind"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468800192614",
+      "position": 7,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0531-edit-sw.jpg?v=1691010079",
+      "width": 1000,
+      "height": 619,
+      "alt": "Walnut Mid Century Credenza, one doors open. Blue floor with white background. Loft Space",
+      "kind": null,
+      "watermark": null,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "classify",
+          "reason": "look at the image and set kind"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468800290918",
+      "position": 8,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0522-sw.jpg?v=1691010079",
+      "width": 1000,
+      "height": 604,
+      "alt": "Danish Modern Credenza, detail shot of two doors. ",
+      "kind": null,
+      "watermark": null,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "classify",
+          "reason": "look at the image and set kind"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468800487526",
+      "position": 9,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0518-edit-sw.jpg?v=1691010079",
+      "width": 1000,
+      "height": 874,
+      "alt": "Walnut Mid Century Credenza, detail shot of walnut doors. Tapered Walnut Legs on Blue floor. ",
+      "kind": null,
+      "watermark": null,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "classify",
+          "reason": "look at the image and set kind"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468800782438",
+      "position": 10,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0515-edit-sw.jpg?v=1691010079",
+      "width": 1000,
+      "height": 738,
+      "alt": "Scandinavian Modern walnut Credenza on Blue floor with White Wall.",
+      "kind": null,
+      "watermark": null,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "classify",
+          "reason": "look at the image and set kind"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468801044582",
+      "position": 11,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_0514-edit-sw.jpg?v=1691010079",
+      "width": 1000,
+      "height": 762,
+      "alt": "Danish Modern walnut Credenza on Blue floor with White Wall.",
+      "kind": null,
+      "watermark": null,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "classify",
+          "reason": "look at the image and set kind"
+        }
+      ]
+    }
+  ],
+  "additions": [],
+  "approvals": {
+    "spend": null,
+    "publish": null,
+    "protected": null
+  },
+  "productActions": []
+}
