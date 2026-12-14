@@ -46,7 +46,8 @@
         },
         "publishedMediaId": "gid://shopify/MediaImage/47919550562603",
         "publishedAt": "2026-12-14T22:10:00Z",
-        "replacedMediaId": "gid://shopify/MediaImage/34142608720171"
+        "replacedMediaId": "gid://shopify/MediaImage/34142608720171",
+        "alsoRemovedMediaId": "gid://shopify/MediaImage/42901462024491"
       },
       "actions": [
         {
@@ -442,31 +443,6 @@
           "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
         }
       ]
-    },
-    {
-      "mediaId": "gid://shopify/MediaImage/42901462024491",
-      "position": 22,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/bosco-walnut-mid-century-modern-bed-handmade_e435b562-cede-4844-8200-800e965f6aa6.png?v=1771124690",
-      "width": 1080,
-      "height": 1080,
-      "alt": "Bosco Walnut Mid Century Modern Bed Handmade - background removed product photo",
-      "kind": "hero-cutout",
-      "watermark": false,
-      "duplicateOf": null,
-      "note": "Second copy of the old 1080 px hero cutout (the first copy left the gallery when the new hero went up).",
-      "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "normalize-hero",
-          "reason": "1080 x 1080, hero standard is 2560 x 2560 on white"
-        },
-        {
-          "action": "owner-review",
-          "reason": "near-duplicate of image gid://shopify/MediaImage/34142608720171: keep one"
-        }
-      ]
     }
   ],
   "additions": [],
@@ -475,7 +451,7 @@
     "publish": {
       "by": "owner",
       "at": "2026-12-14T22:00:00Z",
-      "note": "Asked: \"Should I publish this cutout as the Bosco bed's first image, replacing the 1080 px hero?\" Owner: \"Publish Bosco hero\". Covers the hero only; the other images are unchanged."
+      "note": "Asked: \"Should I publish this cutout as the Bosco bed's first image, replacing the 1080 px hero?\" Owner: \"Publish Bosco hero\". Covers the hero only; the other images are unchanged. Later the owner said \"Remove old hero copy\": the second copy of the old 1080 px cutout (last image) left the gallery and stays in Shopify Files."
     },
     "protected": null
   },
