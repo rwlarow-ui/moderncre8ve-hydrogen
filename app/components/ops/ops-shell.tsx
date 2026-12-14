@@ -86,7 +86,6 @@ export function OpsShell({ children }: { children: React.ReactNode }) {
           className="mx-auto flex max-w-(--page-width) overflow-x-auto border-line-subtle border-t px-4 text-sm md:px-8"
         >
           <OpsNavLink to="/ops/status">Status</OpsNavLink>
-          <OpsNavLink to="/ops/todos">To-dos</OpsNavLink>
           <OpsNavLink to="/ops/daily">Daily</OpsNavLink>
           <OpsNavLink to="/ops">Current orders</OpsNavLink>
           <OpsNavLink to="/ops/pipeline">Pipeline</OpsNavLink>

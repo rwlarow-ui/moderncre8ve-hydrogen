@@ -10,12 +10,9 @@ import { privateHeaders } from "./ops-store.server.js";
 
 export async function loadWorkspace(request, context, section) {
   const user = await requireOpsUser(request, context);
-  if (section === "todos" && user.role !== "owner")
-    throw new Response("Not found", { status: 404 });
   const [documents, tasks] = await Promise.allSettled([
     listContext(context.env, user, section),
-    // The To-dos tab is owner-only and has no hub task list of its own.
-    section === "todos" || (section === "daily" && user.role !== "owner")
+    section === "daily" && user.role !== "owner"
       ? Promise.resolve([])
       : listOpsTasks(context.env, user, section),
   ]);
