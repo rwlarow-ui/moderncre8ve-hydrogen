@@ -3,9 +3,9 @@
   "handle": "contemporary-dining-bench-vermonter",
   "productId": "gid://shopify/Product/1715811908",
   "title": "Contemporary Dining Bench - 60\" Solid Black Walnut Profile",
-  "status": null,
+  "status": "ACTIVE",
   "protected": false,
-  "capturedAt": "2026-12-13T00:24:24.742Z",
+  "capturedAt": "2026-12-14T11:38:51.060Z",
   "hero": {
     "size": 2560,
     "background": "#FFFFFF"
@@ -18,398 +18,512 @@
       "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/Vermonter_Cutout.png?v=1722696640",
       "width": 2560,
       "height": 2560,
-      "alt": "a wooden table sitting on top of a white wall",
+      "alt": "Solid walnut dining bench with angled legs, front view on a white background",
       "kind": "hero-cutout",
       "watermark": null,
       "duplicateOf": null,
       "note": "Alt text is a machine caption (\"a wooden table sitting on top of a white wall\"); rewrite with the rest.",
-      "proposedAlt": null,
+      "proposedAlt": "Solid walnut dining bench with angled legs, front view on a white background",
       "result": null,
       "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/39369083126059",
+      "mediaId": "gid://shopify/MediaImage/47913336701227",
       "position": 2,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/20240803_145545_Vermonter_20Cutout_1b199b79-0a6b-49ae-b9f8-c583b5590360.png?v=1722697250",
-      "width": 1024,
-      "height": 1024,
-      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
-      "kind": "generated-scene",
-      "watermark": null,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-03.jpg?v=1797247394",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Walnut dining bench seen from floor level, showing the apron and angled legs, with a white dresser and plants behind",
+      "kind": "studio",
+      "watermark": false,
       "duplicateOf": null,
-      "note": "Looks generated from the cutout; the bench reads as a low coffee table.",
+      "note": null,
       "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "owner-review",
-          "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
+      "result": {
+        "file": "out/03.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "original-file",
+        "original": {
+          "store": "google-drive",
+          "folder": "Vermonter bench all new pics",
+          "name": "IMG_1897.jpg",
+          "fileId": "1-Y9kU64hveI4XWgCalHEaJLSrfYI7dXPxA",
+          "width": 5472,
+          "height": 3648
         },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
-        }
-      ]
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.94,
+          "maxBlockDiff": 7,
+          "colorShift": 0.66,
+          "saturationShift": 0.89
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47913336701227",
+        "publishedAt": "2026-12-14T12:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468619051110"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468619051110",
+      "mediaId": "gid://shopify/MediaImage/47913336733995",
       "position": 3,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_309-sw.jpg?v=1722701744",
-      "width": 800,
-      "height": 533,
-      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-04.jpg?v=1797247394",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Walnut dining bench from the front on a cream woven rug, against a painted brick wall with a white dresser",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
+      "result": {
+        "file": "out/04.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "original-file",
+        "original": {
+          "store": "google-drive",
+          "folder": "Vermonter bench all new pics",
+          "name": "IMG_1899.jpg",
+          "fileId": "1GEOKkOflrlFJkaSir_D2fbmj1iToCwe7fA",
+          "width": 5472,
+          "height": 3648
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
         },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
-        }
-      ]
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 2.01,
+          "maxBlockDiff": 8,
+          "colorShift": 0.49,
+          "saturationShift": 0.97
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47913336733995",
+        "publishedAt": "2026-12-14T12:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468619739238"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468619739238",
+      "mediaId": "gid://shopify/MediaImage/47913336766763",
       "position": 4,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-52-x-14-18-bench-benches-moderncre8ve-furniture-table-coffee_645-sw.jpg?v=1722701744",
-      "width": 800,
-      "height": 533,
-      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-05.jpg?v=1797247394",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Walnut dining bench from the front at a low angle, with the grain of the apron and the tapered legs in view",
       "kind": "studio",
-      "watermark": true,
-      "duplicateOf": null,
+      "watermark": false,
+      "duplicateOf": 2,
       "note": null,
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/05.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "original-file",
+        "original": {
+          "store": "google-drive",
+          "folder": "Vermonter bench all new pics",
+          "name": "IMG_1898.jpg",
+          "fileId": "16QiNGSlR_pHB42aACWcIj3gBN72sfiBYsg",
+          "width": 5472,
+          "height": 3648
+        },
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.94,
+          "maxBlockDiff": 8,
+          "colorShift": 0.55,
+          "saturationShift": 0.96
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47913336766763",
+        "publishedAt": "2026-12-14T12:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468620197990"
+      },
       "actions": [
         {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
-        },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
+          "action": "owner-review",
+          "reason": "near-duplicate of image 2: keep one"
         }
       ]
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468620197990",
+      "mediaId": "gid://shopify/MediaImage/47913336799531",
       "position": 5,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_620-sw.jpg?v=1722701744",
-      "width": 800,
-      "height": 533,
-      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-06.jpg?v=1797247394",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Front view of the walnut dining bench on a cream rug in a brick-walled studio",
       "kind": "studio",
-      "watermark": true,
-      "duplicateOf": 3,
+      "watermark": false,
+      "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
+      "result": {
+        "file": "out/06.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "original-file",
+        "original": {
+          "store": "google-drive",
+          "folder": "Vermonter bench all new pics",
+          "name": "IMG_1889.jpg",
+          "fileId": "1SrBZ_lKDnvioNWVuesiEf8dIlft46JXErw",
+          "width": 5472,
+          "height": 3648
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
         },
-        {
-          "action": "owner-review",
-          "reason": "near-duplicate of image 3: keep one"
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.93,
+          "maxBlockDiff": 7,
+          "colorShift": 0.37,
+          "saturationShift": 1.54
         },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/47913336799531",
+        "publishedAt": "2026-12-14T12:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468620460134"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468620460134",
+      "mediaId": "gid://shopify/MediaImage/47913336832299",
       "position": 6,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-60-x-14-18-bench-benches-moderncre8ve-furniture-table-coffee_410-sw.jpg?v=1722701744",
-      "width": 800,
-      "height": 533,
-      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
-      "kind": "studio",
-      "watermark": true,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-07.jpg?v=1797247394",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Close view of one end of the walnut bench seat, showing the grain and the rounded corner",
+      "kind": "detail",
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
+      "result": {
+        "file": "out/07.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "original-file",
+        "original": {
+          "store": "google-drive",
+          "folder": "Vermonter bench all new pics",
+          "name": "IMG_1896.jpg",
+          "fileId": "1j-CShtIScbDKeLwTyMJIVmYMzmV3Q_k-Mg",
+          "width": 5472,
+          "height": 3648
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
         },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
-        }
-      ]
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.66,
+          "maxBlockDiff": 6,
+          "colorShift": 0.46,
+          "saturationShift": 1.24
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47913336832299",
+        "publishedAt": "2026-12-14T12:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468620984422"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468620984422",
+      "mediaId": "gid://shopify/MediaImage/47913336865067",
       "position": 7,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_510-sw.jpg?v=1722701744",
-      "width": 800,
-      "height": 533,
-      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
-      "kind": "detail",
-      "watermark": true,
-      "duplicateOf": null,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-08.jpg?v=1797247394",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Walnut dining bench from the front, with the full length of the seat and all four legs visible",
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": 5,
       "note": null,
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/08.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "original-file",
+        "original": {
+          "store": "google-drive",
+          "folder": "Vermonter bench all new pics",
+          "name": "IMG_1890.jpg",
+          "fileId": "1CMhtbI2wsbHBvCH9niWh0rAutzXuHDCnlg",
+          "width": 5472,
+          "height": 3648
+        },
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.91,
+          "maxBlockDiff": 7,
+          "colorShift": 0.55,
+          "saturationShift": 1
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47913336865067",
+        "publishedAt": "2026-12-14T12:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468621541478"
+      },
       "actions": [
         {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
-        },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
+          "action": "owner-review",
+          "reason": "near-duplicate of image 5: keep one"
         }
       ]
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468621541478",
+      "mediaId": "gid://shopify/MediaImage/47913336897835",
       "position": 8,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-72-x-14-18-bench-benches-moderncre8ve-furniture-table-coffee_412-sw.jpg?v=1722701744",
-      "width": 800,
-      "height": 533,
-      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
-      "kind": "studio",
-      "watermark": true,
-      "duplicateOf": 6,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-09.jpg?v=1797247394",
+      "width": 2560,
+      "height": 1707,
+      "alt": "End of the walnut bench from the side, showing the seat edge, apron and angled leg joint",
+      "kind": "detail",
+      "watermark": false,
+      "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
+      "result": {
+        "file": "out/09.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "original-file",
+        "original": {
+          "store": "google-drive",
+          "folder": "Vermonter bench all new pics",
+          "name": "IMG_1895.jpg",
+          "fileId": "1aMLed2La2YFtrDBy1WWQGz_uzVV1R1rAkw",
+          "width": 5472,
+          "height": 3648
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
         },
-        {
-          "action": "owner-review",
-          "reason": "near-duplicate of image 6: keep one"
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.8,
+          "maxBlockDiff": 9,
+          "colorShift": 0.56,
+          "saturationShift": 0.72
         },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/47913336897835",
+        "publishedAt": "2026-12-14T12:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468621770854"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468621770854",
+      "mediaId": "gid://shopify/MediaImage/47913336930603",
       "position": 9,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_106-sw.jpg?v=1722701744",
-      "width": 800,
-      "height": 533,
-      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-10.jpg?v=1797247394",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Looking down the length of the walnut bench top, showing the grain of the solid seat",
       "kind": "detail",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
+      "result": {
+        "file": "out/10.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "original-file",
+        "original": {
+          "store": "google-drive",
+          "folder": "Vermonter bench all new pics",
+          "name": "IMG_1893.jpg",
+          "fileId": "1lMqGWaGkKMTU7pOFS4g7oVIC8NfqXHH6dw",
+          "width": 5472,
+          "height": 3648
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
         },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
-        }
-      ]
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.51,
+          "maxBlockDiff": 7,
+          "colorShift": 0.15,
+          "saturationShift": 0.46
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47913336930603",
+        "publishedAt": "2026-12-14T12:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/34134196326"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/34134196326",
+      "mediaId": "gid://shopify/MediaImage/47913336963371",
       "position": 10,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_688.jpg?v=1722701744",
-      "width": 800,
-      "height": 533,
-      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-11.jpg?v=1797247394",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Walnut bench seat from above at an angle, showing the bevelled edge and rounded corners",
       "kind": "detail",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
+      "result": {
+        "file": "out/11.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "original-file",
+        "original": {
+          "store": "google-drive",
+          "folder": "Vermonter bench all new pics",
+          "name": "IMG_1891.jpg",
+          "fileId": "1NgnCcJ4PtfyY4mCex3VSVhpe-2A6vX9XpQ",
+          "width": 5472,
+          "height": 3648
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
         },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
-        }
-      ]
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.63,
+          "maxBlockDiff": 5,
+          "colorShift": 0.69,
+          "saturationShift": 0
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47913336963371",
+        "publishedAt": "2026-12-14T12:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468622524518"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468622524518",
+      "mediaId": "gid://shopify/MediaImage/47913336996139",
       "position": 11,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_923-sw.jpg?v=1722701744",
-      "width": 800,
-      "height": 533,
-      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
-      "kind": "detail",
-      "watermark": true,
-      "duplicateOf": null,
-      "note": null,
-      "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
-        },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
-        }
-      ]
-    },
-    {
-      "mediaId": "gid://shopify/MediaImage/20468622753894",
-      "position": 12,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_389-sw.jpg?v=1722701744",
-      "width": 800,
-      "height": 533,
-      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-12.jpg?v=1797247394",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Walnut dining bench centred in front of a white dresser, front view on a cream rug",
       "kind": "studio",
-      "watermark": true,
-      "duplicateOf": 6,
+      "watermark": false,
+      "duplicateOf": 5,
       "note": null,
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/12.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "original-file",
+        "original": {
+          "store": "google-drive",
+          "folder": "Vermonter bench all new pics",
+          "name": "IMG_1888.jpg",
+          "fileId": "14r812g9ttNMouoHYAbA1a45rtuNc7SslPA",
+          "width": 5472,
+          "height": 3648
+        },
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.89,
+          "maxBlockDiff": 7,
+          "colorShift": 0.47,
+          "saturationShift": 1.08
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47913336996139",
+        "publishedAt": "2026-12-14T12:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468622753894"
+      },
       "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
-        },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        },
         {
           "action": "owner-review",
-          "reason": "near-duplicate of image 6: keep one"
-        },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
+          "reason": "near-duplicate of image 5: keep one"
         }
       ]
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468623245414",
-      "position": 13,
+      "mediaId": "gid://shopify/MediaImage/47913337028907",
+      "position": 12,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/vermonter-bench-benches-moderncre8ve-furniture-table-coffee_647-sw.jpg?v=1722701744",
-      "width": 800,
-      "height": 533,
-      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Benches-Moderncre8ve",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/contemporary-dining-bench-walnut-13.jpg?v=1797247394",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Walnut dining bench from further back and slightly above, showing the whole bench on a cream rug",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
+      "result": {
+        "file": "out/13.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "original-file",
+        "original": {
+          "store": "google-drive",
+          "folder": "Vermonter bench all new pics",
+          "name": "IMG_1887.jpg",
+          "fileId": "1ZcX-IYW2v3F78e6eC581nIvAQHVGkOXibg",
+          "width": 5472,
+          "height": 3648
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
+        "settings": {
+          "resize": "2560 wide, Lanczos, JPEG quality 90"
         },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
-        }
-      ]
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.82,
+          "maxBlockDiff": 8,
+          "colorShift": 0.37,
+          "saturationShift": 0.95
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47913337028907",
+        "publishedAt": "2026-12-14T12:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468623245414"
+      },
+      "actions": []
     }
   ],
   "additions": [],
   "approvals": {
     "spend": null,
-    "publish": null,
+    "publish": {
+      "by": "owner",
+      "at": "2026-12-14T11:00:00Z",
+      "note": "After seeing the site-vs-Drive sheet and the 2014 set: \"2016 ooriginals, go now\". Covers replacing images 3-13 with the 2016 Drive originals and new alt text, and taking the generated scene (image 2) out of the gallery."
+    },
     "protected": null
   },
   "productActions": []
