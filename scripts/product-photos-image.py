@@ -14,6 +14,12 @@ files already downloaded by `node scripts/product-photos.mjs fetch`.
             [--cx 0.5] [--cy 0.62] [--background '#FFFFFF']
             Cutout placed on a canvas, plus <out>.mask.png, ready for a
             background-generation model and for `fidelity --mask` afterwards.
+  center    --image photo.jpg --mask mask.png [--out out.jpg] [--ratio 4:3,3:2,16:9]
+            [--fill 0.8] [--width 2560] [--box x0,y0,x1,y1]
+            Crop a gallery photo to a shared shape with the product in the
+            middle. Only crops and scales down: nothing is added or enlarged.
+            Exits 1, writing nothing, when no ratio fits. Without --out it only
+            reports which ratios fit.
   sheet     --out sheet.jpg before1:after1 [before2:after2 ...]
             Before / after review sheet. A lone path makes a contact-sheet cell.
 """
@@ -21,12 +27,17 @@ files already downloaded by `node scripts/product-photos.mjs fetch`.
 import argparse
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
 HERO_SIZE = 2560
 HERO_FILL = 0.84  # share of the canvas the product's longer side takes up
+MIN_LONG_EDGE = 1600  # same minimum as scripts/product-photos.mjs
+CENTER_FILL = 0.8  # share of the crop the product's limiting side takes up
+CENTER_MAX_FILL = 0.95  # tighter than this and the product touches the edge
+CENTER_MAX_OFFSET = 0.12  # how far off centre the product may sit, per axis
 BLOCK = 32  # px, at the source resolution
 
 # Calibrated on the 2026-12 bench pilot. A Topaz 4x upscale of an 800 x 533 JPEG
@@ -246,6 +257,128 @@ def place(cutout_path, out_path, size, scale, cx, cy, background):
     }
 
 
+def parse_ratio(value):
+    try:
+        w, h = (float(part) for part in value.split(":"))
+        if w <= 0 or h <= 0:
+            raise ValueError
+    except ValueError:
+        raise SystemExit(f"--ratio {value}: use WIDTH:HEIGHT, e.g. 4:3") from None
+    return w / h
+
+
+def product_box(image_size, mask_path=None, box=None):
+    """The product's pixel box in the photo, from a mask / cutout or --box."""
+    if box:
+        try:
+            x0, y0, x1, y1 = (int(v) for v in box.split(","))
+        except ValueError:
+            raise SystemExit("--box takes x0,y0,x1,y1 in pixels") from None
+        if not (0 <= x0 < x1 <= image_size[0] and 0 <= y0 < y1 <= image_size[1]):
+            raise SystemExit("--box is outside the image")
+        return (x0, y0, x1, y1)
+    if not mask_path:
+        raise SystemExit("center needs --mask or --box to know where the product is")
+    mask = Image.open(mask_path)
+    mask = mask.getchannel("A") if "A" in mask.getbands() else mask.convert("L")
+    if abs(mask.width / mask.height - image_size[0] / image_size[1]) > 0.01:
+        raise SystemExit(f"{mask_path}: mask is not the same shape as the image")
+    found = mask.point(lambda v: 255 if v > 128 else 0).getbbox()
+    if not found:
+        raise SystemExit(f"{mask_path}: the mask is empty")
+    scale = image_size[0] / mask.width
+    x0, y0, x1, y1 = (v * scale for v in found)
+    if (x1 - x0) * (y1 - y0) >= 0.98 * image_size[0] * image_size[1]:
+        raise SystemExit(f"{mask_path}: the mask covers the whole image")
+    return (x0, y0, x1, y1)
+
+
+def center_crop(image_size, box, ratio, fill=CENTER_FILL):
+    """Crop box of the given shape with the product as near the middle as the
+    photo allows. Never reaches outside the photo."""
+    width, height = image_size
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    crop_w = min(max(w / fill, h / fill * ratio), width, height * ratio)
+    crop_h = crop_w / ratio
+    left = min(max(cx - crop_w / 2, 0), width - crop_w)
+    top = min(max(cy - crop_h / 2, 0), height - crop_h)
+    fill_w, fill_h = w / crop_w, h / crop_h
+    off_x = (cx - (left + crop_w / 2)) / crop_w
+    off_y = (cy - (top + crop_h / 2)) / crop_h
+    reasons = []
+    if max(fill_w, fill_h) > CENTER_MAX_FILL:
+        reasons.append("the product would touch or cross the edge")
+    if max(abs(off_x), abs(off_y)) > CENTER_MAX_OFFSET:
+        reasons.append("the photo has too little room on one side to centre it")
+    return {
+        "crop": [round(left), round(top), round(left + crop_w), round(top + crop_h)],
+        "fill": round(max(fill_w, fill_h), 3),
+        "offset": [round(off_x, 3), round(off_y, 3)],
+        "reasons": reasons,
+    }
+
+
+def center(image_path, mask_path, out_path, ratios, fill, width, box=None):
+    """Crop a photo to the first of `ratios` that fits, product centred."""
+    source = Image.open(image_path)
+    icc = source.info.get("icc_profile")
+    image = flatten(source)
+    found = product_box(image.size, mask_path, box)
+    tried = []
+    chosen = None
+    for name in ratios:
+        plan = center_crop(image.size, found, parse_ratio(name), fill)
+        crop = plan["crop"]
+        out_w = min(width, crop[2] - crop[0])
+        out_h = round(out_w * (crop[3] - crop[1]) / (crop[2] - crop[0]))
+        plan.update(ratio=name, size=[out_w, out_h])
+        if not plan["reasons"] and max(out_w, out_h) < MIN_LONG_EDGE:
+            plan["reasons"].append(
+                f"the crop would be {out_w} x {out_h}, under the {MIN_LONG_EDGE} px minimum"
+            )
+        plan["fits"] = not plan["reasons"]
+        tried.append(plan)
+        if plan["fits"] and chosen is None:
+            chosen = plan
+    result = {
+        "image": str(image_path),
+        "source": list(image.size),
+        "productBox": [round(v) for v in found],
+        "fits": chosen is not None,
+        "ratio": chosen["ratio"] if chosen else None,
+        "tried": tried,
+    }
+    if not chosen or not out_path:
+        return result
+    cropped = image.crop(tuple(chosen["crop"]))
+    final = cropped.resize(tuple(chosen["size"]), Image.LANCZOS)
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    options = {"icc_profile": icc} if icc else {}
+    if out_path.suffix.lower() in (".jpg", ".jpeg"):
+        options["quality"] = 90
+    final.save(out_path, **options)
+    with tempfile.TemporaryDirectory() as folder:
+        before = Path(folder) / "before.png"
+        cropped.save(before)
+        check = fidelity(before, out_path)
+    result.update(
+        out=str(out_path),
+        crop=chosen["crop"],
+        size=chosen["size"],
+        fill=chosen["fill"],
+        offset=chosen["offset"],
+        fidelity={
+            key: check[key]
+            for key in ("pass", "scope", "meanDiff", "maxBlockDiff", "colorShift", "saturationShift")
+            if key in check
+        },
+    )
+    return result
+
+
 def label(draw, xy, text):
     box = draw.textbbox(xy, text)
     draw.rectangle((box[0] - 4, box[1] - 3, box[2] + 4, box[3] + 3), fill="white")
@@ -329,6 +462,15 @@ def main(argv):
     p.add_argument("--cy", type=float, default=0.62)
     p.add_argument("--background", default="#FFFFFF")
 
+    p = commands.add_parser("center")
+    p.add_argument("--image", required=True)
+    p.add_argument("--mask", help="product mask or RGBA cutout of the same photo")
+    p.add_argument("--box", help="product box x0,y0,x1,y1 in pixels, instead of --mask")
+    p.add_argument("--out")
+    p.add_argument("--ratio", default="4:3,3:2,16:9")
+    p.add_argument("--fill", type=float, default=CENTER_FILL)
+    p.add_argument("--width", type=int, default=HERO_SIZE)
+
     p = commands.add_parser("sheet")
     p.add_argument("--out", required=True)
     p.add_argument("--cell", type=int, default=900)
@@ -339,6 +481,18 @@ def main(argv):
         result = fidelity(args.before, args.after, args.mask, args.ignore)
         print(json.dumps(result, indent=2))
         return 0 if result["pass"] else 1
+    if args.command == "center":
+        result = center(
+            args.image,
+            args.mask,
+            args.out,
+            [r.strip() for r in args.ratio.split(",") if r.strip()],
+            args.fill,
+            args.width,
+            args.box,
+        )
+        print(json.dumps(result, indent=2))
+        return 0 if result["fits"] else 1
     if args.command == "dupes":
         result = dupes(args.folder, args.threshold)
     elif args.command == "hero":
