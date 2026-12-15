@@ -73,7 +73,7 @@ One rule goes with it: a fact has one home, and other places link to it. State m
 
 ### F. Guardrails in the harness
 
-Small additions to `.claude/settings.json` and CI: Biome in CI (ADR-0013 F3), a `paths-ignore` rule on the deploy workflow for docs-only pushes (tech debt #4; ADR-0013 F6 accepted the cost, so this reopens that), and a session-end reminder to update the register a session touched.
+Small additions to `.claude/settings.json` and CI (Biome is already in CI, in the Typecheck workflow, so ADR-0013 F3 is closed): a `paths-ignore` rule on the deploy workflow for docs-only pushes (tech debt #4; ADR-0013 F6 accepted the cost, so this reopens that), and a session-end reminder to update the register a session touched.
 
 - For: removes whole classes of loose end at the source.
 - Against: each is its own decision; the deploy rule changes how the owner previews `/ops/design`.
