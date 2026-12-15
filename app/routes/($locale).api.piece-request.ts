@@ -2,6 +2,7 @@ import type { ActionFunction, ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { afterIntake } from "~/utils/ops-pipeline-inbound.server";
 import {
+  notifyFailedPieceRequest,
   notifyPieceRequest,
   parsePieceRequest,
   piecePipelineDeal,
@@ -56,6 +57,13 @@ export const action: ActionFunction = async ({
     );
   } catch (err) {
     console.error("Piece request failed:", err);
+    // Best-effort and off the response path: email the owner the whole
+    // submission so a request that couldn't be saved isn't lost.
+    context.waitUntil?.(
+      notifyFailedPieceRequest(context.env, values, err).catch((mailErr) =>
+        console.error("Failed piece request alert failed:", mailErr),
+      ),
+    );
     return data(
       {
         ok: false,

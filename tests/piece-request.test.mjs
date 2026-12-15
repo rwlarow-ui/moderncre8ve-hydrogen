@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   buildPieceRequestNote,
+  notifyFailedPieceRequest,
   notifyPieceRequest,
   PIECE_REQUEST_TAG,
   parsePieceRequest,
@@ -106,6 +107,52 @@ test("skips the email when mail isn't configured", async () => {
     env,
     parsePieceRequest(form(valid)).values,
     { created: true, customerId: "gid://1" },
+    async () => {
+      throw new Error("should not fetch");
+    },
+  );
+  assert.equal(r.sent, false);
+});
+
+test("emails the owner the whole submission when saving fails", async () => {
+  const calls = [];
+  const f = async (url, init) => {
+    calls.push({ url, init });
+    return { ok: true };
+  };
+  const { values } = parsePieceRequest(
+    form({ ...valid, details: "Need it by March" }),
+  );
+  const r = await notifyFailedPieceRequest(
+    {
+      ...env,
+      RESEND_API_KEY: "re_x",
+      PO_FROM_EMAIL: "Shop <shop@x.com>",
+      PO_CC_EMAIL: "owner@x.com",
+    },
+    values,
+    new Error("Customer intake is not configured.\nsecond line"),
+    f,
+  );
+  assert.equal(r.sent, true);
+  const body = JSON.parse(calls[0].init.body);
+  assert.deepEqual(body.to, ["owner@x.com"]);
+  assert.equal(body.reply_to, "ada@example.com");
+  assert.match(body.subject, /^Piece request NOT saved: Warwick/);
+  assert.match(body.text, /Ada Lee <ada@example\.com>/);
+  assert.match(body.text, /Configuration: Queen/);
+  assert.match(body.text, /Notes: Need it by March/);
+  assert.match(
+    body.text,
+    /Why it failed: Customer intake is not configured\. second line/,
+  );
+});
+
+test("skips the failure email when mail isn't configured", async () => {
+  const r = await notifyFailedPieceRequest(
+    env,
+    parsePieceRequest(form(valid)).values,
+    new Error("boom"),
     async () => {
       throw new Error("should not fetch");
     },
