@@ -1,6 +1,6 @@
 # ADR-0014: A project advisor for loose ends, workflow fixes and a shared vocabulary
 
-**Status:** Proposed. Option E, the vocabulary and register table, was built on 2026-12-14 at the owner's request ([`docs/vocabulary.md`](../vocabulary.md)); nothing else here is built. It lays out the options and a recommended order so the owner can pick.
+**Status:** Proposed. Options E and A were built at the owner's request: the vocabulary and register table on 2026-12-14 ([`docs/vocabulary.md`](../vocabulary.md)) and the loose-ends script on 2026-12-15 (`npm run loose-ends`, `scripts/loose-ends.mjs`). Options B, C, D and F are not built. It lays out the options and a recommended order so the owner can pick.
 **Date:** 2026-12-14
 **Decider:** Rob LaRow (owner)
 **Builds on:** ADR-0008 (Ops Hub context publisher), ADR-0013 (idea intake and PR lifecycle). Related: `docs/tech-debt-2026-10.md`, `docs/session-handoff-2026-12-07.md`, the `healthcheck` skill.
@@ -15,7 +15,7 @@ The project runs on many short agent sessions. Each one finishes its task and le
 | F2 | Four of thirteen ADRs are still Proposed (0001, 0002, 0005, 0006), some since October, with no date by which they are decided or dropped. | `docs/adr/` status lines |
 | F3 | The debt register's Dec 10 hub copy lists 21 open or mitigated items. Nine wait on the owner and five are marked as doable by an agent without a decision; all five were still open in that copy (not re-checked against the code on Dec 14). | hub source `debt-register`, "What an agent can do without a decision" |
 | F4 | Seven of the thirteen Ops Hub sources have a seed summary and no published document. Four of them are owner dailies last dated Nov 12. | `list_context`, 2026-12-14 |
-| F5 | The owner's to-do list has no settled home. A To-dos tab was built and reverted. | #324, reverted in #326 |
+| F5 | The owner's to-do list had no settled home when this was written: a To-dos tab was built and reverted. **Update 2026-12-15:** the tab was reapplied in #332 as the owner-only `rob-todos` hub source, republished twice a day by a scheduled Claude task. That task already does part of option D for owner items. | #324, reverted in #326, reapplied in #332 |
 | F6 | The same thing has several names, and one name means several things. "Held", "Draft", "Unlisted", "being refreshed" and `request-only` overlap. "Wave", "batch" and "release" overlap. "Ops Hub" means the `/ops` app, the "OPS HUB MCP" Shopify app, the Ops Hub MCP connector and the local `ops-dashboard` server. Sessions re-derive these each time, and one hub revision reported channel facts wrongly before correcting itself. | `CLAUDE.md`; hub source `catalog-todos`, "Channels (corrected later on Dec 11)" |
 | F7 | Parallel sessions can open and merge their own PRs with no roster (tech debt #22), so two sessions can pick up the same loose end. | `docs/tech-debt-2026-10.md` #22 |
 | F8 | `CLAUDE.md` carries state (counts, dates, token details) alongside rules, so it goes stale and every session pays to read it. | `CLAUDE.md` Store, Admin API Access |
@@ -101,6 +101,6 @@ Limits that apply to every option: the advisor reads and recommends. It never me
 
 1. Where should the brief land: chat only, the Ops Hub, or both?
 2. Weekly, or only when asked?
-3. Should the owner's own to-do list (F5) be a section of the brief, or stay separate?
+3. The owner's to-do list now has its own scheduled task and hub source (`rob-todos`, F5). Should the advisor brief feed that list, or stay separate?
 4. Which of the seven empty hub sources (F4) should be withdrawn?
 5. Is `docs/vocabulary.md` the right home, or should the terms live in `CLAUDE.md`?

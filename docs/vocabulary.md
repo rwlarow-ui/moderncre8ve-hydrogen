@@ -4,7 +4,7 @@ What the project's words mean, and where each list of open work lives. Proposed 
 
 **The rule:** a fact has one home. Everywhere else links to it. If two places disagree, the home named here wins, and the other place gets fixed.
 
-Checked against the repo and the Ops Hub on 2026-12-14. When a term or a register changes, change this file in the same PR.
+Checked against the repo and the Ops Hub on 2026-12-14, and against `main` after #332 on 2026-12-15. When a term or a register changes, change this file in the same PR. `npm run loose-ends` reads the register table below and reports each home's last change; `npm run test:loose-ends` fails if a path named here does not exist.
 
 ## 1. Terms
 
@@ -71,7 +71,7 @@ Hub documents:
 
 | Term | Meaning | Home |
 |---|---|---|
-| **Section** | One of six tabs a source belongs to: `daily`, `catalog`, `marketing`, `sales`, `tech`, `brand`. | `OPS_SECTIONS` in `app/utils/ops-sources.server.js` |
+| **Section** | One of seven tabs a source belongs to: `todos`, `daily`, `catalog`, `marketing`, `sales`, `tech`, `brand`. | `OPS_SECTIONS` in `app/utils/ops-sources.server.js` |
 | **Source** | A registered document slot with a fixed id, such as `debt-register`. | `app/utils/ops-sources.server.js` |
 | **Seed** | The dated summary a source starts with. A source with only a seed has no published document. | Same file |
 | **Revision** | The version number of a source's published document. Publishing needs the current one. | Ops Supabase, read with `list_context` |
@@ -99,6 +99,7 @@ Every list of open work, and its home. "Hub copy" is the Ops Hub source that sum
 
 | Register | Tracks | Home | Hub copy | Updated |
 |---|---|---|---|---|
+| Owner to-dos | What needs the owner: PRs to approve, steps only the owner can do, decisions waiting | The Claude Doc "Ops Hub to-dos: what needs Rob", shown at `/ops/todos` (`docs/ops-hub-setup.md` → Rob's to-dos tab) | `rob-todos` (owner only) | Twice a day by a scheduled Claude task |
 | Tech debt | Scored debt items and the remediation steps | `docs/tech-debt-2026-10.md` | `debt-register` | When an item is added, changes state or is resolved |
 | Catalog rollout | The 60 entries, approvals, batches | `docs/catalog-rollout-2026-11/register.json` (`register.csv` is generated; do not edit it) | `catalog-todos`, `wave-2-push-plan` | With every release or disposition change; then run `node scripts/build-held-products.mjs` |
 | Decisions | What was decided and what is pending | `docs/adr/`, one status line per ADR | none | When the decision or its pending work changes |
@@ -117,7 +118,7 @@ Every list of open work, and its home. "Hub copy" is the Ops Hub source that sum
 
 ### Gaps
 
-- **The owner's to-do list has no home.** Owner items are spread across `catalog-todos`, the tech debt register's "What needs the owner" and handoff docs. A hub tab for it was built and reverted (#324, #326). ADR-0014 asks where it should live.
+- **Owner items are still repeated outside their home.** The owner's to-do list got a home on 2026-12-14 (`rob-todos`, #332). `catalog-todos` and the tech debt register's "What needs the owner" still carry their own owner lists; under the one-home rule they should link to it.
 - **`CLAUDE.md` holds state as well as rules** (product counts, dates, token details). Under the one-home rule that state belongs in the register that owns it. It has not been moved.
 - **Seven hub sources have only a seed:** `catalog-cleanup`, `december-calendar`, `daily-dashboard`, `daybook`, `brief-2026-11-12`, `brief-2026-11-01`, `replacing-weaverse`.
 - **The homes for SEO and the design system were not confirmed** beyond the paths above.
