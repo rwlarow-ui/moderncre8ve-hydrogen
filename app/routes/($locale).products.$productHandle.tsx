@@ -314,9 +314,6 @@ export default function Product() {
 
   return (
     <>
-      {/* SEO fallback H1 — visually hidden but ensures every product page
-          has an H1 tag even if the page composition doesn't render one. */}
-      <h1 className="sr-only">{product.title}</h1>
       <PageContent pageData={pageData} />
       {selectedVariant && (
         <Analytics.ProductView

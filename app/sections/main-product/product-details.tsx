@@ -3,6 +3,7 @@ import * as Accordion from "@radix-ui/react-accordion";
 import clsx from "clsx";
 import { Link, useLoaderData } from "react-router";
 import type { loader as productLoader } from "~/routes/($locale).products.$productHandle";
+import { demoteHeadingOnes } from "~/utils/description-html";
 import { parseProductDimensions } from "~/utils/product-dimensions";
 import { type ProductSpec, parseProductSpecs } from "~/utils/product-specs";
 
@@ -60,7 +61,10 @@ export function ProductDetails({
       },
     (descriptionHtml || description) && {
       title: "Description",
-      content: descriptionHtml || formatPlainTextAsHtml(description),
+      // The page title is the only H1; pasted description H1s become H2s.
+      content: descriptionHtml
+        ? demoteHeadingOnes(descriptionHtml)
+        : formatPlainTextAsHtml(description),
     },
     specs.length > 0 && {
       title: "Specifications",

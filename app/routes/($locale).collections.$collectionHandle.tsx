@@ -169,10 +169,6 @@ export default function Collection() {
   const { collection, pageData } = useLoaderData<typeof loader>();
   return (
     <>
-      {/* SEO fallback H1 — visually hidden but ensures every collection page
-          has an H1 tag even if the page composition doesn't render one.
-          Uses sr-only so it doesn't affect visual layout. */}
-      <h1 className="sr-only">{collection.title}</h1>
       <PageContent pageData={pageData} />
       <Analytics.CollectionView
         data={{
