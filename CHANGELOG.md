@@ -6,6 +6,10 @@
 
 ## Unreleased
 
+### Request this piece: email the owner when a request can't be saved
+- When saving a piece request to Shopify fails (for example, no ops Admin API token on the server), the customer was told to email info@ and the request was lost except for a server log line. `/api/piece-request` now also emails the owner the whole submission (name, email, piece, configuration, price, ZIP, notes) and why it failed, replyable to the customer (`notifyFailedPieceRequest` in `app/utils/piece-request.server.js`). It runs off the response path and never changes what the customer sees.
+- Same recipient and settings as the normal alert (`PIECE_REQUEST_NOTIFY_EMAIL`, else `TRADE_NOTIFY_EMAIL` or `PO_CC_EMAIL`, plus `RESEND_API_KEY` and `PO_FROM_EMAIL`). Until those are set on Oxygen it sends nothing, as before.
+
 ### Ops: a To-dos tab for Rob's checklist
 - New owner-only `/ops/todos` tab, second in the nav, showing the `rob-todos` source: the Claude Doc checklist from the December 13 hand-off. A scheduled Claude task republishes it twice a day, so it counts as out of date after one day.
 - **Run `scripts/sql/ops-hub-sources.sql` before deploying**: it adds `rob-todos` to the database's source allowlist. A new test checks every source ID is in that file.
