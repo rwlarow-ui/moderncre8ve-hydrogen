@@ -4,6 +4,7 @@ import type { SectionProps } from "~/components/section";
 import { Section } from "~/components/section";
 import { createSchema } from "~/page-builder";
 import { collectionSeoDescriptions } from "~/utils/collection-seo-descriptions";
+import { demoteHeadingOnes } from "~/utils/description-html";
 
 interface CollectionSeoBlockProps extends SectionProps {
   showHeading: boolean;
@@ -118,7 +119,8 @@ function toRenderableHtml(content: string) {
   }
 
   if (/<[a-z][\s\S]*>/i.test(trimmed)) {
-    return trimmed;
+    // The collection title is the page's only H1.
+    return demoteHeadingOnes(trimmed);
   }
 
   return trimmed

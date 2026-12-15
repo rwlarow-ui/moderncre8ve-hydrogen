@@ -28,6 +28,8 @@
     "test:relations": "node --test tests/product-relations.test.mjs",
     "catalog:rollout": "node scripts/catalog-rollout.mjs",
     "loose-ends": "node scripts/loose-ends.mjs",
+    "test:description-html": "node --test tests/description-html.test.mjs",
+    "test:page-indexing": "node --test tests/page-indexing.test.mjs",
     "test:loose-ends": "node --test tests/loose-ends.test.mjs",
     "test:ga4": "node --test tests/ga4-items.test.mjs",
     "test:catalog-rollout": "node --test tests/catalog-rollout.test.mjs",
@@ -126,6 +128,6 @@
     "@esbuild/linux-x64": "0.25.8"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18.0"
   }
 }
