@@ -1,5 +1,6 @@
 /** Initial context is dated, not a claim of current artifact contents. */
 export const OPS_SECTIONS = [
+  "todos",
   "daily",
   "catalog",
   "marketing",
@@ -26,7 +27,7 @@ const source = (
   visibility,
   status,
   freshnessDays:
-    section === "daily"
+    section === "daily" || section === "todos"
       ? 1
       : section === "catalog"
         ? 3
@@ -37,6 +38,15 @@ const source = (
             : 7,
 });
 export const OPS_SOURCES = [
+  source(
+    "rob-todos",
+    "todos",
+    "Rob’s to-dos",
+    "Hrzg53T6XdHe8XdTCwayXU",
+    "2026-12-13",
+    "Ops Hub checklist from the December 13 hand-off: PRs to approve, the secret steps only Rob can do (request form token, PO email sender, ChatGPT hub retirement) in order, and the decisions waiting on him. Republished twice a day by a scheduled Claude task.",
+    "owner",
+  ),
   source(
     "catalog-todos",
     "catalog",
