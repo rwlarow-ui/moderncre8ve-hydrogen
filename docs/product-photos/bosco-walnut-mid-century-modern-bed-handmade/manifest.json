@@ -1,0 +1,459 @@
+{
+  "schema": 1,
+  "handle": "bosco-walnut-mid-century-modern-bed-handmade",
+  "productId": "gid://shopify/Product/4271528132",
+  "title": "The Bosco: Walnut Mid Century Modern Bed",
+  "status": "ACTIVE",
+  "protected": false,
+  "capturedAt": "2026-12-14T22:10:10.123Z",
+  "hero": {
+    "size": 2560,
+    "background": "#FFFFFF"
+  },
+  "images": [
+    {
+      "mediaId": "gid://shopify/MediaImage/47919550562603",
+      "position": 1,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/bosco-bed-walnut-01.png?v=1797286168",
+      "width": 2560,
+      "height": 2560,
+      "alt": "Solid walnut platform bed with a slanted headboard and angled legs, front view on a white background",
+      "kind": "hero-cutout",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": {
+        "file": "out/bosco-bed-walnut-01.png",
+        "width": 2560,
+        "height": 2560,
+        "source": "cutout",
+        "original": {
+          "store": "owner-upload",
+          "name": "IMG_1120.jpg",
+          "width": 5131,
+          "height": 3235
+        },
+        "settings": {
+          "cutout": "rembg isnet-general-use mask, run locally; nightstands and props masked out by hand; bed scaled down from the 5131 px original, not enlarged"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "product",
+          "meanDiff": 2.85,
+          "note": "source photo cropped to the cutout and resized to the product box, compared inside the mask"
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47919550562603",
+        "publishedAt": "2026-12-14T22:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/34142608720171",
+        "alsoRemovedMediaId": "gid://shopify/MediaImage/42901462024491"
+      },
+      "actions": [
+        {
+          "action": "classify",
+          "reason": "look at the image and set kind"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/Model3d/34896775020843",
+      "position": 2,
+      "contentType": "MODEL_3D",
+      "url": null,
+      "width": null,
+      "height": null,
+      "alt": "",
+      "kind": "video",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/39368945893675",
+      "position": 3,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/Bosco_walnut_142039_5_0ea815a1-4e97-4cd4-a0ad-338e4c974e31.png?v=1722695862",
+      "width": 4096,
+      "height": 4096,
+      "alt": "The Bosco: Walnut Mid Century Modern Bed with walnut wood frame, clean lines, solid headboard, surrounded by various potted plants in a stylish room setting.",
+      "kind": "generated-scene",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Looks like a 3D render or generated room, judged from the picture only; owner to confirm.",
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "owner-review",
+          "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/34857228763435",
+      "position": 4,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/3_9afb4061-a536-4bd7-bf02-8278cbdda242.jpg?v=1722695878",
+      "width": 4096,
+      "height": 3080,
+      "alt": "The Bosco: Handcrafted Walnut Bed, Mid Century Modern Style",
+      "kind": "generated-scene",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Looks like a 3D render or generated room, judged from the picture only; owner to confirm.",
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "owner-review",
+          "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/39368831500587",
+      "position": 5,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/5_25d19493-aead-4da7-98cc-024a8e1e8912.png?v=1722694302",
+      "width": 3840,
+      "height": 2160,
+      "alt": "The Bosco: Walnut Mid Century Modern Bed showcasing its sturdy walnut frame, sleek headboard, and precision craftsmanship, embodying modern design and timeless elegance.",
+      "kind": "generated-scene",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Looks like a 3D render or generated room, judged from the picture only; owner to confirm.",
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "owner-review",
+          "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/34857228796203",
+      "position": 6,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/2_76cf314f-4e86-49f7-8502-879dc6f68780.jpg?v=1722695878",
+      "width": 4096,
+      "height": 3080,
+      "alt": "Handmade Perfection: The Bosco Walnut Bed for Mid Century Lovers",
+      "kind": "generated-scene",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Looks like a 3D render or generated room, judged from the picture only; owner to confirm.",
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "owner-review",
+          "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468790362214",
+      "position": 7,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_1087-sw.jpg?v=1722695878",
+      "width": 4988,
+      "height": 3583,
+      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Bed-Moderncre8ve",
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: keyword template"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/34857228697899",
+      "position": 8,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/5.jpg?v=1722695878",
+      "width": 4096,
+      "height": 3080,
+      "alt": "Elevate Bedroom Aesthetics with The Bosco Walnut Mid Century Bed",
+      "kind": "generated-scene",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Looks like a 3D render or generated room, judged from the picture only; owner to confirm.",
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "owner-review",
+          "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468792819814",
+      "position": 9,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_1112-sw.jpg?v=1722695878",
+      "width": 3235,
+      "height": 5131,
+      "alt": "The Bosco: Crafted Walnut Bed Blends Mid Century Modern Elegance",
+      "kind": "detail",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/34857228730667",
+      "position": 10,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/4_1f016e76-5b21-4553-95f9-f7cb63e312fb.jpg?v=1722695878",
+      "width": 4096,
+      "height": 3080,
+      "alt": "The Bosco: Walnut Mid Century Modern Bed Moderncre8ve",
+      "kind": "generated-scene",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Looks like a 3D render or generated room, judged from the picture only; owner to confirm.",
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "owner-review",
+          "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: product title only"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/34857228828971",
+      "position": 11,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/1_b0e5f0d6-eda6-4f76-ac59-54f5eb1317a5.jpg?v=1722695878",
+      "width": 4096,
+      "height": 3080,
+      "alt": "The Bosco: Walnut Mid Century Modern Bed Moderncre8ve",
+      "kind": "generated-scene",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Looks like a 3D render or generated room, judged from the picture only; owner to confirm.",
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "owner-review",
+          "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
+        },
+        {
+          "action": "rewrite-alt",
+          "reason": "alt text: product title only"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468792033382",
+      "position": 12,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_1108-sw.jpg?v=1722695878",
+      "width": 5131,
+      "height": 3235,
+      "alt": "Walnut Dream: The Bosco Mid Century Modern Handcrafted Bed",
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468790755430",
+      "position": 13,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_1101-sw.jpg?v=1722695878",
+      "width": 4475,
+      "height": 3540,
+      "alt": "Luxurious Handcrafted Walnut Bed: The Bosco Mid Century Modern",
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20469246001254",
+      "position": 14,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/maplebosco-2-sw.jpg?v=1722695878",
+      "width": 4215,
+      "height": 3006,
+      "alt": "Timeless Charm: The Bosco Walnut Bed with Mid Century Design",
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20468794327142",
+      "position": 15,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_1120-sw.jpg?v=1722695878",
+      "width": 5131,
+      "height": 3235,
+      "alt": "Iconic Walnut Mid Century Bed: The Bosco Handcrafted Masterpiece",
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20469246918758",
+      "position": 16,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/maplebosco-5-sw.jpg?v=1722695878",
+      "width": 3615,
+      "height": 3251,
+      "alt": "Artisanal Craftsmanship: Handmade Walnut Bed with Mid Century Flair",
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/20469247869030",
+      "position": 17,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/maplebosco-sw.jpg?v=1722695878",
+      "width": 2719,
+      "height": 2524,
+      "alt": "Walnut Elegance Redefined: The Bosco Handcrafted Bed",
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/39368949956907",
+      "position": 18,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/Bosco_Cherry_142039_5_4154e37b-e233-4577-9732-e3abbf731bb6.png?v=1722695924",
+      "width": 4096,
+      "height": 4096,
+      "alt": "The Bosco: Walnut Mid Century Modern Bed in a stylish room, featuring a walnut frame and headboard, surrounded by various potted plants for a serene ambiance.",
+      "kind": "generated-scene",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Looks like a 3D render or generated room, judged from the picture only; owner to confirm.",
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "owner-review",
+          "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/39401476784427",
+      "position": 19,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/1.png?v=1723053702",
+      "width": 3840,
+      "height": 2160,
+      "alt": "The Bosco: Walnut Mid Century Modern Bed showcasing a sleek wooden frame and headboard, highlighting its craftsmanship and contemporary design.",
+      "kind": "generated-scene",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Looks like a 3D render or generated room, judged from the picture only; owner to confirm.",
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "owner-review",
+          "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/39401483436331",
+      "position": 20,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/1_072c7100-5fa4-4e2b-9982-35a2d34fd31f.png?v=1723053746",
+      "width": 3840,
+      "height": 2160,
+      "alt": "The Bosco: Walnut Mid Century Modern Bed with a solid walnut headboard and precise joinery, showcasing exceptional craftsmanship and contemporary design.",
+      "kind": "generated-scene",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Looks like a 3D render or generated room, judged from the picture only; owner to confirm.",
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "owner-review",
+          "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
+        }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/39612792373547",
+      "position": 21,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/walnut_bd3ee383-4129-460c-9c11-32515c0f5521.png?v=1724946473",
+      "width": 3840,
+      "height": 2160,
+      "alt": "The Bosco: Walnut Mid Century Modern Bed showcasing a sleek wooden frame with a solid walnut headboard and sturdy leg structure.",
+      "kind": "generated-scene",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Looks like a 3D render or generated room, judged from the picture only; owner to confirm.",
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "owner-review",
+          "reason": "generated scene: keep, drop, or replace with a real-cutout composite"
+        }
+      ]
+    }
+  ],
+  "additions": [],
+  "approvals": {
+    "spend": null,
+    "publish": {
+      "by": "owner",
+      "at": "2026-12-14T22:00:00Z",
+      "note": "Asked: \"Should I publish this cutout as the Bosco bed's first image, replacing the 1080 px hero?\" Owner: \"Publish Bosco hero\". Covers the hero only; the other images are unchanged. Later the owner said \"Remove old hero copy\": the second copy of the old 1080 px cutout (last image) left the gallery and stays in Shopify Files."
+    },
+    "protected": null
+  },
+  "productActions": []
+}
