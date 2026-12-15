@@ -1,6 +1,6 @@
 # ADR-0014: A project advisor for loose ends, workflow fixes and a shared vocabulary
 
-**Status:** Proposed. Options E and A were built at the owner's request: the vocabulary and register table on 2026-12-14 ([`docs/vocabulary.md`](../vocabulary.md)) and the loose-ends script on 2026-12-15 (`npm run loose-ends`, `scripts/loose-ends.mjs`). Options B, C, D and F are not built. It lays out the options and a recommended order so the owner can pick.
+**Status:** Proposed. Options E, A and B were built at the owner's request: the vocabulary and register table on 2026-12-14 ([`docs/vocabulary.md`](../vocabulary.md)) and the loose-ends script on 2026-12-15 (`npm run loose-ends`, `scripts/loose-ends.mjs`) and the `advisor` skill the same day (`.claude/skills/advisor/`). Options C, D and F are not built; D waits on the owner judging two manual briefs. It lays out the options and a recommended order so the owner can pick.
 **Date:** 2026-12-14
 **Decider:** Rob LaRow (owner)
 **Builds on:** ADR-0008 (Ops Hub context publisher), ADR-0013 (idea intake and PR lifecycle). Related: `docs/tech-debt-2026-10.md`, `docs/session-handoff-2026-12-07.md`, the `healthcheck` skill.
