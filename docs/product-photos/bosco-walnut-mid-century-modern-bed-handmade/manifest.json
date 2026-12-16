@@ -5,7 +5,7 @@
   "title": "The Bosco: Walnut Mid Century Modern Bed",
   "status": "ACTIVE",
   "protected": false,
-  "capturedAt": "2026-12-14T22:10:10.123Z",
+  "capturedAt": "2026-12-16T12:34:23.411Z",
   "hero": {
     "size": 2560,
     "background": "#FFFFFF"
@@ -49,12 +49,7 @@
         "replacedMediaId": "gid://shopify/MediaImage/34142608720171",
         "alsoRemovedMediaId": "gid://shopify/MediaImage/42901462024491"
       },
-      "actions": [
-        {
-          "action": "classify",
-          "reason": "look at the image and set kind"
-        }
-      ]
+      "actions": []
     },
     {
       "mediaId": "gid://shopify/Model3d/34896775020843",
@@ -168,14 +163,31 @@
       "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
+      "proposedAlt": "Walnut platform bed with a low headboard and white bedding, between two walnut nightstands",
+      "result": {
+        "file": "out/bosco-bed-walnut-07-centred.jpg",
+        "width": 2560,
+        "height": 1706,
+        "source": "crop",
+        "settings": {
+          "crop": "[0, 424, 4739, 3583] (left, top, right, bottom of the 4988 x 3583 image): 3:2 with the bed centred",
+          "resize": "2560 wide, Lanczos, JPEG quality 90",
+          "fill": 0.8,
+          "offset": [
+            -0.004,
+            0.071
+          ]
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 0.39,
+          "maxBlockDiff": 3,
+          "colorShift": 0.01,
+          "saturationShift": 0.21
         }
-      ]
+      },
+      "actions": []
     },
     {
       "mediaId": "gid://shopify/MediaImage/34857228697899",
@@ -209,7 +221,7 @@
       "kind": "detail",
       "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Detail shot: not centred.",
       "proposedAlt": null,
       "result": null,
       "actions": []
@@ -276,8 +288,30 @@
       "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": null,
-      "result": null,
+      "proposedAlt": "Walnut platform bed with a slanted headboard, front view, with a walnut nightstand on each side",
+      "result": {
+        "file": "out/bosco-bed-walnut-12-centred.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "crop",
+        "settings": {
+          "crop": "[114, 0, 4966, 3235] (left, top, right, bottom of the 5131 x 3235 image): 3:2 with the bed centred",
+          "resize": "2560 wide, Lanczos, JPEG quality 90",
+          "fill": 0.875,
+          "offset": [
+            0,
+            0.034
+          ]
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 0.4,
+          "maxBlockDiff": 2,
+          "colorShift": 0,
+          "saturationShift": 0.05
+        }
+      },
       "actions": []
     },
     {
@@ -292,8 +326,30 @@
       "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": null,
-      "result": null,
+      "proposedAlt": "Walnut platform bed at a three-quarter angle, with two walnut nightstands beside the headboard",
+      "result": {
+        "file": "out/bosco-bed-walnut-13-centred.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "crop",
+        "settings": {
+          "crop": "[436, 847, 4475, 3540] (left, top, right, bottom of the 4475 x 3540 image): 3:2 with the bed centred",
+          "resize": "2560 wide, Lanczos, JPEG quality 90",
+          "fill": 0.8,
+          "offset": [
+            0.047,
+            0.042
+          ]
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 0.36,
+          "maxBlockDiff": 2,
+          "colorShift": 0.01,
+          "saturationShift": 0.13
+        }
+      },
       "actions": []
     },
     {
@@ -307,7 +363,7 @@
       "kind": "studio",
       "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Left uncropped: the bed sits too low in the frame to centre at 3:2.",
       "proposedAlt": null,
       "result": null,
       "actions": []
@@ -323,7 +379,7 @@
       "kind": "studio",
       "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Left uncropped: the bed fills the frame edge to edge.",
       "proposedAlt": null,
       "result": null,
       "actions": []
@@ -340,8 +396,30 @@
       "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": null,
-      "result": null,
+      "proposedAlt": "Maple platform bed frame without a mattress, showing the slats, on a blue floor",
+      "result": {
+        "file": "out/bosco-bed-maple-16-centred.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "crop",
+        "settings": {
+          "crop": "[0, 841, 3615, 3251] (left, top, right, bottom of the 3615 x 3251 image): 3:2 with the bed centred",
+          "resize": "2560 wide, Lanczos, JPEG quality 90",
+          "fill": 0.893,
+          "offset": [
+            0.009,
+            0.038
+          ]
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 0.49,
+          "maxBlockDiff": 1,
+          "colorShift": 0.01,
+          "saturationShift": 0.17
+        }
+      },
       "actions": []
     },
     {
@@ -355,7 +433,7 @@
       "kind": "studio",
       "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Left uncropped: the bed fills the frame edge to edge.",
       "proposedAlt": null,
       "result": null,
       "actions": []
