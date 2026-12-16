@@ -5,248 +5,25 @@
   "title": "The Santa Monica Bench - Modern Walnut Bench",
   "status": "ACTIVE",
   "protected": false,
-  "capturedAt": "2026-12-15T10:59:02.825Z",
+  "capturedAt": "2026-12-15T13:14:10.155Z",
   "hero": {
     "size": 2560,
     "background": "#FFFFFF"
   },
   "images": [
     {
-      "mediaId": "gid://shopify/MediaImage/34807738827051",
+      "mediaId": "gid://shopify/MediaImage/47935309513003",
       "position": 1,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/SantaMonicaBench_38b7dae1-a825-4bed-b803-988d15408654.png?v=1693577573",
-      "width": 1080,
-      "height": 1080,
-      "alt": "The Santa Monica Bench - Modern Walnut Bench Moderncre8ve",
-      "kind": "hero-cutout",
-      "watermark": false,
-      "duplicateOf": null,
-      "note": "Leaves the gallery: 1080 px hero, replaced by the new 2560 px cutout.",
-      "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "normalize-hero",
-          "reason": "1080 x 1080, hero standard is 2560 x 2560 on white"
-        },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: product title only"
-        }
-      ]
-    },
-    {
-      "mediaId": "gid://shopify/MediaImage/34807435591979",
-      "position": 2,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/SantaMonicaBench.jpg?v=1693577565",
-      "width": 1080,
-      "height": 1080,
-      "alt": "Santa Monica Bench - Modern Walnut Bench Moderncre8ve",
-      "kind": "hero-cutout",
-      "watermark": false,
-      "duplicateOf": 1,
-      "note": "Leaves the gallery: copy of the 1080 px hero.",
-      "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "normalize-hero",
-          "reason": "1080 x 1080, hero standard is 2560 x 2560 on white"
-        },
-        {
-          "action": "owner-review",
-          "reason": "near-duplicate of image 1: keep one"
-        }
-      ]
-    },
-    {
-      "mediaId": "gid://shopify/MediaImage/34807435624747",
-      "position": 3,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/IMG_1378_516c4bc8-68c5-4628-be72-c1872fe6113f.webp?v=1693577565",
-      "width": 2095,
-      "height": 1140,
-      "alt": "Santa Monica Bench - Modern Walnut Bench Moderncre8ve",
-      "kind": "studio",
-      "watermark": false,
-      "duplicateOf": null,
-      "note": "Stays as image 2. Walnut variant image for all four sizes.",
-      "proposedAlt": "Walnut bench with tapered legs, front view on a white floor against a white brick wall",
-      "result": null,
-      "actions": []
-    },
-    {
-      "mediaId": "gid://shopify/MediaImage/34807619584299",
-      "position": 4,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/il_fullxfull.3435894986_2q62_da725079-d4e9-444a-adcf-aeb31189b276.jpg?v=1693577565",
-      "width": 1430,
-      "height": 1140,
-      "alt": "The Santa Monica Bench - Modern Walnut Bench Moderncre8ve",
-      "kind": "room",
-      "watermark": false,
-      "duplicateOf": null,
-      "note": "Stays. Under the 1600 px minimum (1430 x 1140); no larger original found in Drive. It is the maple variant image but shows a walnut bench; no maple photo exists.",
-      "proposedAlt": "Walnut bench on a patterned kilim rug beside a plant stand, with a framed print and a clock on the white brick wall",
-      "result": null,
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 1430 px, minimum is 1600"
-        }
-      ]
-    },
-    {
-      "mediaId": "gid://shopify/MediaImage/34807619617067",
-      "position": 5,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/il_fullxfull.3435895016_sfqf_f27f76a0-325b-49ae-8479-86a8d0e9b029.jpg?v=1693577565",
-      "width": 1793,
-      "height": 1140,
-      "alt": "The Santa Monica Bench - Modern Walnut Bench Moderncre8ve",
-      "kind": "room",
-      "watermark": false,
-      "duplicateOf": null,
-      "note": "Stays. No larger original found in Drive.",
-      "proposedAlt": "Walnut bench on a patterned kilim rug, front view, with a plant on a wooden stand to the left",
-      "result": null,
-      "actions": []
-    },
-    {
-      "mediaId": "gid://shopify/MediaImage/34807619649835",
-      "position": 6,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/il_fullxfull.3435895096_sjvp_ecc8c5dc-6517-40d2-8910-bf6abe0afc5c.jpg?v=1693577565",
-      "width": 1699,
-      "height": 1140,
-      "alt": "The Santa Monica Bench - Modern Walnut Bench Moderncre8ve",
-      "kind": "studio",
-      "watermark": false,
-      "duplicateOf": null,
-      "note": "Stays. No larger original found in Drive.",
-      "proposedAlt": "Walnut bench on a white floor below a framed print, a wall clock and an orange tassel",
-      "result": null,
-      "actions": []
-    },
-    {
-      "mediaId": "gid://shopify/MediaImage/34807619682603",
-      "position": 7,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/il_fullxfull.3435895114_a9qd_77ad2287-9139-4060-8d49-07a3ca0063f3.jpg?v=1693577565",
-      "width": 2095,
-      "height": 1140,
-      "alt": "The Santa Monica Bench - Modern Walnut Bench Moderncre8ve",
-      "kind": "studio",
-      "watermark": false,
-      "duplicateOf": 3,
-      "note": "Leaves the gallery: duplicate of the front view.",
-      "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "owner-review",
-          "reason": "near-duplicate of image 3: keep one"
-        },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: product title only"
-        }
-      ]
-    },
-    {
-      "mediaId": "gid://shopify/MediaImage/34807619715371",
-      "position": 8,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/il_fullxfull.3435895118_8x65_d9de5239-b844-4542-afbd-bd7f853ff483.jpg?v=1693577565",
-      "width": 1600,
-      "height": 1140,
-      "alt": "The Santa Monica Bench - Modern Walnut Bench Moderncre8ve",
-      "kind": "studio",
-      "watermark": false,
-      "duplicateOf": null,
-      "note": "Stays. No larger original found in Drive.",
-      "proposedAlt": "Walnut bench seen from slightly above on a white floor, with a framed print on the wall behind",
-      "result": null,
-      "actions": []
-    },
-    {
-      "mediaId": "gid://shopify/MediaImage/34807619748139",
-      "position": 9,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/il_fullxfull.3435895144_9ndg_9a249185-5d81-4e2c-902a-a2b4af7d7086.jpg?v=1693577565",
-      "width": 2285,
-      "height": 1140,
-      "alt": "The Santa Monica Bench - Modern Walnut Bench Moderncre8ve",
-      "kind": "room",
-      "watermark": false,
-      "duplicateOf": null,
-      "note": "Stays. No larger original found in Drive.",
-      "proposedAlt": "Walnut bench on a patterned kilim rug next to a plant stand, wide view",
-      "result": null,
-      "actions": []
-    },
-    {
-      "mediaId": "gid://shopify/MediaImage/34807619780907",
-      "position": 10,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/IMG_1378_3c7023df-ff81-4a00-b4f9-849d37a6a543.webp?v=1693577565",
-      "width": 2095,
-      "height": 1140,
-      "alt": "The Santa Monica Bench - Modern Walnut Bench Moderncre8ve",
-      "kind": "studio",
-      "watermark": false,
-      "duplicateOf": 3,
-      "note": "Leaves the gallery: duplicate of the front view.",
-      "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "owner-review",
-          "reason": "near-duplicate of image 3: keep one"
-        },
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: product title only"
-        }
-      ]
-    },
-    {
-      "mediaId": "gid://shopify/MediaImage/42901462122795",
-      "position": 11,
-      "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/copy-of-santa-monica-bench-modern-walnut-bench_d5090e83-da58-4c74-b701-17da88e672df.png?v=1771124697",
-      "width": 1080,
-      "height": 1080,
-      "alt": "Copy Of Santa Monica Bench Modern Walnut Bench - background removed product photo",
-      "kind": "hero-cutout",
-      "watermark": false,
-      "duplicateOf": 1,
-      "note": "Leaves the gallery: copy of the 1080 px hero.",
-      "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "normalize-hero",
-          "reason": "1080 x 1080, hero standard is 2560 x 2560 on white"
-        },
-        {
-          "action": "owner-review",
-          "reason": "near-duplicate of image 1: keep one"
-        }
-      ]
-    }
-  ],
-  "additions": [
-    {
-      "kind": "hero-cutout",
-      "position": 1,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/santa-monica-bench-walnut-01.png?v=1797340333",
+      "width": 2560,
+      "height": 2560,
       "alt": "Long solid walnut bench with tapered angled legs, three-quarter view on a white background",
-      "sourceMediaId": null,
-      "note": "Three-quarter view; the far end is slightly soft in the original.",
+      "kind": "hero-cutout",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Three-quarter view; the far end is slightly soft in the original. Replaced the 1080 px hero; its two copies and the two duplicate front views also left the gallery. All five stay in Shopify Files.",
+      "proposedAlt": null,
       "result": {
         "file": "out/santa-monica-bench-walnut-01.png",
         "width": 2560,
@@ -272,15 +49,48 @@
           "colorShift": 0.86,
           "saturationShift": 1.41,
           "comparedShare": 0.093
-        }
-      }
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47935309513003",
+        "publishedAt": "2026-12-15T13:25:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/34807738827051",
+        "alsoRemovedMediaIds": [
+          "gid://shopify/MediaImage/34807435591979",
+          "gid://shopify/MediaImage/42901462122795",
+          "gid://shopify/MediaImage/34807619682603",
+          "gid://shopify/MediaImage/34807619780907"
+        ]
+      },
+      "actions": []
     },
     {
+      "mediaId": "gid://shopify/MediaImage/34807435624747",
+      "position": 2,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/IMG_1378_516c4bc8-68c5-4628-be72-c1872fe6113f.webp?v=1693577565",
+      "width": 2095,
+      "height": 1140,
+      "alt": "Walnut bench with tapered legs, front view on a white floor against a white brick wall",
       "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Walnut variant image for all four sizes. Alt text rewritten 2026-12-15 (was the product title).",
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/47935309545771",
       "position": 3,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/santa-monica-bench-walnut-02-front.jpg?v=1797340333",
+      "width": 2560,
+      "height": 1440,
       "alt": "Long walnut bench seen from the front against a white wall, with books, a terrarium and a yellow arrow sign on one end",
-      "sourceMediaId": null,
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
       "note": null,
+      "proposedAlt": null,
       "result": {
         "file": "out/santa-monica-bench-walnut-02-front.jpg",
         "width": 2560,
@@ -297,15 +107,25 @@
         "settings": {
           "crop": "[0, 27, 3696, 2106] (left, top, right, bottom of the original): 16:9 with the bench centred",
           "resize": "2560 x 1440, Lanczos, JPEG quality 90"
-        }
-      }
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47935309545771",
+        "publishedAt": "2026-12-15T13:25:00Z"
+      },
+      "actions": []
     },
     {
-      "kind": "studio",
+      "mediaId": "gid://shopify/MediaImage/47935309578539",
       "position": 4,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/santa-monica-bench-walnut-03-three-quarter.jpg?v=1797340333",
+      "width": 2560,
+      "height": 1440,
       "alt": "Long walnut bench at a three-quarter angle on a white painted floor, showing the full length of the top",
-      "sourceMediaId": null,
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
       "note": null,
+      "proposedAlt": null,
       "result": {
         "file": "out/santa-monica-bench-walnut-03-three-quarter.jpg",
         "width": 2560,
@@ -322,15 +142,25 @@
         "settings": {
           "crop": "[0, 576, 3543, 2569] (left, top, right, bottom of the original): 16:9 with the bench centred",
           "resize": "2560 x 1440, Lanczos, JPEG quality 90"
-        }
-      }
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47935309578539",
+        "publishedAt": "2026-12-15T13:25:00Z"
+      },
+      "actions": []
     },
     {
-      "kind": "studio",
+      "mediaId": "gid://shopify/MediaImage/47935309611307",
       "position": 5,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/santa-monica-bench-walnut-04-top.jpg?v=1797340333",
+      "width": 2560,
+      "height": 1848,
       "alt": "Walnut bench seen from above at an angle, showing the grain along the top",
-      "sourceMediaId": null,
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
       "note": "Not centred: the bench fills the frame corner to corner, so a centred crop would clip it.",
+      "proposedAlt": null,
       "result": {
         "file": "out/santa-monica-bench-walnut-04-top.jpg",
         "width": 2560,
@@ -346,15 +176,25 @@
         },
         "settings": {
           "resize": "2560 wide, Lanczos, JPEG quality 90"
-        }
-      }
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47935309611307",
+        "publishedAt": "2026-12-15T13:25:00Z"
+      },
+      "actions": []
     },
     {
-      "kind": "studio",
+      "mediaId": "gid://shopify/MediaImage/47935309644075",
       "position": 6,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/santa-monica-bench-walnut-05-wall-front.jpg?v=1797340333",
+      "width": 2560,
+      "height": 1440,
       "alt": "Long walnut bench from the front on a white floor, with a stack of books and a terrarium on the left end",
-      "sourceMediaId": null,
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
       "note": "The crop leaves out the framed record covers above the bench.",
+      "proposedAlt": null,
       "result": {
         "file": "out/santa-monica-bench-walnut-05-wall-front.jpg",
         "width": 2560,
@@ -371,15 +211,25 @@
         "settings": {
           "crop": "[74, 916, 3400, 2786] (left, top, right, bottom of the original): 16:9 with the bench centred",
           "resize": "2560 x 1440, Lanczos, JPEG quality 90"
-        }
-      }
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47935309644075",
+        "publishedAt": "2026-12-15T13:25:00Z"
+      },
+      "actions": []
     },
     {
-      "kind": "studio",
+      "mediaId": "gid://shopify/MediaImage/47935309676843",
       "position": 7,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/santa-monica-bench-walnut-06-wall-low.jpg?v=1797340333",
+      "width": 2560,
+      "height": 1440,
       "alt": "Long walnut bench at a low angle from one end, with its tapered legs on a white floor",
-      "sourceMediaId": null,
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
       "note": "Cropped from a tall frame; the framed record covers above are left out.",
+      "proposedAlt": null,
       "result": {
         "file": "out/santa-monica-bench-walnut-06-wall-low.jpg",
         "width": 2560,
@@ -396,13 +246,108 @@
         "settings": {
           "crop": "[0, 2297, 2848, 3899] (left, top, right, bottom of the original): 16:9 with the bench centred",
           "resize": "2560 x 1440, Lanczos, JPEG quality 90"
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47935309676843",
+        "publishedAt": "2026-12-15T13:25:00Z"
+      },
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/34807619584299",
+      "position": 8,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/il_fullxfull.3435894986_2q62_da725079-d4e9-444a-adcf-aeb31189b276.jpg?v=1693577565",
+      "width": 1430,
+      "height": 1140,
+      "alt": "Walnut bench on a patterned kilim rug beside a plant stand, with a framed print and a clock on the white brick wall",
+      "kind": "room",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "Under the 1600 px minimum (1430 x 1140); no larger original found in Drive. It is the maple variant image but shows a walnut bench; no maple photo exists. Alt text rewritten 2026-12-15 (was the product title).",
+      "proposedAlt": null,
+      "result": null,
+      "actions": [
+        {
+          "action": "upscale",
+          "factor": 2,
+          "originalFirst": true,
+          "reason": "long edge 1430 px, minimum is 1600"
         }
-      }
+      ]
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/34807619617067",
+      "position": 9,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/il_fullxfull.3435895016_sfqf_f27f76a0-325b-49ae-8479-86a8d0e9b029.jpg?v=1693577565",
+      "width": 1793,
+      "height": 1140,
+      "alt": "Walnut bench on a patterned kilim rug, front view, with a plant on a wooden stand to the left",
+      "kind": "room",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "No larger original found in Drive. Alt text rewritten 2026-12-15 (was the product title).",
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/34807619649835",
+      "position": 10,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/il_fullxfull.3435895096_sjvp_ecc8c5dc-6517-40d2-8910-bf6abe0afc5c.jpg?v=1693577565",
+      "width": 1699,
+      "height": 1140,
+      "alt": "Walnut bench on a white floor below a framed print, a wall clock and an orange tassel",
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "No larger original found in Drive. Alt text rewritten 2026-12-15 (was the product title).",
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/34807619715371",
+      "position": 11,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/il_fullxfull.3435895118_8x65_d9de5239-b844-4542-afbd-bd7f853ff483.jpg?v=1693577565",
+      "width": 1600,
+      "height": 1140,
+      "alt": "Walnut bench seen from slightly above on a white floor, with a framed print on the wall behind",
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "No larger original found in Drive. Alt text rewritten 2026-12-15 (was the product title).",
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/34807619748139",
+      "position": 12,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/il_fullxfull.3435895144_9ndg_9a249185-5d81-4e2c-902a-a2b4af7d7086.jpg?v=1693577565",
+      "width": 2285,
+      "height": 1140,
+      "alt": "Walnut bench on a patterned kilim rug next to a plant stand, wide view",
+      "kind": "room",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": "No larger original found in Drive. Alt text rewritten 2026-12-15 (was the product title).",
+      "proposedAlt": null,
+      "result": null,
+      "actions": []
     }
   ],
+  "additions": [],
   "approvals": {
     "spend": null,
-    "publish": null,
+    "publish": {
+      "by": "owner",
+      "at": "2026-12-15T11:20:00Z",
+      "note": "Asked: \"Should I publish the prepared gallery and new alt text to the Santa Monica Bench page?\" Owner: \"Publish bench gallery\". Covers the new hero, the five 2014 photos (four centred 16:9, the view from above uncropped, as the owner chose: \"centered 2014 with rest uncropped\"), the new alt text, and taking the three old hero copies and two duplicate front views out of the gallery."
+    },
     "protected": null
   },
   "productActions": []

@@ -5,7 +5,7 @@
   "title": "The Bosco: Walnut Mid Century Modern Bed",
   "status": "ACTIVE",
   "protected": false,
-  "capturedAt": "2026-12-14T22:10:10.123Z",
+  "capturedAt": "2026-12-16T13:07:22.122Z",
   "hero": {
     "size": 2560,
     "background": "#FFFFFF"
@@ -49,12 +49,7 @@
         "replacedMediaId": "gid://shopify/MediaImage/34142608720171",
         "alsoRemovedMediaId": "gid://shopify/MediaImage/42901462024491"
       },
-      "actions": [
-        {
-          "action": "classify",
-          "reason": "look at the image and set kind"
-        }
-      ]
+      "actions": []
     },
     {
       "mediaId": "gid://shopify/Model3d/34896775020843",
@@ -157,25 +152,42 @@
       ]
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468790362214",
+      "mediaId": "gid://shopify/MediaImage/47960519082283",
       "position": 7,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_1087-sw.jpg?v=1722695878",
-      "width": 4988,
-      "height": 3583,
-      "alt": "[Mid Century Furniture]-[Modern Handmade Furniture]-Bed-Moderncre8ve",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/bosco-bed-walnut-07-centred.jpg?v=1797425843",
+      "width": 2560,
+      "height": 1706,
+      "alt": "Walnut platform bed with a low headboard and white bedding, between two walnut nightstands",
       "kind": "studio",
       "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Centred 3:2 crop of the previous image in this position; the full-size file stays in Shopify Files.",
       "proposedAlt": null,
-      "result": null,
-      "actions": [
-        {
-          "action": "rewrite-alt",
-          "reason": "alt text: keyword template"
-        }
-      ]
+      "result": {
+        "file": "out/bosco-bed-walnut-07-centred.jpg",
+        "width": 2560,
+        "height": 1706,
+        "source": "crop",
+        "settings": {
+          "crop": "[0, 424, 4739, 3583] (left, top, right, bottom of the 4988 x 3583 image): 3:2 with the bed centred",
+          "resize": "2560 wide, Lanczos, JPEG quality 90",
+          "fill": 0.8,
+          "offset": [-0.004, 0.071]
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 0.39,
+          "maxBlockDiff": 3,
+          "colorShift": 0.01,
+          "saturationShift": 0.21
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47960519082283",
+        "publishedAt": "2026-12-16T13:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468790362214"
+      },
+      "actions": []
     },
     {
       "mediaId": "gid://shopify/MediaImage/34857228697899",
@@ -209,7 +221,7 @@
       "kind": "detail",
       "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Detail shot: not centred.",
       "proposedAlt": null,
       "result": null,
       "actions": []
@@ -265,35 +277,79 @@
       ]
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468792033382",
+      "mediaId": "gid://shopify/MediaImage/47960519115051",
       "position": 12,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_1108-sw.jpg?v=1722695878",
-      "width": 5131,
-      "height": 3235,
-      "alt": "Walnut Dream: The Bosco Mid Century Modern Handcrafted Bed",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/bosco-bed-walnut-12-centred.jpg?v=1797425843",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Walnut platform bed with a slanted headboard, front view, with a walnut nightstand on each side",
       "kind": "studio",
       "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Centred 3:2 crop of the previous image in this position; the full-size file stays in Shopify Files.",
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/bosco-bed-walnut-12-centred.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "crop",
+        "settings": {
+          "crop": "[114, 0, 4966, 3235] (left, top, right, bottom of the 5131 x 3235 image): 3:2 with the bed centred",
+          "resize": "2560 wide, Lanczos, JPEG quality 90",
+          "fill": 0.875,
+          "offset": [0, 0.034]
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 0.4,
+          "maxBlockDiff": 2,
+          "colorShift": 0,
+          "saturationShift": 0.05
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47960519115051",
+        "publishedAt": "2026-12-16T13:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468792033382"
+      },
       "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468790755430",
+      "mediaId": "gid://shopify/MediaImage/47960519147819",
       "position": 13,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/img_1101-sw.jpg?v=1722695878",
-      "width": 4475,
-      "height": 3540,
-      "alt": "Luxurious Handcrafted Walnut Bed: The Bosco Mid Century Modern",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/bosco-bed-walnut-13-centred.jpg?v=1797425843",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Walnut platform bed at a three-quarter angle, with two walnut nightstands beside the headboard",
       "kind": "studio",
       "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Centred 3:2 crop of the previous image in this position; the full-size file stays in Shopify Files.",
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/bosco-bed-walnut-13-centred.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "crop",
+        "settings": {
+          "crop": "[436, 847, 4475, 3540] (left, top, right, bottom of the 4475 x 3540 image): 3:2 with the bed centred",
+          "resize": "2560 wide, Lanczos, JPEG quality 90",
+          "fill": 0.8,
+          "offset": [0.047, 0.042]
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 0.36,
+          "maxBlockDiff": 2,
+          "colorShift": 0.01,
+          "saturationShift": 0.13
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47960519147819",
+        "publishedAt": "2026-12-16T13:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468790755430"
+      },
       "actions": []
     },
     {
@@ -307,7 +363,7 @@
       "kind": "studio",
       "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Left uncropped: the bed sits too low in the frame to centre at 3:2.",
       "proposedAlt": null,
       "result": null,
       "actions": []
@@ -323,25 +379,47 @@
       "kind": "studio",
       "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Left uncropped: the bed fills the frame edge to edge.",
       "proposedAlt": null,
       "result": null,
       "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20469246918758",
+      "mediaId": "gid://shopify/MediaImage/47960519180587",
       "position": 16,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/maplebosco-5-sw.jpg?v=1722695878",
-      "width": 3615,
-      "height": 3251,
-      "alt": "Artisanal Craftsmanship: Handmade Walnut Bed with Mid Century Flair",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/bosco-bed-maple-16-centred.jpg?v=1797425843",
+      "width": 2560,
+      "height": 1707,
+      "alt": "Maple platform bed frame without a mattress, showing the slats, on a blue floor",
       "kind": "studio",
       "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Centred 3:2 crop of the previous image in this position; the full-size file stays in Shopify Files.",
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/bosco-bed-maple-16-centred.jpg",
+        "width": 2560,
+        "height": 1707,
+        "source": "crop",
+        "settings": {
+          "crop": "[0, 841, 3615, 3251] (left, top, right, bottom of the 3615 x 3251 image): 3:2 with the bed centred",
+          "resize": "2560 wide, Lanczos, JPEG quality 90",
+          "fill": 0.893,
+          "offset": [0.009, 0.038]
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 0.49,
+          "maxBlockDiff": 1,
+          "colorShift": 0.01,
+          "saturationShift": 0.17
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/47960519180587",
+        "publishedAt": "2026-12-16T13:10:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20469246918758"
+      },
       "actions": []
     },
     {
@@ -355,7 +433,7 @@
       "kind": "studio",
       "watermark": false,
       "duplicateOf": null,
-      "note": null,
+      "note": "Left uncropped: the bed fills the frame edge to edge.",
       "proposedAlt": null,
       "result": null,
       "actions": []
@@ -451,7 +529,7 @@
     "publish": {
       "by": "owner",
       "at": "2026-12-14T22:00:00Z",
-      "note": "Asked: \"Should I publish this cutout as the Bosco bed's first image, replacing the 1080 px hero?\" Owner: \"Publish Bosco hero\". Covers the hero only; the other images are unchanged. Later the owner said \"Remove old hero copy\": the second copy of the old 1080 px cutout (last image) left the gallery and stays in Shopify Files."
+      "note": "Asked: \"Should I publish this cutout as the Bosco bed's first image, replacing the 1080 px hero?\" Owner: \"Publish Bosco hero\". Covers the hero only; the other images are unchanged. Later the owner said \"Remove old hero copy\": the second copy of the old 1080 px cutout (last image) left the gallery and stays in Shopify Files. On 2026-12-16, asked \"Should I publish these four centred photos and their alt text to the Bosco bed page?\", the owner said \"Publish Bosco crops\": 3:2 centred crops of images 7, 12, 13 and 16 with new alt text."
     },
     "protected": null
   },

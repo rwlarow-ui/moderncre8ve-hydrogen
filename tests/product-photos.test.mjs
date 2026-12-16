@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -548,5 +548,87 @@ Image.new("RGB", (900, 500), (200, 200, 200)).save("${dir}/photo.jpg")
     ]);
     assert.notEqual(notCutout.status, 0);
     assert.match(notCutout.stderr.toString(), /not a cutout/);
+  },
+);
+
+test(
+  "image helper: center crops to a shared shape, centred, and refuses a bad fit",
+  {
+    skip: !hasPillow && "python3 with Pillow not available",
+  },
+  () => {
+    const dir = mkdtempSync(join(tmpdir(), "product-photos-"));
+    // A 3000 x 2400 photo with the piece low and to the left, and its mask.
+    execFileSync("python3", [
+      "-c",
+      `
+from PIL import Image, ImageDraw
+im = Image.new("RGB", (3000, 2400), (236, 232, 226))
+ImageDraw.Draw(im).rectangle((300, 1300, 1700, 1700), fill=(96, 64, 44))
+im.save("${dir}/photo.jpg", quality=92)
+mask = Image.new("L", (1500, 1200), 0)
+ImageDraw.Draw(mask).rectangle((150, 650, 850, 850), fill=255)
+mask.save("${dir}/mask.png")
+`,
+    ]);
+    const made = JSON.parse(
+      execFileSync("python3", [
+        helper,
+        "center",
+        "--image",
+        `${dir}/photo.jpg`,
+        "--mask",
+        `${dir}/mask.png`,
+        "--ratio",
+        "4:3",
+        "--out",
+        `${dir}/out.jpg`,
+      ]),
+    );
+    assert.equal(made.fits, true);
+    assert.equal(made.ratio, "4:3");
+    // Never enlarged: the crop is 1752 px wide, so the result is too.
+    assert.deepEqual(made.size, [1752, 1314]);
+    assert.ok(
+      Math.abs(made.offset[0]) < 0.01 && Math.abs(made.offset[1]) < 0.01,
+    );
+    assert.ok(made.fill > 0.78 && made.fill < 0.82);
+    assert.equal(made.fidelity.pass, true);
+    const [left, top, right, bottom] = made.crop;
+    assert.ok(left >= 0 && top >= 0 && right <= 3000 && bottom <= 2400);
+    // The product's centre (1000, 1500) is the crop's centre.
+    assert.ok(Math.abs((left + right) / 2 - 1000) <= 2);
+    assert.ok(Math.abs((top + bottom) / 2 - 1500) <= 2);
+
+    // A piece that fills the frame edge to edge cannot be centred with a margin.
+    const tight = spawnSync("python3", [
+      helper,
+      "center",
+      "--image",
+      `${dir}/photo.jpg`,
+      "--box",
+      "20,900,2980,1700",
+      "--out",
+      `${dir}/tight.jpg`,
+    ]);
+    assert.equal(tight.status, 1);
+    const report = JSON.parse(tight.stdout.toString());
+    assert.equal(report.fits, false);
+    assert.ok(report.tried.every((t) => t.reasons.length > 0));
+    assert.equal(existsSync(`${dir}/tight.jpg`), false);
+
+    // A crop that would fall under the 1600 px minimum is refused too.
+    const small = spawnSync("python3", [
+      helper,
+      "center",
+      "--image",
+      `${dir}/photo.jpg`,
+      "--box",
+      "300,1300,900,1500",
+      "--ratio",
+      "4:3",
+    ]);
+    assert.equal(small.status, 1);
+    assert.match(small.stdout.toString(), /under the 1600 px minimum/);
   },
 );

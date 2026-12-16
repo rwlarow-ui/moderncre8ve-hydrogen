@@ -16,6 +16,10 @@ of the real piece, and a check plus the owner's review confirm the piece did not
   ask the owner for the original and name the files you need. Upscale only what they can't find.
 - **Minimum size.** Every other image has a long edge of at least 1600 px. Upscale 2x where that
   reaches it and 4x only for very small sources, since a larger factor means more invented detail.
+- **Centred gallery (decided 2026-12-15).** Gallery photos are cropped to one shared shape per
+  product with the piece in the middle, so the gallery reads evenly. Crop only: nothing is added
+  to a photo to make room. A photo that can't be centred without clipping the piece or dropping
+  under the minimum size stays uncropped.
 - **Watermarks.** Remove the old MODERNCRE8VE lettering from studio shots.
 - **Room scenes.** Allowed only as a real cutout placed in a generated background, never as the
   first image, and each one approved by the owner individually. A scene where the product itself was
@@ -44,7 +48,7 @@ shows up there as well as on the site. Draft products are handled just before th
 |---|---|
 | Read product media | claude.ai Shopify connector `graphql_query` with the text from `node scripts/product-photos.mjs query`; or `--live` where `SHOPIFY_ADMIN_API_TOKEN` is set (not in cloud sessions) |
 | Audit, manifest, publish gate | `scripts/product-photos.mjs` (never edits an image or writes to Shopify) |
-| Fidelity check, near-duplicates, hero canvas, scene canvas, review sheets | `scripts/product-photos-image.py` (python3 + Pillow, local only) |
+| Fidelity check, near-duplicates, hero canvas, centred gallery crop, scene canvas, review sheets | `scripts/product-photos-image.py` (python3 + Pillow, local only) |
 | Upscale, cutout, watermark inpaint, scene background | fal (`recommend_model` first; don't hard-code model ids). The Adobe connector's background removal is a second option for cutouts |
 | Upload and attach | Shopify connector `graphql_mutation` |
 
@@ -105,6 +109,28 @@ Keep outputs in the work folder under `out/`.
 - **Hero cutout.** Remove the background from the best real photo of the whole piece, then
   `product-photos-image.py hero --cutout cut.png --out out/hero.png`. If it reports `enlarged`, the
   cutout was too small for the canvas: upscale the source photo first.
+- **Centred crop.** For every gallery photo (not the hero), with a mask of the piece in that photo:
+
+  ```bash
+  python3 scripts/product-photos-image.py center --image orig/03.jpg --mask masks/03.png
+  ```
+
+  Without `--out` it reports which of 4:3, 3:2 and 16:9 fit. Run it over the whole gallery first
+  and pick the squarest ratio that fits the most photos (a long bench needed 16:9), then crop
+  each photo that fits with that one ratio:
+
+  ```bash
+  python3 scripts/product-photos-image.py center --image orig/03.jpg --mask masks/03.png --ratio 16:9 --out out/03.jpg
+  ```
+
+  It exits 1 and writes nothing when the piece would touch the edge, sit more than 12% off
+  centre, or the crop would fall under 1600 px; leave that photo uncropped and say so. The mask
+  is a cutout of the same photo (fal or Adobe background removal, or a local `rembg` run, which
+  costs nothing). Props standing on or against the piece end up in the mask: look at it, and
+  pass `--box x0,y0,x1,y1` for the piece alone when they throw the centre off. Crop from the
+  largest file you have, since a crop of a small photo is smaller still. Record `result.settings`
+  with the `crop` box and ratio, and the `fidelity` the command returns. Centring removes
+  surroundings (wall art, rugs), so show the owner the cropped sheet before publishing.
 - **Room scene.** `product-photos-image.py place --cutout cut.png --out out/canvas.png --size 3200x2400`
   puts the cutout on a canvas and writes its mask. Give the canvas to a background-generation model
   that keeps the product's pixels. Describe a plain, believable room; brand palette in the `brand` skill.
@@ -169,6 +195,8 @@ Record `publishedMediaId`, `publishedAt` and `replacedMediaId` on each result.
 
 ### 8. Record
 Run `plan` again from a fresh read so the manifest shows the live state, then commit the manifest.
+Format it first (`npx biome format --write docs/product-photos`): CI's Biome check fails on a manifest
+whose short arrays, such as a crop's `offset`, are written one value per line.
 In a cloud session the work folder disappears with the container and fal result URLs expire, so
 publish or hand the files to the owner before the session ends.
 
