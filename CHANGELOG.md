@@ -6,6 +6,9 @@
 
 ## Unreleased
 
+### Request-only pieces say LimitedAvailability in product JSON-LD
+- Product JSON-LD offers for `request-only` products (as of the Dec 3 check: Warwick bed, Haven credenza, Vermonter bench) now carry `availability: https://schema.org/LimitedAvailability` instead of no availability. Search Console flagged the missing field on Dec 1 as a non-critical issue in both Merchant listings and Product snippets. Variants that aren't available for sale still say `OutOfStock`; every other product keeps `InStock` / `OutOfStock` (`app/utils/seo.server.ts`).
+
 ### Request this piece: email the owner when a request can't be saved
 - When saving a piece request to Shopify fails (for example, no ops Admin API token on the server), the customer was told to email info@ and the request was lost except for a server log line. `/api/piece-request` now also emails the owner the whole submission (name, email, piece, configuration, price, ZIP, notes) and why it failed, replyable to the customer (`notifyFailedPieceRequest` in `app/utils/piece-request.server.js`). It runs off the response path and never changes what the customer sees.
 - Same recipient and settings as the normal alert (`PIECE_REQUEST_NOTIFY_EMAIL`, else `TRADE_NOTIFY_EMAIL` or `PO_CC_EMAIL`, plus `RESEND_API_KEY` and `PO_FROM_EMAIL`). Until those are set on Oxygen it sends nothing, as before.
