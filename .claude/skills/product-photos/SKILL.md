@@ -195,6 +195,8 @@ Record `publishedMediaId`, `publishedAt` and `replacedMediaId` on each result.
 
 ### 8. Record
 Run `plan` again from a fresh read so the manifest shows the live state, then commit the manifest.
+Format it first (`npx biome format --write docs/product-photos`): CI's Biome check fails on a manifest
+whose short arrays, such as a crop's `offset`, are written one value per line.
 In a cloud session the work folder disappears with the container and fal result URLs expire, so
 publish or hand the files to the owner before the session ends.
 
