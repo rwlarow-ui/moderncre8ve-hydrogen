@@ -259,16 +259,18 @@ function productJsonLd({
   const priceValidUntil = `${new Date().getFullYear() + 1}-12-31`;
   const itemCondition = "https://schema.org/NewCondition";
   // Request-only pieces cannot be bought online (the cart refuses them), so
-  // their offers carry no availability rather than claiming InStock.
+  // they don't claim InStock. Search Console flags offers with no availability
+  // (merchant listings and product snippets, Dec 2026), so they say
+  // LimitedAvailability: orderable, but only once the maker confirms the
+  // request. Google's list has no MadeToOrder value.
   const requestOnly = isRequestOnly(productData ?? {});
-  const offerAvailability = (availableForSale: boolean) =>
-    requestOnly
-      ? {}
-      : {
-          availability: availableForSale
-            ? ("https://schema.org/InStock" as const)
-            : ("https://schema.org/OutOfStock" as const),
-        };
+  const offerAvailability = (availableForSale: boolean) => ({
+    availability: !availableForSale
+      ? ("https://schema.org/OutOfStock" as const)
+      : requestOnly
+        ? ("https://schema.org/LimitedAvailability" as const)
+        : ("https://schema.org/InStock" as const),
+  });
 
   // Create offers array from adjacent variants
   const offers: Offer[] = [];
