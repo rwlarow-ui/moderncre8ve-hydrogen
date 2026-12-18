@@ -63,7 +63,7 @@ Six different things carry the "Ops" or "Ops Hub" name. Use the specific one.
 | **The hub** (`/ops`) | The staff app inside this storefront: the `/ops/*` routes and tabs. | `app/routes/ops*.tsx`, `docs/ops-hub-setup.md` |
 | **Ops Supabase** | The hub's private Postgres project: context revisions, sessions, the encrypted ops token. | ADR-0008, `scripts/sql/` |
 | **The ops Shopify app** ("OPS HUB MCP") | The Dev Dashboard app that issues the hub's expiring Admin token. It is a Shopify app, not an MCP server, despite its name. | ADR-0011, `CLAUDE.md` → Admin API Access |
-| **The Ops Hub connector** | The remote MCP server at `https://moderncre8ve.com/ops/bridge/mcp`, added in Claude as a connector. Tools: `list_context`, `publish_context`, `withdraw_context`. It reads and writes hub documents only. | ADR-0008, `docs/ops-hub-setup.md` § 4 |
+| **The Ops Hub connector** | The remote MCP server at `https://moderncre8ve.com/ops/bridge/mcp`, added in Claude as a connector. Tools: `list_context`, `publish_context`, `withdraw_context`. It reads and writes hub documents only. | ADR-0008, `docs/ops-hub-setup.md` § 4, `docs/ops-hub-mcp/README.md` |
 | **`ops-dashboard`** | The local stdio MCP server in `.mcp.json`: orders, customers, products, rollout status and production POs. | `scripts/ops-dashboard-mcp.mjs` |
 | **The prototype hub** | The earlier ChatGPT-hosted hub outside this repo, being retired. | `docs/ops-hub-prototype-retirement.md`, ADR-0001 |
 
