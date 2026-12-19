@@ -11,6 +11,7 @@ import { defaultCollection } from "./default-collection";
 import { defaultProduct } from "./default-product";
 import { faq } from "./faq";
 import { homepage } from "./homepage";
+import { lakewoodCollection } from "./lakewood-collection";
 import { legal } from "./legal";
 import { orderPolicies } from "./order-policies";
 import { ourMaterials } from "./our-materials";
@@ -35,6 +36,7 @@ const PAGES: Record<string, PageDefinition> = {
   "custom-furniture-crafted-to-perfection": customOrders,
   "custom-orders": customOrders,
   faq,
+  "lakewood-collection": lakewoodCollection,
   legal,
   "mid-century-modern-press-coverage": press,
   "my-personal-data": personalData,

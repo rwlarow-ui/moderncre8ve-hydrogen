@@ -705,6 +705,8 @@ function blog({
 
 /** Fallback meta descriptions for pages that lack one in Shopify */
 const PAGE_META_DESCRIPTIONS: Record<string, string> = {
+  "lakewood-collection":
+    "The Lakewood Collection: thirteen chairs, three stools and a writing desk in solid ash and walnut. Coming winter 2027. Sign up to hear at launch.",
   "about-us":
     "Cleveland-made mid-century modern, Scandinavian & Japandi furniture, handcrafted from solid hardwoods. 12–16 week lead times, white glove delivery.",
   "about-us-1":
