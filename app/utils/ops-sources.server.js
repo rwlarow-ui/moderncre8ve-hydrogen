@@ -52,8 +52,8 @@ export const OPS_SOURCES = [
     "catalog",
     "Catalog to-dos",
     "R2RV5rj8Q4KRNrkFg49sKx",
-    "2026-12-10",
-    "16 products live. Open: confirm prices on the three request-only Wave 2 products and fix their copy; approve the imported chair prices (cost plus 50% teaser, unconfirmed); clear the findings from the failed November 26 reviews; decide the five Unlisted products with live pages; close the request-only gap for carts made outside the site.",
+    "2026-12-19",
+    "41 of the 64 rollout products are live, 22 are Draft and 1 is Archived. Open: confirm prices on the 28 request-only products activated in December (3 on December 4, 25 on December 16) and fix their copy; decide the Santa Monica Large consolidation, which is live without its review; approve the imported chair prices (cost plus 50% teaser, unconfirmed); clear the findings from the failed November 26 reviews; decide the five Unlisted products with live pages; check Shopify Catalog and AI channel listings for request-only products and close the gap for carts made outside the site.",
   ),
   source(
     "wave-2-push-plan",
