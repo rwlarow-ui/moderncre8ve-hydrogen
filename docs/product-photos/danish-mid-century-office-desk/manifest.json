@@ -1909,7 +1909,11 @@
       "at": "2026-12-19T17:40:00Z",
       "note": "Owner chose \"Upscale with fal\" for one test image (photo 8), then \"Upscale the other 27\" after seeing it: 28 images in total, 2x, topaz/upscale/image/precision, Low Resolution V2, listed $0.01 per unit. fal did not report the charge. Covers these 28 upscales only. Then \"Run the 4x hero upscale\": one more request, photo 8 at 4x with the same model, for the hero cutout."
     },
-    "publish": null,
+    "publish": {
+      "by": "owner",
+      "at": "2026-12-19T17:52:00Z",
+      "note": "Owner chose \"Publish to Shopify\" after seeing the before / after sheets for all 28 photos and the hero, and the list of what publishing changes."
+    },
     "protected": null
   },
   "productActions": [
