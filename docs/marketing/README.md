@@ -70,6 +70,12 @@ Known mismatches between photo and order:
 Images are embedded as base64 JPEG data URIs so the file is fully portable.
 
 ## For the storefront rebuild
+The live port is `/pages/lakewood-collection` (`app/page-builder/pages/lakewood-collection.ts`, sections in
+`app/sections/coming-soon-collection/`, photos in `public/images/lakewood/`). It shows names, materials
+and photos only: no prices, no lead time and no "made to order" line, because these pieces are
+imported and their prices are unconfirmed. Its Notify me form is the ordinary newsletter signup.
+Change a photo or name in both places.
+
 - The font loads via Google Fonts `@import`; the storefront already self-hosts Schibsted Grotesk
   (`@fontsource-variable/schibsted-grotesk`), so use the theme's `--font-sans` instead.
 - Take colours from the theme settings / CSS custom properties, not the hex values here.
