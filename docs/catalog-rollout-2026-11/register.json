@@ -103,6 +103,76 @@
       ],
       "publishedAt": "2026-12-04T16:17:14Z",
       "notes": "Recorded 2026-12-09, after the fact. Shopify product events show five products set DRAFT -> ACTIVE on 2026-12-04 between 16:17:10Z and 16:17:14Z: these three Wave 2 products, published to Online Store and MODERNCRE8VE (gid://shopify/Publication/291307159851), plus two Wave 3 products (The Elmore, the Wookie bed) published to Online Store only. No approvals, copy cleanup or snapshot preceded it. On 2026-12-09 the owner (Rob) decided to keep these three live as an owner-directed release and to return the Elmore and Wookie to Draft, which was done the same day; they are not part of this batch. Prices are not confirmed, so all three were tagged request-only on 2026-12-09 (nightstand $3,000; Astrid $3,750; Compagno $2,488-$4,446, 100 variants): the site shows the request form instead of Add to Cart. Prices, variants and inventory unchanged. Copy was not cleaned before release; known issues on the live pages include an FSC-certified claim in the Astrid SEO description, 'Enjoy free shipping!' in the nightstand SEO description, and stock tracking still on for the Compagno (1,484 on hand). The activation also added Microsoft Copilot, Meta AI, and Google AI Mode and Gemini; on 2026-12-09 the owner decided those three channels are allowed on live products. Verified 2026-12-09: all three return 200 on moderncre8ve.com and appear in /sitemap/products/1.xml. Not reviewed."
+    },
+    {
+      "id": "2026-12-16-wave2-b2",
+      "handles": ["kineko-mid-century-modern-tv-stand"],
+      "publishedAt": "2026-12-16T16:37:37Z",
+      "notes": "Recorded 2026-12-19, after the fact. Shopify product events show 26 products set DRAFT -> ACTIVE from the owner's admin account on 2026-12-16 between 16:37:18Z and 16:37:38Z: 25 register entries (1 Wave 2, 14 Wave 3, 9 Wave 4, 1 consolidation) and the Bel-Aire desk, which is outside the register. They are recorded as seven batches of at most five, one wave each, all dated 2026-12-16. No approvals, copy cleanup or snapshot preceded the activation. The Elmore and the Wookie bed had been returned to Draft on 2026-12-09 and are live again. All 26 carry the request-only tag, so the site shows the request form instead of Add to Cart; on 2026-12-18 the owner said they should be request-a-quote rather than purchasable, and they are recorded as an owner-directed release. On activation they were published to Online Store, MODERNCRE8VE and other channels; on 2026-12-19 the owner took every request-only product off Online Store, and a read that day shows all 25 published to MODERNCRE8VE (gid://shopify/Publication/291307159851) only, with all variant checkout links returning 410. Prices are not confirmed and are unchanged; many end in odd cents, which looks like an old percentage adjustment. Inventory is untracked on all 25. Copy and photos were not cleaned before release, except the Danish desk, whose photos were replaced on 2026-12-19. Still open: Shopify Catalog / AI channel listings, which were not checked, and a direct Storefront API cartCreate. Not reviewed. Observed prices in this batch: kineko-mid-century-modern-tv-stand $4,500."
+    },
+    {
+      "id": "2026-12-16-wave3-b1",
+      "handles": [
+        "mid-century-walnut-coffee-table",
+        "modern-surfboard-coffee-table",
+        "modern-oval-surfboard-coffee-table",
+        "mid-century-modern-coffee-table-the-clevelander",
+        "modern-side-table-nightstand-pair"
+      ],
+      "publishedAt": "2026-12-16T16:37:38Z",
+      "notes": "Part of the 2026-12-16 owner-directed activation; see batch 2026-12-16-wave2-b2 for what happened and what is still open. Observed prices in this batch: mid-century-walnut-coffee-table $1,991.70-$2,405.70; modern-surfboard-coffee-table $1,534.50; modern-oval-surfboard-coffee-table $3,487.50; mid-century-modern-coffee-table-the-clevelander $1,259.10-$1,394.10; modern-side-table-nightstand-pair $2,520."
+    },
+    {
+      "id": "2026-12-16-wave3-b2",
+      "handles": [
+        "the-elmore-modern-credenza",
+        "the-wabi-sabi-low-credenza",
+        "luxury-pink-steel-console-table",
+        "luxury-pink-console-table",
+        "the-stowe"
+      ],
+      "publishedAt": "2026-12-16T16:37:38Z",
+      "notes": "Part of the 2026-12-16 owner-directed activation; see batch 2026-12-16-wave2-b2 for what happened and what is still open. Observed prices in this batch: the-elmore-modern-credenza $4,858.20; the-wabi-sabi-low-credenza $4,050; luxury-pink-steel-console-table $5,112.90; luxury-pink-console-table $7,028.10; the-stowe $2,735.10-$3,500.10, 20 variants."
+    },
+    {
+      "id": "2026-12-16-wave3-b3",
+      "handles": [
+        "the-wookie",
+        "the-carlyle_walnut-dresser",
+        "mid-century-modern-bench_continental",
+        "danish-mid-century-office-desk"
+      ],
+      "publishedAt": "2026-12-16T16:37:35Z",
+      "notes": "Part of the 2026-12-16 owner-directed activation; see batch 2026-12-16-wave2-b2 for what happened and what is still open. Observed prices in this batch: the-wookie $2,113.20-$2,899.80, 20 variants; the-carlyle_walnut-dresser $3,415.50-$4,048.20; mid-century-modern-bench_continental $1,935-$2,880; danish-mid-century-office-desk $4,860-$4,950."
+    },
+    {
+      "id": "2026-12-16-wave4-b1",
+      "handles": [
+        "sputnik-mixed",
+        "the-april-live-edge-slab",
+        "claro-walnut-dining-table",
+        "claro-walnut-live-edge-table",
+        "live-edge-walnut-resin-table"
+      ],
+      "publishedAt": "2026-12-16T16:37:36Z",
+      "notes": "Part of the 2026-12-16 owner-directed activation; see batch 2026-12-16-wave2-b2 for what happened and what is still open. Observed prices in this batch: sputnik-mixed $2,700-$3,375; the-april-live-edge-slab $11,250; claro-walnut-dining-table $11,024.10; claro-walnut-live-edge-table $9,449.10; live-edge-walnut-resin-table $3,089.70."
+    },
+    {
+      "id": "2026-12-16-wave4-b2",
+      "handles": [
+        "mila-dining-table",
+        "sputnik-scandinavian-modern-dining-table-handmade-ohio",
+        "the-modern-coffee-table-provo",
+        "the-zoe"
+      ],
+      "publishedAt": "2026-12-16T16:37:28Z",
+      "notes": "Part of the 2026-12-16 owner-directed activation; see batch 2026-12-16-wave2-b2 for what happened and what is still open. Observed prices in this batch: mila-dining-table $2,880-$3,375; sputnik-scandinavian-modern-dining-table-handmade-ohio $2,249.10-$2,970; the-modern-coffee-table-provo $1,498-$1,749; the-zoe $4,047.30-$5,000."
+    },
+    {
+      "id": "2026-12-16-consolidation-b1",
+      "handles": ["scandinavian-danish-modern-dining-table"],
+      "publishedAt": "2026-12-16T16:37:22Z",
+      "notes": "Part of the 2026-12-16 owner-directed activation; see batch 2026-12-16-wave2-b2 for what happened and what is still open. Observed prices in this batch: scandinavian-danish-modern-dining-table $3,700-$3,900. This is a consolidation entry: it was under review for merging into another product and that review is not done; it is recorded here because it is live, not because the consolidation was decided."
     }
   ],
   "entries": [
@@ -682,7 +752,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:37Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave2-b2"
+      },
       "verification": null,
       "priority": 17
     },
@@ -767,7 +842,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:18Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b1"
+      },
       "verification": null,
       "priority": 20
     },
@@ -792,7 +872,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:18Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b1"
+      },
       "verification": null,
       "priority": 21
     },
@@ -817,7 +902,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:32Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b1"
+      },
       "verification": null,
       "priority": 22
     },
@@ -867,7 +957,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:21Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b1"
+      },
       "verification": null,
       "priority": 24
     },
@@ -942,7 +1037,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:38Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b1"
+      },
       "verification": null,
       "priority": 27
     },
@@ -967,7 +1067,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:30Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b2"
+      },
       "verification": null,
       "priority": 28
     },
@@ -992,7 +1097,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:38Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b2"
+      },
       "verification": null,
       "priority": 29
     },
@@ -1067,7 +1177,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:23Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b2"
+      },
       "verification": null,
       "priority": 32
     },
@@ -1092,7 +1207,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:25Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b2"
+      },
       "verification": null,
       "priority": 33
     },
@@ -1142,7 +1262,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:26Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b2"
+      },
       "verification": null,
       "priority": 35
     },
@@ -1167,7 +1292,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:34Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b3"
+      },
       "verification": null,
       "priority": 36
     },
@@ -1192,7 +1322,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:30Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b3"
+      },
       "verification": null,
       "priority": 37
     },
@@ -1242,7 +1377,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:27Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b3"
+      },
       "verification": null,
       "priority": 39
     },
@@ -1267,7 +1407,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:35Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave3-b3"
+      },
       "verification": null,
       "priority": 40
     },
@@ -1317,7 +1462,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:24Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave4-b1"
+      },
       "verification": null,
       "priority": 42
     },
@@ -1392,7 +1542,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:25Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave4-b1"
+      },
       "verification": null,
       "priority": 45
     },
@@ -1417,7 +1572,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:29Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave4-b1"
+      },
       "verification": null,
       "priority": 46
     },
@@ -1442,7 +1602,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:36Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave4-b1"
+      },
       "verification": null,
       "priority": 47
     },
@@ -1467,7 +1632,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:31Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave4-b1"
+      },
       "verification": null,
       "priority": 48
     },
@@ -1517,7 +1687,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:19Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave4-b2"
+      },
       "verification": null,
       "priority": 50
     },
@@ -1542,7 +1717,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:20Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave4-b2"
+      },
       "verification": null,
       "priority": 51
     },
@@ -1592,7 +1772,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:28Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave4-b2"
+      },
       "verification": null,
       "priority": 53
     },
@@ -1617,7 +1802,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:22Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-wave4-b2"
+      },
       "verification": null,
       "priority": 54
     },
@@ -1692,7 +1882,12 @@
         "imagery": null,
         "merchandising": null
       },
-      "release": null,
+      "release": {
+        "status": "ACTIVE",
+        "publishedAt": "2026-12-16T16:37:22Z",
+        "requestedBy": "Store owner",
+        "batch": "2026-12-16-consolidation-b1"
+      },
       "verification": null,
       "priority": 57
     },

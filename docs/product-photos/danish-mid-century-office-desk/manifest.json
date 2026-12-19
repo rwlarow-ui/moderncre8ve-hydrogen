@@ -5,25 +5,73 @@
   "title": "Danish Modern Mid-Century Office Desk",
   "status": "ACTIVE",
   "protected": false,
-  "capturedAt": "2026-12-19T17:19:43.275Z",
+  "capturedAt": "2026-12-19T22:05:07.002Z",
   "hero": {
     "size": 2560,
     "background": "#FFFFFF"
   },
   "images": [
     {
-      "mediaId": "gid://shopify/MediaImage/1376638828646",
+      "mediaId": "gid://shopify/MediaImage/48039587512619",
       "position": 1,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture_100.jpg?v=1685907305",
-      "width": 533,
-      "height": 800,
-      "alt": "Danish modern mid-century office desk with sleek walnut finish",
-      "kind": "studio",
-      "watermark": true,
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-hero.png?v=1797709483",
+      "width": 2560,
+      "height": 2560,
+      "alt": "Walnut desk on an orange geometric steel base, front view on a white background.",
+      "kind": "hero-cutout",
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Corner of the walnut desk top with an open notebook and a mug, a white shell chair pulled up beside the orange steel base.",
+      "proposedAlt": null,
+      "result": {
+        "file": "out/hero.png",
+        "width": 2560,
+        "height": 2560,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f6b-576a-70a0-bf02-8872db4a0108",
+        "settings": {
+          "model": "Low Resolution V2",
+          "upscale_factor": 4,
+          "face_enhancement": false,
+          "output_format": "png",
+          "cutout": "local rembg isnet-general-use; light grey wall and shadow residue below the top removed",
+          "canvas": "product-photos-image.py hero, not enlarged"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "product",
+          "meanDiff": 1.22,
+          "maxBlockDiff": 3,
+          "colorShift": 0.88,
+          "saturationShift": 1.79
+        },
+        "upscaleFidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.99,
+          "maxBlockDiff": 6
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/48039587512619",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "sourceMediaId": "gid://shopify/MediaImage/21615790981222"
+      },
+      "actions": []
+    },
+    {
+      "mediaId": "gid://shopify/MediaImage/48039587545387",
+      "position": 2,
+      "contentType": "IMAGE",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-01.png?v=1797709483",
+      "width": 1066,
+      "height": 1600,
+      "alt": "Corner of the walnut desk top with an open notebook and a mug, a white shell chair pulled up beside the orange steel base.",
+      "kind": "studio",
+      "watermark": false,
+      "duplicateOf": null,
+      "note": null,
+      "proposedAlt": null,
       "result": {
         "file": "out/01.png",
         "width": 1066,
@@ -46,7 +94,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.82,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.42,
           "saturationShift": 0.51
         },
@@ -63,34 +111,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039587545387",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/1376638828646"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468729118822",
-      "position": 2,
+      "mediaId": "gid://shopify/MediaImage/48039587578155",
+      "position": 3,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-orange-furniture_994-sw.jpg?v=1685907307",
-      "width": 533,
-      "height": 800,
-      "alt": "Handcrafted mid-century Danish office desk with minimalist design",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-02.png?v=1797709484",
+      "width": 1066,
+      "height": 1600,
+      "alt": "Close-up of the walnut top's front edge above the orange geometric steel base.",
       "kind": "detail",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Close-up of the walnut top's front edge above the orange geometric steel base.",
+      "proposedAlt": null,
       "result": {
         "file": "out/02.png",
         "width": 1066,
@@ -113,7 +153,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 2.21,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.43,
           "saturationShift": 1.78
         },
@@ -130,34 +170,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039587578155",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468729118822"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/21615790882918",
-      "position": 3,
+      "mediaId": "gid://shopify/MediaImage/48039587610923",
+      "position": 4,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture_989-783744.jpg?v=1685907308",
-      "width": 800,
-      "height": 533,
-      "alt": "Solid wood mid-century desk with Danish-inspired craftsmanship",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-03.png?v=1797709484",
+      "width": 1600,
+      "height": 1066,
+      "alt": "Front view of the walnut desk on its orange steel base, with a white shell chair, books and a mug, against a white brick wall.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Front view of the walnut desk on its orange steel base, with a white shell chair, books and a mug, against a white brick wall.",
+      "proposedAlt": null,
       "result": {
         "file": "out/03.png",
         "width": 1600,
@@ -180,7 +212,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.8,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.55,
           "saturationShift": 0.14
         },
@@ -197,34 +229,26 @@
           "ignored": 1,
           "before": [800, 533],
           "after": [800, 533]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039587610923",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/21615790882918"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/21615790915686",
-      "position": 4,
+      "mediaId": "gid://shopify/MediaImage/48039587643691",
+      "position": 5,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-orange-basketball_340-568483.jpg?v=1685907310",
-      "width": 533,
-      "height": 800,
-      "alt": "Luxury Danish office desk with tapered legs and smooth finish",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-04.png?v=1797709483",
+      "width": 1066,
+      "height": 1600,
+      "alt": "Side view of one end of the desk, showing the orange faceted steel frame and hairpin-style leg under the walnut top.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Side view of one end of the desk, showing the orange faceted steel frame and hairpin-style leg under the walnut top.",
+      "proposedAlt": null,
       "result": {
         "file": "out/04.png",
         "width": 1066,
@@ -247,7 +271,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.9,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.54,
           "saturationShift": 0.66
         },
@@ -264,34 +288,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039587643691",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/21615790915686"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468729446502",
-      "position": 5,
+      "mediaId": "gid://shopify/MediaImage/48039587676459",
+      "position": 6,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-orange_201-sw.jpg?v=1685907311",
-      "width": 800,
-      "height": 533,
-      "alt": "Scandinavian-inspired Danish office desk with natural wood grain",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-05.png?v=1797709484",
+      "width": 1600,
+      "height": 1066,
+      "alt": "Low-angle view across the walnut top with an open book, a white shell chair in the foreground and the orange steel base behind.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Low-angle view across the walnut top with an open book, a white shell chair in the foreground and the orange steel base behind.",
+      "proposedAlt": null,
       "result": {
         "file": "out/05.png",
         "width": 1600,
@@ -314,7 +330,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 2.05,
-          "maxBlockDiff": 4.0,
+          "maxBlockDiff": 4,
           "colorShift": 1.46,
           "saturationShift": 0.89
         },
@@ -331,34 +347,26 @@
           "ignored": 1,
           "before": [800, 533],
           "after": [800, 533]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039587676459",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468729446502"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/1376638697574",
-      "position": 6,
+      "mediaId": "gid://shopify/MediaImage/48039587709227",
+      "position": 7,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-plywood_891.jpg?v=1685907313",
-      "width": 533,
-      "height": 800,
-      "alt": "Premium walnut Danish modern office desk with vintage appeal",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-06.png?v=1797709483",
+      "width": 1066,
+      "height": 1600,
+      "alt": "The walnut desk on its orange steel base seen from above and at an angle, alone in a white room.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": "Vertical streaks along the left edge: the background looks stretched by an earlier edit. Not on the desk.",
-      "proposedAlt": "The walnut desk on its orange steel base seen from above and at an angle, alone in a white room.",
+      "proposedAlt": null,
       "result": {
         "file": "out/06.png",
         "width": 1066,
@@ -381,7 +389,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.81,
-          "maxBlockDiff": 4.0,
+          "maxBlockDiff": 4,
           "colorShift": 1.58,
           "saturationShift": 0.43
         },
@@ -398,34 +406,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039587709227",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/1376638697574"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/21615790948454",
-      "position": 7,
+      "mediaId": "gid://shopify/MediaImage/48039587741995",
+      "position": 8,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-outdoor_938-363982.jpg?v=1685907315",
-      "width": 800,
-      "height": 533,
-      "alt": "Contemporary Danish office desk with a refined mid-century look",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-07.png?v=1797709484",
+      "width": 1600,
+      "height": 1066,
+      "alt": "Three-quarter view of the walnut desk with its orange geometric steel base, with no props, in a white room.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": "Vertical streaks along the left edge: the background looks stretched by an earlier edit. Not on the desk.",
-      "proposedAlt": "Three-quarter view of the walnut desk with its orange geometric steel base, with no props, in a white room.",
+      "proposedAlt": null,
       "result": {
         "file": "out/07.png",
         "width": 1600,
@@ -448,7 +448,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.88,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.64,
           "saturationShift": 0.68
         },
@@ -465,34 +465,26 @@
           "ignored": 1,
           "before": [800, 533],
           "after": [800, 533]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039587741995",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/21615790948454"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/21615790981222",
-      "position": 8,
+      "mediaId": "gid://shopify/MediaImage/48039587774763",
+      "position": 9,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-outdoor_713-379870.jpg?v=1685907316",
-      "width": 800,
-      "height": 533,
-      "alt": "Classic mid-century Danish writing desk with a spacious surface",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-08.png?v=1797709483",
+      "width": 1600,
+      "height": 1066,
+      "alt": "Front view of the walnut desk on its orange geometric steel base, with no props, against a white wall.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Front view of the walnut desk on its orange geometric steel base, with no props, against a white wall.",
+      "proposedAlt": null,
       "result": {
         "file": "out/08.png",
         "width": 1600,
@@ -515,7 +507,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.95,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.56,
           "saturationShift": 0.93
         },
@@ -532,34 +524,26 @@
           "ignored": 1,
           "before": [800, 533],
           "after": [800, 533]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039587774763",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/21615790981222"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468729741414",
-      "position": 9,
+      "mediaId": "gid://shopify/MediaImage/48039587807531",
+      "position": 10,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-orange-furniture_144-sw.jpg?v=1685907318",
-      "width": 533,
-      "height": 800,
-      "alt": "Functional mid-century Danish office desk with elegant design",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-09.png?v=1797709483",
+      "width": 1066,
+      "height": 1600,
+      "alt": "End view of the desk showing the orange faceted steel frame between two legs under the walnut top.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "End view of the desk showing the orange faceted steel frame between two legs under the walnut top.",
+      "proposedAlt": null,
       "result": {
         "file": "out/09.png",
         "width": 1066,
@@ -582,7 +566,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 2.2,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.51,
           "saturationShift": 1.14
         },
@@ -599,34 +583,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039587807531",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468729741414"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468729905254",
-      "position": 10,
+      "mediaId": "gid://shopify/MediaImage/48039587840299",
+      "position": 11,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-orange-triangle-parallel_366-sw.jpg?v=1685907319",
-      "width": 800,
-      "height": 533,
-      "alt": "High-end Danish modern office desk with a minimalist touch",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-10.png?v=1797709483",
+      "width": 1600,
+      "height": 1066,
+      "alt": "Close-up of the walnut top's long edge with the two orange faceted steel frames beneath it.",
       "kind": "detail",
       "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Close-up of the walnut top's long edge with the two orange faceted steel frames beneath it.",
+      "proposedAlt": null,
       "result": {
         "file": "out/10.png",
         "width": 1600,
@@ -644,33 +620,29 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 2.12,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.48,
           "saturationShift": 1.1
-        }
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/48039587840299",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468729905254"
       },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
-        }
-      ]
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468730265702",
-      "position": 11,
+      "mediaId": "gid://shopify/MediaImage/48039587873067",
+      "position": 12,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-chair_240-sw.jpg?v=1685907321",
-      "width": 533,
-      "height": 800,
-      "alt": "Handcrafted Danish-inspired office desk with a classic finish",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-11.png?v=1797709484",
+      "width": 1066,
+      "height": 1600,
+      "alt": "The walnut top with an open book and a mug, a white shell chair beside the orange steel legs.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": "Vertical streaks along the left edge: the background looks stretched by an earlier edit. Not on the desk.",
-      "proposedAlt": "The walnut top with an open book and a mug, a white shell chair beside the orange steel legs.",
+      "proposedAlt": null,
       "result": {
         "file": "out/11.png",
         "width": 1066,
@@ -693,7 +665,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 2.08,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.47,
           "saturationShift": 0.44
         },
@@ -710,34 +682,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039587873067",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468730265702"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/1376638959718",
-      "position": 12,
+      "mediaId": "gid://shopify/MediaImage/48039587905835",
+      "position": 13,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture_519.jpg?v=1685907322",
-      "width": 533,
-      "height": 800,
-      "alt": "Sleek mid-century modern office desk with a Danish-style frame",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-12.png?v=1797709483",
+      "width": 1066,
+      "height": 1600,
+      "alt": "The walnut desk seen from above with an open notebook, books and a vase, and a white shell chair at its side.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "The walnut desk seen from above with an open notebook, books and a vase, and a white shell chair at its side.",
+      "proposedAlt": null,
       "result": {
         "file": "out/12.png",
         "width": 1066,
@@ -760,7 +724,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.8,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.41,
           "saturationShift": 0.47
         },
@@ -777,34 +741,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039587905835",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/1376638959718"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468730855526",
-      "position": 13,
+      "mediaId": "gid://shopify/MediaImage/48039587938603",
+      "position": 14,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture_313-sw.jpg?v=1685907324",
-      "width": 800,
-      "height": 533,
-      "alt": "Vintage-inspired Danish office desk with a warm wood tone",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-13.png?v=1797709483",
+      "width": 1600,
+      "height": 1066,
+      "alt": "The walnut desk top seen from above, with books, a wooden cup, a mug and an open notebook, the orange steel base below.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "The walnut desk top seen from above, with books, a wooden cup, a mug and an open notebook, the orange steel base below.",
+      "proposedAlt": null,
       "result": {
         "file": "out/13.png",
         "width": 1600,
@@ -827,7 +783,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.91,
-          "maxBlockDiff": 4.0,
+          "maxBlockDiff": 4,
           "colorShift": 1.37,
           "saturationShift": 1.35
         },
@@ -844,34 +800,26 @@
           "ignored": 1,
           "before": [800, 533],
           "after": [800, 533]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039587938603",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468730855526"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/21615791013990",
-      "position": 14,
+      "mediaId": "gid://shopify/MediaImage/48039587971371",
+      "position": 15,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture_765-477759.jpg?v=1685907325",
-      "width": 800,
-      "height": 533,
-      "alt": "Luxury mid-century office desk with Danish craftsmanship",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-14.png?v=1797709483",
+      "width": 1600,
+      "height": 1066,
+      "alt": "Angled view of the walnut desk on its orange steel base with a white shell chair, books and a vase on top.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Angled view of the walnut desk on its orange steel base with a white shell chair, books and a vase on top.",
+      "proposedAlt": null,
       "result": {
         "file": "out/14.png",
         "width": 1600,
@@ -894,7 +842,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.91,
-          "maxBlockDiff": 4.0,
+          "maxBlockDiff": 4,
           "colorShift": 1.49,
           "saturationShift": 0.38
         },
@@ -911,34 +859,26 @@
           "ignored": 1,
           "before": [800, 533],
           "after": [800, 533]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039587971371",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/21615791013990"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/1376639058022",
-      "position": 15,
+      "mediaId": "gid://shopify/MediaImage/48039588004139",
+      "position": 16,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-orange_718.jpg?v=1685907327",
-      "width": 533,
-      "height": 800,
-      "alt": "Modern Danish office desk with a timeless mid-century charm",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-15.png?v=1797709483",
+      "width": 1066,
+      "height": 1600,
+      "alt": "One end of the walnut desk with two orange steel legs and part of the faceted frame, against a white brick wall.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "One end of the walnut desk with two orange steel legs and part of the faceted frame, against a white brick wall.",
+      "proposedAlt": null,
       "result": {
         "file": "out/15.png",
         "width": 1066,
@@ -961,7 +901,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 2.04,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.64,
           "saturationShift": 0.95
         },
@@ -978,34 +918,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039588004139",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/1376639058022"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468731052134",
-      "position": 16,
+      "mediaId": "gid://shopify/MediaImage/48039588036907",
+      "position": 17,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-orange_955-sw.jpg?v=1685907329",
-      "width": 533,
-      "height": 800,
-      "alt": "Danish modern desk with a spacious work surface and sleek profile",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-16.png?v=1797709484",
+      "width": 1066,
+      "height": 1600,
+      "alt": "Low-angle view of the desk's end, the orange steel legs and faceted frame under the walnut top, with a vase and mug above.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Low-angle view of the desk's end, the orange steel legs and faceted frame under the walnut top, with a vase and mug above.",
+      "proposedAlt": null,
       "result": {
         "file": "out/16.png",
         "width": 1066,
@@ -1028,7 +960,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 2.1,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.6,
           "saturationShift": 0.55
         },
@@ -1045,34 +977,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039588036907",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468731052134"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468731183206",
-      "position": 17,
+      "mediaId": "gid://shopify/MediaImage/48039588069675",
+      "position": 18,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-orange_361-sw.jpg?v=1685907330",
-      "width": 800,
-      "height": 533,
-      "alt": "Solid wood mid-century office desk with warm Danish wood tones",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-17.png?v=1797709483",
+      "width": 1600,
+      "height": 1066,
+      "alt": "Front view of the walnut desk with a white shell chair, a teal suitcase beside it and books on top.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Front view of the walnut desk with a white shell chair, a teal suitcase beside it and books on top.",
+      "proposedAlt": null,
       "result": {
         "file": "out/17.png",
         "width": 1600,
@@ -1095,7 +1019,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.79,
-          "maxBlockDiff": 4.0,
+          "maxBlockDiff": 4,
           "colorShift": 1.5,
           "saturationShift": 0.29
         },
@@ -1112,34 +1036,26 @@
           "ignored": 1,
           "before": [800, 533],
           "after": [800, 533]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039588069675",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468731183206"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/1376639156326",
-      "position": 18,
+      "mediaId": "gid://shopify/MediaImage/48039588102443",
+      "position": 19,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-orange_946.jpg?v=1685907332",
-      "width": 533,
-      "height": 800,
-      "alt": "Luxury walnut mid-century modern desk with a smooth matte finish",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-18.png?v=1797709483",
+      "width": 1066,
+      "height": 1600,
+      "alt": "The walnut desk from above with a white shell chair and a teal suitcase tucked under the orange steel base.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "The walnut desk from above with a white shell chair and a teal suitcase tucked under the orange steel base.",
+      "proposedAlt": null,
       "result": {
         "file": "out/18.png",
         "width": 1066,
@@ -1162,7 +1078,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.82,
-          "maxBlockDiff": 4.0,
+          "maxBlockDiff": 4,
           "colorShift": 1.44,
           "saturationShift": 1.59
         },
@@ -1179,34 +1095,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039588102443",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/1376639156326"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/21615791046758",
-      "position": 19,
+      "mediaId": "gid://shopify/MediaImage/48039588135211",
+      "position": 20,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture_219-882543.jpg?v=1685907334",
-      "width": 800,
-      "height": 533,
-      "alt": "Danish modern home office desk with an elegant minimalist look",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-19.png?v=1797709483",
+      "width": 1600,
+      "height": 1066,
+      "alt": "Front view of the walnut desk on its orange steel base with a white shell chair pulled in and books on top.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Front view of the walnut desk on its orange steel base with a white shell chair pulled in and books on top.",
+      "proposedAlt": null,
       "result": {
         "file": "out/19.png",
         "width": 1600,
@@ -1229,7 +1137,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.85,
-          "maxBlockDiff": 4.0,
+          "maxBlockDiff": 4,
           "colorShift": 1.49,
           "saturationShift": 0.34
         },
@@ -1246,34 +1154,26 @@
           "ignored": 1,
           "before": [800, 533],
           "after": [800, 533]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039588135211",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/21615791046758"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468731740262",
-      "position": 20,
+      "mediaId": "gid://shopify/MediaImage/48039588167979",
+      "position": 21,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-orange_615-sw.jpg?v=1685907335",
-      "width": 800,
-      "height": 533,
-      "alt": "Functional Danish mid-century office desk with sturdy craftsmanship",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-20.png?v=1797709483",
+      "width": 1600,
+      "height": 1066,
+      "alt": "Close-up from below of the walnut top's rounded corner and the orange faceted steel frame.",
       "kind": "detail",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Close-up from below of the walnut top's rounded corner and the orange faceted steel frame.",
+      "proposedAlt": null,
       "result": {
         "file": "out/20.png",
         "width": 1600,
@@ -1296,7 +1196,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 2.3,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.42,
           "saturationShift": 2.42
         },
@@ -1313,34 +1213,26 @@
           "ignored": 1,
           "before": [800, 533],
           "after": [800, 533]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039588167979",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468731740262"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/1376639254630",
-      "position": 21,
+      "mediaId": "gid://shopify/MediaImage/48039588200747",
+      "position": 22,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-outdoor_475.jpg?v=1685907337",
-      "width": 533,
-      "height": 800,
-      "alt": "Sleek mid-century modern office desk with a natural Danish finish",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-21.png?v=1797709483",
+      "width": 1066,
+      "height": 1600,
+      "alt": "One end of the walnut desk on its orange steel legs, against a white brick wall.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "One end of the walnut desk on its orange steel legs, against a white brick wall.",
+      "proposedAlt": null,
       "result": {
         "file": "out/21.png",
         "width": 1066,
@@ -1363,7 +1255,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.96,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.6,
           "saturationShift": 0.81
         },
@@ -1380,34 +1272,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039588200747",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/1376639254630"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/21615791112294",
-      "position": 22,
+      "mediaId": "gid://shopify/MediaImage/48039588233515",
+      "position": 23,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture_361-823111.jpg?v=1685907338",
-      "width": 736,
-      "height": 800,
-      "alt": "Compact Danish modern writing desk with stylish mid-century legs",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-22.png?v=1797709483",
+      "width": 1472,
+      "height": 1600,
+      "alt": "Angled view of the walnut desk with a white shell chair and a teal suitcase, in a white brick room.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Angled view of the walnut desk with a white shell chair and a teal suitcase, in a white brick room.",
+      "proposedAlt": null,
       "result": {
         "file": "out/22.png",
         "width": 1472,
@@ -1430,7 +1314,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.71,
-          "maxBlockDiff": 4.0,
+          "maxBlockDiff": 4,
           "colorShift": 1.5,
           "saturationShift": 0.9
         },
@@ -1447,34 +1331,26 @@
           "ignored": 1,
           "before": [736, 800],
           "after": [736, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039588233515",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/21615791112294"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/21615791145062",
-      "position": 23,
+      "mediaId": "gid://shopify/MediaImage/48039588266283",
+      "position": 24,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-orange_648-210471.jpg?v=1685907340",
-      "width": 533,
-      "height": 800,
-      "alt": "Premium Danish modern desk with a smooth walnut finish",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-23.png?v=1797709483",
+      "width": 1066,
+      "height": 1600,
+      "alt": "End of the walnut desk with a white shell chair beside the orange steel legs.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": "Vertical streaks along the left edge: the background looks stretched by an earlier edit. Not on the desk.",
-      "proposedAlt": "End of the walnut desk with a white shell chair beside the orange steel legs.",
+      "proposedAlt": null,
       "result": {
         "file": "out/23.png",
         "width": 1066,
@@ -1497,7 +1373,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.85,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.51,
           "saturationShift": 0.25
         },
@@ -1514,34 +1390,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039588266283",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/21615791145062"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/21615791177830",
-      "position": 24,
+      "mediaId": "gid://shopify/MediaImage/48039588299051",
+      "position": 25,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture_535-424169.jpg?v=1685907342",
-      "width": 800,
-      "height": 533,
-      "alt": "Solid wood Danish modern writing desk with a mid-century profile",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-24.png?v=1797709483",
+      "width": 1600,
+      "height": 1066,
+      "alt": "The walnut desk seen from slightly above with a white shell chair, books, an open notebook and a mug.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "The walnut desk seen from slightly above with a white shell chair, books, an open notebook and a mug.",
+      "proposedAlt": null,
       "result": {
         "file": "out/24.png",
         "width": 1600,
@@ -1564,7 +1432,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.75,
-          "maxBlockDiff": 4.0,
+          "maxBlockDiff": 4,
           "colorShift": 1.48,
           "saturationShift": 0.15
         },
@@ -1581,34 +1449,26 @@
           "ignored": 1,
           "before": [800, 533],
           "after": [800, 533]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039588299051",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/21615791177830"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/20468732035174",
-      "position": 25,
+      "mediaId": "gid://shopify/MediaImage/48039588331819",
+      "position": 26,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-orange_171-sw.jpg?v=1685907343",
-      "width": 533,
-      "height": 800,
-      "alt": "Compact Danish writing desk with a sophisticated mid-century feel",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-25.png?v=1797709483",
+      "width": 1066,
+      "height": 1600,
+      "alt": "Low-angle view of the orange steel legs and faceted frame at one end of the walnut desk.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Low-angle view of the orange steel legs and faceted frame at one end of the walnut desk.",
+      "proposedAlt": null,
       "result": {
         "file": "out/25.png",
         "width": 1066,
@@ -1631,7 +1491,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 2.09,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.58,
           "saturationShift": 0.95
         },
@@ -1648,34 +1508,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039588331819",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/20468732035174"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/1376639418470",
-      "position": 26,
+      "mediaId": "gid://shopify/MediaImage/48039588364587",
+      "position": 27,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-orange_636.jpg?v=1685907345",
-      "width": 533,
-      "height": 800,
-      "alt": "Vintage-inspired mid-century desk with a warm Danish wood finish",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-26.png?v=1797709483",
+      "width": 1066,
+      "height": 1600,
+      "alt": "Side view of the desk's end, the orange steel legs splayed under the walnut top.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": "Vertical streaks along the top-left corner: the background looks stretched by an earlier edit. Not on the desk.",
-      "proposedAlt": "Side view of the desk's end, the orange steel legs splayed under the walnut top.",
+      "proposedAlt": null,
       "result": {
         "file": "out/26.png",
         "width": 1066,
@@ -1698,7 +1550,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.97,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.62,
           "saturationShift": 1.05
         },
@@ -1715,34 +1567,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039588364587",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/1376639418470"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/21615791210598",
-      "position": 27,
+      "mediaId": "gid://shopify/MediaImage/48039588397355",
+      "position": 28,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-outdoor_875-179457.jpg?v=1685907346",
-      "width": 533,
-      "height": 800,
-      "alt": "Luxury mid-century walnut office desk with soft rounded corners",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-27.png?v=1797709483",
+      "width": 1066,
+      "height": 1600,
+      "alt": "The walnut top seen along its length from a corner, with the orange steel base below.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "The walnut top seen along its length from a corner, with the orange steel base below.",
+      "proposedAlt": null,
       "result": {
         "file": "out/27.png",
         "width": 1066,
@@ -1765,7 +1609,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.94,
-          "maxBlockDiff": 5.0,
+          "maxBlockDiff": 5,
           "colorShift": 1.44,
           "saturationShift": 0.55
         },
@@ -1782,34 +1626,26 @@
           "ignored": 1,
           "before": [533, 800],
           "after": [533, 800]
-        }
-      },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
         },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+        "publishedMediaId": "gid://shopify/MediaImage/48039588397355",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/21615791210598"
+      },
+      "actions": []
     },
     {
-      "mediaId": "gid://shopify/MediaImage/21615791243366",
-      "position": 28,
+      "mediaId": "gid://shopify/MediaImage/48039588430123",
+      "position": 29,
       "contentType": "IMAGE",
-      "url": "https://cdn.shopify.com/s/files/1/1015/2577/products/the-yoshi-desk-danish-modern-table-hairpin-leg-mid-century-new-moderncre8ve-furniture-vehicle_414-119480.jpg?v=1685907348",
-      "width": 800,
-      "height": 500,
-      "alt": "Modern Danish office desk with a refined mid-century aesthetic",
+      "url": "https://cdn.shopify.com/s/files/1/1015/2577/files/danish-mid-century-office-desk-28.png?v=1797709483",
+      "width": 1600,
+      "height": 1000,
+      "alt": "Wide front view of the walnut desk with a white shell chair and a teal suitcase in a white room.",
       "kind": "studio",
-      "watermark": true,
+      "watermark": false,
       "duplicateOf": null,
       "note": null,
-      "proposedAlt": "Wide front view of the walnut desk with a white shell chair and a teal suitcase in a white room.",
+      "proposedAlt": null,
       "result": {
         "file": "out/28.png",
         "width": 1600,
@@ -1832,7 +1668,7 @@
           "pass": true,
           "scope": "image",
           "meanDiff": 1.72,
-          "maxBlockDiff": 3.0,
+          "maxBlockDiff": 3,
           "colorShift": 1.57,
           "saturationShift": 0.04
         },
@@ -1849,60 +1685,15 @@
           "ignored": 1,
           "before": [800, 500],
           "after": [800, 500]
-        }
+        },
+        "publishedMediaId": "gid://shopify/MediaImage/48039588430123",
+        "publishedAt": "2026-12-19T22:00:00Z",
+        "replacedMediaId": "gid://shopify/MediaImage/21615791243366"
       },
-      "actions": [
-        {
-          "action": "upscale",
-          "factor": 2,
-          "originalFirst": true,
-          "reason": "long edge 800 px, minimum is 1600"
-        },
-        {
-          "action": "remove-watermark",
-          "reason": "old watermark lettering on the photo"
-        }
-      ]
+      "actions": []
     }
   ],
-  "additions": [
-    {
-      "kind": "hero-cutout",
-      "position": 1,
-      "alt": "Walnut desk on an orange geometric steel base, front view on a white background.",
-      "sourceMediaId": "gid://shopify/MediaImage/21615790981222",
-      "result": {
-        "file": "out/hero.png",
-        "width": 2560,
-        "height": 2560,
-        "source": "fal",
-        "endpoint": "topaz/upscale/image/precision",
-        "requestId": "01a28f6b-576a-70a0-bf02-8872db4a0108",
-        "settings": {
-          "model": "Low Resolution V2",
-          "upscale_factor": 4,
-          "face_enhancement": false,
-          "output_format": "png",
-          "cutout": "local rembg isnet-general-use; light grey wall and shadow residue below the top removed",
-          "canvas": "product-photos-image.py hero, not enlarged"
-        },
-        "fidelity": {
-          "pass": true,
-          "scope": "product",
-          "meanDiff": 1.22,
-          "maxBlockDiff": 3.0,
-          "colorShift": 0.88,
-          "saturationShift": 1.79
-        },
-        "upscaleFidelity": {
-          "pass": true,
-          "scope": "image",
-          "meanDiff": 1.99,
-          "maxBlockDiff": 6.0
-        }
-      }
-    }
-  ],
+  "additions": [],
   "approvals": {
     "spend": {
       "by": "owner",
@@ -1916,10 +1707,5 @@
     },
     "protected": null
   },
-  "productActions": [
-    {
-      "action": "create-hero",
-      "reason": "first image is \"studio\", not a hero cutout"
-    }
-  ]
+  "productActions": []
 }

@@ -6,6 +6,11 @@
 
 ## Unreleased
 
+### Rollout register: the Dec 16 activation is recorded
+- **Docs only.** `docs/catalog-rollout-2026-11/register.json` now records the 25 register entries the owner set Active on 2026-12-16 (1 Wave 2, 14 Wave 3, 9 Wave 4, 1 consolidation) as seven owner-directed batches dated that day, each with its observed prices. The 26th product, the Bel-Aire desk, is outside the register.
+- Nothing was approved: every entry still reads `held`, prices are unconfirmed, and the batches are not reviewed. `register.csv` was not regenerated, because that needs a new Shopify snapshot.
+- Rollout scope on 2026-12-19: 41 Active, 22 Draft, 1 Archived (`CLAUDE.md`, rollout `README.md`).
+
 ### Request-only products are on the Hydrogen channel only
 - **Shopify change, no code.** On 2026-12-19 the owner took all 32 `request-only` products off the Online Store channel (the 26 activated Dec 16 and the six already live), and the Bel-Aire off Shop, Buy Button, Point of Sale, Pinterest, Facebook & Instagram, TikTok and the JS Buy SDK. They stay on MODERNCRE8VE (Hydrogen).
 - Why: while a request-only product was on Online Store, `https://checkout.moderncre8ve.com/cart/<variant>:1` redirected to a live Shop Pay checkout at the listed price, which the site's cart guard never sees. Before the change 16 of 26 tested links did so; after it all 164 variant links return 410, and all 32 product pages still show only "Request this piece".
