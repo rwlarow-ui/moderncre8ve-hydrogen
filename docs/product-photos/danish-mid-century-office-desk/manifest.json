@@ -1865,12 +1865,49 @@
       ]
     }
   ],
-  "additions": [],
+  "additions": [
+    {
+      "kind": "hero-cutout",
+      "position": 1,
+      "alt": "Walnut desk on an orange geometric steel base, front view on a white background.",
+      "sourceMediaId": "gid://shopify/MediaImage/21615790981222",
+      "result": {
+        "file": "out/hero.png",
+        "width": 2560,
+        "height": 2560,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f6b-576a-70a0-bf02-8872db4a0108",
+        "settings": {
+          "model": "Low Resolution V2",
+          "upscale_factor": 4,
+          "face_enhancement": false,
+          "output_format": "png",
+          "cutout": "local rembg isnet-general-use; light grey wall and shadow residue below the top removed",
+          "canvas": "product-photos-image.py hero, not enlarged"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "product",
+          "meanDiff": 1.22,
+          "maxBlockDiff": 3.0,
+          "colorShift": 0.88,
+          "saturationShift": 1.79
+        },
+        "upscaleFidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.99,
+          "maxBlockDiff": 6.0
+        }
+      }
+    }
+  ],
   "approvals": {
     "spend": {
       "by": "owner",
       "at": "2026-12-19T17:40:00Z",
-      "note": "Owner chose \"Upscale with fal\" for one test image (photo 8), then \"Upscale the other 27\" after seeing it: 28 images in total, 2x, topaz/upscale/image/precision, Low Resolution V2, listed $0.01 per unit. fal did not report the charge. Covers these 28 upscales only."
+      "note": "Owner chose \"Upscale with fal\" for one test image (photo 8), then \"Upscale the other 27\" after seeing it: 28 images in total, 2x, topaz/upscale/image/precision, Low Resolution V2, listed $0.01 per unit. fal did not report the charge. Covers these 28 upscales only. Then \"Run the 4x hero upscale\": one more request, photo 8 at 4x with the same model, for the hero cutout."
     },
     "publish": null,
     "protected": null
