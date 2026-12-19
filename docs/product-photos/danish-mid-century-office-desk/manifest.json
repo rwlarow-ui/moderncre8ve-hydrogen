@@ -382,16 +382,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm08.png",
-        "width": 800,
-        "height": 533,
-        "source": "local",
+        "file": "out/08.png",
+        "width": 1600,
+        "height": 1066,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f5e-32ef-76f3-b1f7-cc7a0b4c0629",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [108, 9, 277, 41],
-          "ignore": "0.125,0.012,0.232,0.072"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [108, 9, 277, 41],
+            "ignore": "0.125,0.012,0.232,0.072"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.95,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.56,
+          "saturationShift": 0.93
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -1414,7 +1430,11 @@
   ],
   "additions": [],
   "approvals": {
-    "spend": null,
+    "spend": {
+      "by": "owner",
+      "at": "2026-12-19T17:33:00Z",
+      "note": "Owner chose \"Upscale with fal\" when asked whether to run one test 2x upscale (topaz/upscale/image/precision, listed $0.01 per unit) and report back before the other 27. Covers the one test image only."
+    },
     "publish": null,
     "protected": null
   },
