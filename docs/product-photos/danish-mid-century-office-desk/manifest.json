@@ -25,16 +25,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm01.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/01.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b5fc-74d3-8505-e225cef610ff",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [7, 14, 278, 36],
-          "ignore": "0.003,0.013,0.530,0.039"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [7, 14, 278, 36],
+            "ignore": "0.003,0.013,0.530,0.039"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.82,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.42,
+          "saturationShift": 0.51
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -76,16 +92,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm02.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/02.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b57a-7122-95fb-821b292cb22d",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [7, 14, 277, 38],
-          "ignore": "0.003,0.013,0.528,0.041"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [7, 14, 277, 38],
+            "ignore": "0.003,0.013,0.528,0.041"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 2.21,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.43,
+          "saturationShift": 1.78
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -127,16 +159,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm03.png",
-        "width": 800,
-        "height": 533,
-        "source": "local",
+        "file": "out/03.png",
+        "width": 1600,
+        "height": 1066,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b5f3-70a1-ba74-54080b656c9d",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [87, 9, 276, 35],
-          "ignore": "0.099,0.012,0.257,0.061"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [87, 9, 276, 35],
+            "ignore": "0.099,0.012,0.257,0.061"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.8,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.55,
+          "saturationShift": 0.14
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -178,16 +226,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm04.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/04.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b55a-7601-8d74-8d3a6c9298e7",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [86, 14, 276, 41],
-          "ignore": "0.151,0.013,0.378,0.045"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [86, 14, 276, 41],
+            "ignore": "0.151,0.013,0.378,0.045"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.9,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.54,
+          "saturationShift": 0.66
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -229,16 +293,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm05.png",
-        "width": 800,
-        "height": 533,
-        "source": "local",
+        "file": "out/05.png",
+        "width": 1600,
+        "height": 1066,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b5d7-7a10-8eb6-3245d75368f3",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [7, 14, 278, 37],
-          "ignore": "0.000,0.021,0.360,0.055"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [7, 14, 278, 37],
+            "ignore": "0.000,0.021,0.360,0.055"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 2.05,
+          "maxBlockDiff": 4.0,
+          "colorShift": 1.46,
+          "saturationShift": 0.89
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -280,16 +360,32 @@
       "note": "Vertical streaks along the left edge: the background looks stretched by an earlier edit. Not on the desk.",
       "proposedAlt": null,
       "result": {
-        "file": "out/wm06.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/06.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b5dd-72a2-9555-63df7f010973",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [153, 11, 276, 41],
-          "ignore": "0.277,0.009,0.253,0.049"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [153, 11, 276, 41],
+            "ignore": "0.277,0.009,0.253,0.049"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.81,
+          "maxBlockDiff": 4.0,
+          "colorShift": 1.58,
+          "saturationShift": 0.43
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -331,16 +427,32 @@
       "note": "Vertical streaks along the left edge: the background looks stretched by an earlier edit. Not on the desk.",
       "proposedAlt": null,
       "result": {
-        "file": "out/wm07.png",
-        "width": 800,
-        "height": 533,
-        "source": "local",
+        "file": "out/07.png",
+        "width": 1600,
+        "height": 1066,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b5d4-7da3-bed7-2f05973b89f9",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [238, 14, 275, 34],
-          "ignore": "0.287,0.021,0.068,0.049"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [238, 14, 275, 34],
+            "ignore": "0.287,0.021,0.068,0.049"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.88,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.64,
+          "saturationShift": 0.68
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -449,16 +561,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm09.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/09.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b5f3-7041-8a85-27a5bab792dc",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [7, 8, 279, 37],
-          "ignore": "0.003,0.005,0.532,0.047"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [7, 8, 279, 37],
+            "ignore": "0.003,0.005,0.532,0.047"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 2.2,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.51,
+          "saturationShift": 1.14
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -499,7 +627,28 @@
       "duplicateOf": null,
       "note": null,
       "proposedAlt": null,
-      "result": null,
+      "result": {
+        "file": "out/10.png",
+        "width": 1600,
+        "height": 1066,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b8d6-7c53-8933-e902170662aa",
+        "settings": {
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png"
+        },
+        "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 2.12,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.48,
+          "saturationShift": 1.1
+        }
+      },
       "actions": [
         {
           "action": "upscale",
@@ -523,16 +672,32 @@
       "note": "Vertical streaks along the left edge: the background looks stretched by an earlier edit. Not on the desk.",
       "proposedAlt": null,
       "result": {
-        "file": "out/wm11.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/11.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b8cb-70c1-84c1-267505316a2c",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [198, 14, 276, 35],
-          "ignore": "0.361,0.013,0.168,0.038"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [198, 14, 276, 35],
+            "ignore": "0.361,0.013,0.168,0.038"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 2.08,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.47,
+          "saturationShift": 0.44
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -574,16 +739,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm12.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/12.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b929-7753-aee5-11463026bd82",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [86, 8, 276, 35],
-          "ignore": "0.151,0.005,0.378,0.045"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [86, 8, 276, 35],
+            "ignore": "0.151,0.005,0.378,0.045"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.8,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.41,
+          "saturationShift": 0.47
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -625,16 +806,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm13.png",
-        "width": 800,
-        "height": 533,
-        "source": "local",
+        "file": "out/13.png",
+        "width": 1600,
+        "height": 1066,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b8f1-7841-91c2-26e80b082d85",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [0, 12, 286, 41],
-          "ignore": "0.000,0.018,0.379,0.066"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [0, 12, 286, 41],
+            "ignore": "0.000,0.018,0.379,0.066"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.91,
+          "maxBlockDiff": 4.0,
+          "colorShift": 1.37,
+          "saturationShift": 1.35
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -676,16 +873,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm14.png",
-        "width": 800,
-        "height": 533,
-        "source": "local",
+        "file": "out/14.png",
+        "width": 1600,
+        "height": 1066,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b903-73b0-b61d-6717e5b30f04",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [130, 14, 278, 36],
-          "ignore": "0.153,0.021,0.206,0.053"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [130, 14, 278, 36],
+            "ignore": "0.153,0.021,0.206,0.053"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.91,
+          "maxBlockDiff": 4.0,
+          "colorShift": 1.49,
+          "saturationShift": 0.38
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -727,16 +940,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm15.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/15.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-b920-7590-85a4-dd17d87642d0",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [130, 14, 276, 41],
-          "ignore": "0.234,0.013,0.296,0.045"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [130, 14, 276, 41],
+            "ignore": "0.234,0.013,0.296,0.045"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 2.04,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.64,
+          "saturationShift": 0.95
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -778,16 +1007,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm16.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/16.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-c585-71a0-b62c-8b66d2522b24",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [86, 14, 277, 41],
-          "ignore": "0.151,0.013,0.380,0.045"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [86, 14, 277, 41],
+            "ignore": "0.151,0.013,0.380,0.045"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 2.1,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.6,
+          "saturationShift": 0.55
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -829,16 +1074,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm17.png",
-        "width": 800,
-        "height": 533,
-        "source": "local",
+        "file": "out/17.png",
+        "width": 1600,
+        "height": 1066,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-c491-7c33-bc56-a8df03e8e2fe",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [62, 14, 276, 38],
-          "ignore": "0.067,0.021,0.289,0.057"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [62, 14, 276, 38],
+            "ignore": "0.067,0.021,0.289,0.057"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.79,
+          "maxBlockDiff": 4.0,
+          "colorShift": 1.5,
+          "saturationShift": 0.29
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -880,16 +1141,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm18.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/18.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-c493-7e60-85e0-fca64ff43faf",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [174, 14, 276, 35],
-          "ignore": "0.316,0.013,0.213,0.038"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [174, 14, 276, 35],
+            "ignore": "0.316,0.013,0.213,0.038"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.82,
+          "maxBlockDiff": 4.0,
+          "colorShift": 1.44,
+          "saturationShift": 1.59
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -931,16 +1208,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm19.png",
-        "width": 800,
-        "height": 533,
-        "source": "local",
+        "file": "out/19.png",
+        "width": 1600,
+        "height": 1066,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-c4cf-72d1-a29e-7cd2d8305fca",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [198, 14, 275, 35],
-          "ignore": "0.237,0.021,0.118,0.051"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [198, 14, 275, 35],
+            "ignore": "0.237,0.021,0.118,0.051"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.85,
+          "maxBlockDiff": 4.0,
+          "colorShift": 1.49,
+          "saturationShift": 0.34
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -982,16 +1275,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm20.png",
-        "width": 800,
-        "height": 533,
-        "source": "local",
+        "file": "out/20.png",
+        "width": 1600,
+        "height": 1066,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-c4b5-76f0-a298-36920f570ecf",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [9, 14, 276, 41],
-          "ignore": "0.001,0.021,0.355,0.063"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [9, 14, 276, 41],
+            "ignore": "0.001,0.021,0.355,0.063"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 2.3,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.42,
+          "saturationShift": 2.42
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -1033,16 +1342,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm21.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/21.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-c4c9-7ae2-a7d9-7c6e375b77ba",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [174, 14, 277, 36],
-          "ignore": "0.316,0.013,0.215,0.039"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [174, 14, 277, 36],
+            "ignore": "0.316,0.013,0.215,0.039"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.96,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.6,
+          "saturationShift": 0.81
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -1084,16 +1409,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm22.png",
-        "width": 736,
-        "height": 800,
-        "source": "local",
+        "file": "out/22.png",
+        "width": 1472,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-c533-7b10-b272-05668acd7ce4",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [206, 14, 377, 44],
-          "ignore": "0.270,0.013,0.254,0.049"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [206, 14, 377, 44],
+            "ignore": "0.270,0.013,0.254,0.049"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.71,
+          "maxBlockDiff": 4.0,
+          "colorShift": 1.5,
+          "saturationShift": 0.9
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -1135,16 +1476,32 @@
       "note": "Vertical streaks along the left edge: the background looks stretched by an earlier edit. Not on the desk.",
       "proposedAlt": null,
       "result": {
-        "file": "out/wm23.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/23.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-c573-73c0-95e9-08fa324de590",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [198, 14, 276, 35],
-          "ignore": "0.361,0.013,0.168,0.038"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [198, 14, 276, 35],
+            "ignore": "0.361,0.013,0.168,0.038"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.85,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.51,
+          "saturationShift": 0.25
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -1186,16 +1543,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm24.png",
-        "width": 800,
-        "height": 533,
-        "source": "local",
+        "file": "out/24.png",
+        "width": 1600,
+        "height": 1066,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-c8a6-7532-be85-38d13e323cd0",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [86, 14, 286, 36],
-          "ignore": "0.097,0.021,0.271,0.053"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [86, 14, 286, 36],
+            "ignore": "0.097,0.021,0.271,0.053"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.75,
+          "maxBlockDiff": 4.0,
+          "colorShift": 1.48,
+          "saturationShift": 0.15
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -1237,16 +1610,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm25.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/25.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-c78c-70e3-a756-1f16e8c5e440",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [86, 8, 276, 35],
-          "ignore": "0.151,0.005,0.378,0.045"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [86, 8, 276, 35],
+            "ignore": "0.151,0.005,0.378,0.045"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 2.09,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.58,
+          "saturationShift": 0.95
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -1288,16 +1677,32 @@
       "note": "Vertical streaks along the top-left corner: the background looks stretched by an earlier edit. Not on the desk.",
       "proposedAlt": null,
       "result": {
-        "file": "out/wm26.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/26.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-c850-7c90-b0be-df802bf6ad19",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [126, 14, 275, 41],
-          "ignore": "0.226,0.013,0.301,0.045"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [126, 14, 275, 41],
+            "ignore": "0.226,0.013,0.301,0.045"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.97,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.62,
+          "saturationShift": 1.05
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -1339,16 +1744,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm27.png",
-        "width": 533,
-        "height": 800,
-        "source": "local",
+        "file": "out/27.png",
+        "width": 1066,
+        "height": 1600,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-c83b-79f1-9560-5e1baa517e18",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [107, 10, 276, 37],
-          "ignore": "0.191,0.008,0.339,0.045"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [107, 10, 276, 37],
+            "ignore": "0.191,0.008,0.339,0.045"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.94,
+          "maxBlockDiff": 5.0,
+          "colorShift": 1.44,
+          "saturationShift": 0.55
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -1390,16 +1811,32 @@
       "note": null,
       "proposedAlt": null,
       "result": {
-        "file": "out/wm28.png",
-        "width": 800,
-        "height": 500,
-        "source": "local",
+        "file": "out/28.png",
+        "width": 1600,
+        "height": 1000,
+        "source": "fal",
+        "endpoint": "topaz/upscale/image/precision",
+        "requestId": "01a28f63-c86f-7c32-bc74-41808c8b48bb",
         "settings": {
-          "inpaint": "opencv telea, radius 4",
-          "maskBox": [206, 14, 260, 33],
-          "ignore": "0.248,0.023,0.089,0.050"
+          "model": "Low Resolution V2",
+          "upscale_factor": 2,
+          "face_enhancement": false,
+          "output_format": "png",
+          "watermark": {
+            "inpaint": "opencv telea, radius 4",
+            "maskBox": [206, 14, 260, 33],
+            "ignore": "0.248,0.023,0.089,0.050"
+          }
         },
         "fidelity": {
+          "pass": true,
+          "scope": "image",
+          "meanDiff": 1.72,
+          "maxBlockDiff": 3.0,
+          "colorShift": 1.57,
+          "saturationShift": 0.04
+        },
+        "watermarkFidelity": {
           "pass": true,
           "reason": null,
           "meanDiff": 0,
@@ -1432,8 +1869,8 @@
   "approvals": {
     "spend": {
       "by": "owner",
-      "at": "2026-12-19T17:33:00Z",
-      "note": "Owner chose \"Upscale with fal\" when asked whether to run one test 2x upscale (topaz/upscale/image/precision, listed $0.01 per unit) and report back before the other 27. Covers the one test image only."
+      "at": "2026-12-19T17:40:00Z",
+      "note": "Owner chose \"Upscale with fal\" for one test image (photo 8), then \"Upscale the other 27\" after seeing it: 28 images in total, 2x, topaz/upscale/image/precision, Low Resolution V2, listed $0.01 per unit. fal did not report the charge. Covers these 28 upscales only."
     },
     "publish": null,
     "protected": null
