@@ -38,7 +38,7 @@ A product has several independent states. Say which one you mean.
 | **Release** | The act of publishing a batch. An **owner-directed release** is one the owner made outside the batch checks and recorded afterwards (for example `2026-12-04-wave2-b1`). | `batches` in `register.json` |
 | **Approval** | One of eight signed evidence fields on an entry, bound to a snapshot. A price in `register.csv` is **observed**, not approved. | `approvals` in `register.json` |
 | **Snapshot** | A dated, read-only copy of the scope's Shopify state. `baseline.json` is the pre-change one and is never edited. | `docs/catalog-rollout-2026-11/` |
-| **Teaser** | The Lakewood Collection chair sheet (HTML and PDF). Its prices are unconfirmed and nothing in it is in Shopify. | `docs/marketing/` |
+| **Teaser** | The Lakewood Collection chair sheet (HTML and PDF), live as `/pages/lakewood-collection`. Its prices are unconfirmed. Its 17 pieces are Draft products (handles `lakewood-*`, tag `lakewood`) in the unpublished manual collection `lakewood-collection`, created 2026-12-19. | `docs/marketing/` |
 
 ### Furniture Studio
 

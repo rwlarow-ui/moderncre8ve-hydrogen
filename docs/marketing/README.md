@@ -69,6 +69,15 @@ Known mismatches between photo and order:
 
 Images are embedded as base64 JPEG data URIs so the file is fully portable.
 
+## In Shopify (2026-12-19)
+The 17 pieces are **Draft** products on no sales channel, in the manual collection "The Lakewood
+Collection" (`lakewood-collection`, also on no channel). Each has handle `lakewood-<piece>`, vendor
+"Piper + Fox Co." (so `productClass` is `imported` and the page drops the Ohio-built promises), tags
+`lakewood`, `request-only` and `imported`, the teaser photo, SKU = supplier code, unit cost = landed cost,
+inventory not tracked, and the cost-plus-50% teaser price as a **placeholder**. Before any goes live:
+owner approves price, real name and photos, then publish it to the MODERNCRE8VE (Hydrogen) channel only
+(request-only rule in CLAUDE.md, Sales channels), never Online Store.
+
 ## For the storefront rebuild
 The live port is `/pages/lakewood-collection` (`app/page-builder/pages/lakewood-collection.ts`, sections in
 `app/sections/coming-soon-collection/`, photos in `public/images/lakewood/`). It shows names, materials
