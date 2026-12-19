@@ -6,6 +6,11 @@
 
 ## Unreleased
 
+### Request-only products are on the Hydrogen channel only
+- **Shopify change, no code.** On 2026-12-19 the owner took all 32 `request-only` products off the Online Store channel (the 26 activated Dec 16 and the six already live), and the Bel-Aire off Shop, Buy Button, Point of Sale, Pinterest, Facebook & Instagram, TikTok and the JS Buy SDK. They stay on MODERNCRE8VE (Hydrogen).
+- Why: while a request-only product was on Online Store, `https://checkout.moderncre8ve.com/cart/<variant>:1` redirected to a live Shop Pay checkout at the listed price, which the site's cart guard never sees. Before the change 16 of 26 tested links did so; after it all 164 variant links return 410, and all 32 product pages still show only "Request this piece".
+- The rule is in `CLAUDE.md` → Sales channels. Not covered: a direct Storefront API `cartCreate` with the public token (see the entry below), and Shopify Catalog / AI channel listings, which were not checked.
+
 ### Request-only pieces say LimitedAvailability in product JSON-LD
 - Product JSON-LD offers for `request-only` products (as of the Dec 3 check: Warwick bed, Haven credenza, Vermonter bench) now carry `availability: https://schema.org/LimitedAvailability` instead of no availability. Search Console flagged the missing field on Dec 1 as a non-critical issue in both Merchant listings and Product snippets. Variants that aren't available for sale still say `OutOfStock`; every other product keeps `InStock` / `OutOfStock` (`app/utils/seo.server.ts`).
 
