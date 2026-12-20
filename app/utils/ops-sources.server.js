@@ -61,7 +61,7 @@ export const OPS_SOURCES = [
     "Wave 2 single-push plan",
     "DkRj6CT3n7XpCWrQNxAW6o",
     "2026-11-20",
-    "Wave 2 plan, refreshed December 9: three of the ten products are live as request-only and seven are still Draft. What still blocks each, the pricing and FSC decisions needed first, the push-day sequence and the Shopify Admin checklist. No push date set.",
+    "Wave 2 plan, last refreshed December 9. As of December 19 four of the ten products are live as request-only (the Kineko TV stand was activated December 16, after the plan was written) and six are still Draft. What still blocks each, the pricing and FSC decisions needed first, the push-day sequence and the Shopify Admin checklist. No push date set.",
     "team",
     "draft",
   ),
